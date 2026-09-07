@@ -41,6 +41,7 @@ export interface CartItem {
 
 export type OrderStatus =
   | "รอชำระเงิน"
+  | "ชำระเงินแล้ว"
   | "กำลังเตรียมสินค้า"
   | "พร้อมรับ"
   | "สำเร็จ"
@@ -126,10 +127,26 @@ export interface AppNotification {
   read: boolean;
 }
 
+export type UserRole = "customer" | "staff" | "admin";
+export type UserStatus = "ใช้งาน" | "ระงับ";
+
 export interface AppUser {
   id: string;
   name: string;
   email: string;
-  role: "user" | "admin";
+  role: UserRole;
   points: number;
+  status: UserStatus;
+  faculty?: string;
+  created_at: string;
+}
+
+export interface QrCode {
+  id: string;
+  plant_id: string;
+  qr_code_value: string;
+  qr_url: string;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
 }

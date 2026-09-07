@@ -20,8 +20,31 @@ export const MOCK_USER: AppUser = {
   id: "u-001",
   name: "วรวัฒน์ พรมมะกอน",
   email: "student@campus.ac.th",
-  role: "user",
+  role: "customer",
   points: 320,
+  status: "ใช้งาน",
+  faculty: "คณะวิศวกรรมศาสตร์",
+  created_at: "2026-06-01",
+};
+
+export const MOCK_STAFF: AppUser = {
+  id: "u-900",
+  name: "พิมพ์ชนก ใจดี",
+  email: "staff@campus.ac.th",
+  role: "staff",
+  points: 0,
+  status: "ใช้งาน",
+  created_at: "2026-01-15",
+};
+
+export const MOCK_ADMIN: AppUser = {
+  id: "u-999",
+  name: "อาจารย์ณัฐพล",
+  email: "admin@campus.ac.th",
+  role: "admin",
+  points: 0,
+  status: "ใช้งาน",
+  created_at: "2025-11-02",
 };
 
 export const plants: Plant[] = [
@@ -373,4 +396,49 @@ export const salesByDay = [
   { day: "4 ก.ย.", total: 2750 },
   { day: "5 ก.ย.", total: 3600 },
   { day: "6 ก.ย.", total: 2980 },
+];
+
+export const initialUsers: AppUser[] = [
+  MOCK_USER,
+  {
+    id: "u-002",
+    name: "ภูมิ ศรีสุข",
+    email: "phum@campus.ac.th",
+    role: "customer",
+    points: 120,
+    status: "ใช้งาน",
+    faculty: "คณะวิทยาศาสตร์",
+    created_at: "2026-07-11",
+  },
+  {
+    id: "u-003",
+    name: "แนน อารียา",
+    email: "nan@campus.ac.th",
+    role: "customer",
+    points: 90,
+    status: "ใช้งาน",
+    faculty: "คณะมนุษยศาสตร์",
+    created_at: "2026-07-28",
+  },
+  {
+    id: "u-004",
+    name: "กิตติ วงศ์ทอง",
+    email: "kitti@campus.ac.th",
+    role: "customer",
+    points: 40,
+    status: "ระงับ",
+    faculty: "คณะบริหารธุรกิจ",
+    created_at: "2026-08-05",
+  },
+  MOCK_STAFF,
+  {
+    id: "u-901",
+    name: "ธนกร แสงเดือน",
+    email: "staff2@campus.ac.th",
+    role: "staff",
+    points: 0,
+    status: "ใช้งาน",
+    created_at: "2026-03-20",
+  },
+  MOCK_ADMIN,
 ];
