@@ -14,7 +14,8 @@ import { useStore } from "@/lib/store";
 type ShopSearch = { q?: string };
 
 export const Route = createFileRoute("/shop/")({
-  validateSearch: (s: Record<string, unknown>): ShopSearch => ({ q: typeof s.q === "string" ? s.q : undefined }),
+  validateSearch: (s: Record<string, unknown>): ShopSearch =>
+    typeof s["q"] === "string" ? { q: s["q"] } : {},
   head: () => ({
     meta: [
       { title: "ร้านต้นไม้ — Campus Green" },
