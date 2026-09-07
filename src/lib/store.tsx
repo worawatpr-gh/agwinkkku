@@ -1,23 +1,31 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
+  MOCK_ADMIN,
+  MOCK_STAFF,
   MOCK_USER,
-  getPlant,
   initialCareLogs,
   initialNotifications,
   initialOrders,
   initialReviews,
   initialUserPlants,
+  initialUsers,
+  plants as seedPlants,
 } from "./mock-data";
 import { TODAY, addDays } from "./format";
+import { plantQrUrl } from "./qr";
 import type {
   AppNotification,
   AppUser,
   CareLog,
   CartItem,
   Order,
+  OrderStatus,
+  Plant,
   PlantDiagnosis,
+  QrCode,
   Review,
   UserPlant,
+  UserRole,
 } from "./types";
 
 /**
@@ -26,10 +34,24 @@ import type {
  * โดยไม่ต้องแก้ component ที่เรียกใช้
  */
 
-const KEY = "campus-green-state-v1";
+const KEY = "campus-green-state-v2";
+
+const seedQrCodes = (list: Plant[]): QrCode[] =>
+  list.map((p) => ({
+    id: `qr-${p.id}`,
+    plant_id: p.id,
+    qr_code_value: plantQrUrl(p.id),
+    qr_url: plantQrUrl(p.id),
+    is_active: true,
+    created_at: "2026-08-01",
+    updated_at: "2026-08-01",
+  }));
 
 interface State {
   user: AppUser | null;
+  users: AppUser[];
+  plants: Plant[];
+  qrCodes: QrCode[];
   cart: CartItem[];
   orders: Order[];
   userPlants: UserPlant[];
@@ -41,6 +63,9 @@ interface State {
 
 const defaultState: State = {
   user: MOCK_USER,
+  users: initialUsers,
+  plants: seedPlants,
+  qrCodes: seedQrCodes(seedPlants),
   cart: [],
   orders: initialOrders,
   userPlants: initialUserPlants,
@@ -54,21 +79,42 @@ interface StoreValue extends State {
   loading: boolean;
   cartCount: number;
   subtotal: number;
+  getPlantById: (id: string) => Plant | undefined;
   addToCart: (plantId: string, qty?: number) => void;
   setQty: (plantId: string, qty: number) => void;
   removeFromCart: (plantId: string) => void;
   clearCart: () => void;
   placeOrder: (info: Omit<Order, "id" | "user_id" | "created_at" | "items" | "subtotal" | "shipping" | "total" | "status">) => Order;
+  updateOrderStatus: (orderId: string, status: OrderStatus) => void;
+  savePlant: (plant: Plant) => void;
+  archivePlant: (plantId: string, archived: boolean) => void;
+  setQrActive: (plantId: string, active: boolean) => void;
+  addUserPlant: (plantId: string, nickname?: string) => UserPlant | null;
   waterPlant: (userPlantId: string) => void;
   fertilizePlant: (userPlantId: string) => void;
   addReview: (r: Omit<Review, "id" | "created_at" | "author" | "user_id">) => void;
   saveDiagnosis: (d: Omit<PlantDiagnosis, "id" | "created_at">) => void;
   markAllRead: () => void;
   signOut: () => void;
-  signIn: (role?: "user" | "admin") => void;
+  signIn: (role?: UserRole) => AppUser;
+  saveUser: (u: AppUser) => void;
+  setUserRole: (userId: string, role: UserRole) => void;
+  setUserStatus: (userId: string, status: AppUser["status"]) => void;
 }
 
 const StoreContext = createContext<StoreValue | null>(null);
+
+function normalize(raw: Partial<State>): State {
+  const merged = { ...defaultState, ...raw };
+  const legacyRole = merged.user?.role as string | undefined;
+  if (merged.user && (legacyRole === "user" || !legacyRole)) {
+    merged.user = { ...merged.user, role: "customer" };
+  }
+  if (!merged.plants?.length) merged.plants = seedPlants;
+  if (!merged.qrCodes?.length) merged.qrCodes = seedQrCodes(merged.plants);
+  if (!merged.users?.length) merged.users = initialUsers;
+  return merged;
+}
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<State>(defaultState);
@@ -77,7 +123,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     try {
       const raw = localStorage.getItem(KEY);
-      if (raw) setState({ ...defaultState, ...JSON.parse(raw) });
+      if (raw) setState(normalize(JSON.parse(raw) as Partial<State>));
     } catch {
       /* ignore */
     }
@@ -95,6 +141,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [state, loading]);
 
   const patch = useCallback((fn: (s: State) => State) => setState((s) => fn(s)), []);
+
+  const getPlantById = useCallback(
+    (id: string) => state.plants.find((p) => p.id === id) ?? seedPlants.find((p) => p.id === id),
+    [state.plants],
+  );
 
   const addToCart: StoreValue["addToCart"] = useCallback(
     (plantId, qty = 1) =>
@@ -129,8 +180,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const clearCart = useCallback(() => patch((s) => ({ ...s, cart: [] })), [patch]);
 
   const subtotal = useMemo(
-    () => state.cart.reduce((sum, c) => sum + (getPlant(c.plant_id)?.price ?? 0) * c.quantity, 0),
-    [state.cart],
+    () => state.cart.reduce((sum, c) => sum + (getPlantById(c.plant_id)?.price ?? 0) * c.quantity, 0),
+    [state.cart, getPlantById],
   );
 
   const cartCount = useMemo(() => state.cart.reduce((n, c) => n + c.quantity, 0), [state.cart]);
@@ -138,7 +189,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const placeOrder: StoreValue["placeOrder"] = useCallback(
     (info) => {
       const items = state.cart.map((c) => {
-        const p = getPlant(c.plant_id)!;
+        const p = getPlantById(c.plant_id)!;
         return { plant_id: p.id, name: p.name, price: p.price, quantity: c.quantity, image: p.image };
       });
       const sub = items.reduce((s, i) => s + i.price * i.quantity, 0);
@@ -155,7 +206,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         status: info.payment_method === "QR Payment" ? "กำลังเตรียมสินค้า" : "รอชำระเงิน",
       };
       const newUserPlants: UserPlant[] = items.map((i, idx) => {
-        const plant = getPlant(i.plant_id)!;
+        const plant = getPlantById(i.plant_id)!;
         return {
           id: `up-${Date.now()}-${idx}`,
           user_id: order.user_id,
@@ -174,10 +225,78 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         cart: [],
         orders: [order, ...s.orders],
         userPlants: [...newUserPlants, ...s.userPlants],
+        plants: s.plants.map((p) => {
+          const line = items.find((i) => i.plant_id === p.id);
+          return line ? { ...p, stock: Math.max(0, p.stock - line.quantity), sold: p.sold + line.quantity } : p;
+        }),
       }));
       return order;
     },
-    [patch, state.cart, state.user],
+    [patch, state.cart, state.user, getPlantById],
+  );
+
+  const updateOrderStatus: StoreValue["updateOrderStatus"] = useCallback(
+    (orderId, status) =>
+      patch((s) => ({
+        ...s,
+        orders: s.orders.map((o) => (o.id === orderId ? { ...o, status } : o)),
+      })),
+    [patch],
+  );
+
+  const savePlant: StoreValue["savePlant"] = useCallback(
+    (plant) =>
+      patch((s) => {
+        const exists = s.plants.some((p) => p.id === plant.id);
+        const plants = exists ? s.plants.map((p) => (p.id === plant.id ? plant : p)) : [...s.plants, plant];
+        const qrCodes = s.qrCodes.some((q) => q.plant_id === plant.id)
+          ? s.qrCodes
+          : [...s.qrCodes, ...seedQrCodes([plant])];
+        return { ...s, plants, qrCodes };
+      }),
+    [patch],
+  );
+
+  const archivePlant: StoreValue["archivePlant"] = useCallback(
+    (plantId, archived) =>
+      patch((s) => ({
+        ...s,
+        plants: s.plants.map((p) => (p.id === plantId ? { ...p, archived } : p)),
+      })),
+    [patch],
+  );
+
+  const setQrActive: StoreValue["setQrActive"] = useCallback(
+    (plantId, active) =>
+      patch((s) => ({
+        ...s,
+        qrCodes: s.qrCodes.map((q) =>
+          q.plant_id === plantId ? { ...q, is_active: active, updated_at: TODAY } : q,
+        ),
+      })),
+    [patch],
+  );
+
+  const addUserPlant: StoreValue["addUserPlant"] = useCallback(
+    (plantId, nickname) => {
+      const plant = getPlantById(plantId);
+      if (!plant) return null;
+      const up: UserPlant = {
+        id: `up-${Date.now()}`,
+        user_id: state.user?.id ?? "guest",
+        plant_id: plant.id,
+        nickname: nickname || plant.name,
+        started_at: TODAY,
+        health: "ดี",
+        last_watered_at: TODAY,
+        next_water_at: addDays(TODAY, plant.watering_frequency_days),
+        last_fertilized_at: TODAY,
+        next_fertilize_at: addDays(TODAY, 30),
+      };
+      patch((s) => ({ ...s, userPlants: [up, ...s.userPlants] }));
+      return up;
+    },
+    [patch, getPlantById, state.user],
   );
 
   const waterPlant: StoreValue["waterPlant"] = useCallback(
@@ -190,13 +309,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
                 ...up,
                 health: "ดี",
                 last_watered_at: TODAY,
-                next_water_at: addDays(TODAY, getPlant(up.plant_id)?.watering_frequency_days ?? 5),
+                next_water_at: addDays(TODAY, getPlantById(up.plant_id)?.watering_frequency_days ?? 5),
               }
             : up,
         ),
         careLogs: [{ id: `cl-${Date.now()}`, user_plant_id: id, type: "รดน้ำ", created_at: TODAY }, ...s.careLogs],
       })),
-    [patch],
+    [patch, getPlantById],
   );
 
   const fertilizePlant: StoreValue["fertilizePlant"] = useCallback(
@@ -246,8 +365,42 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   );
 
   const signOut = useCallback(() => patch((s) => ({ ...s, user: null })), [patch]);
+
   const signIn = useCallback(
-    (role: "user" | "admin" = "user") => patch((s) => ({ ...s, user: { ...MOCK_USER, role } })),
+    (role: UserRole = "customer") => {
+      const account = role === "admin" ? MOCK_ADMIN : role === "staff" ? MOCK_STAFF : MOCK_USER;
+      patch((s) => ({ ...s, user: account }));
+      return account;
+    },
+    [patch],
+  );
+
+  const saveUser: StoreValue["saveUser"] = useCallback(
+    (u) =>
+      patch((s) => ({
+        ...s,
+        users: s.users.some((x) => x.id === u.id) ? s.users.map((x) => (x.id === u.id ? u : x)) : [...s.users, u],
+        user: s.user?.id === u.id ? u : s.user,
+      })),
+    [patch],
+  );
+
+  const setUserRole: StoreValue["setUserRole"] = useCallback(
+    (userId, role) =>
+      patch((s) => ({
+        ...s,
+        users: s.users.map((u) => (u.id === userId ? { ...u, role } : u)),
+        user: s.user?.id === userId ? { ...s.user, role } : s.user,
+      })),
+    [patch],
+  );
+
+  const setUserStatus: StoreValue["setUserStatus"] = useCallback(
+    (userId, status) =>
+      patch((s) => ({
+        ...s,
+        users: s.users.map((u) => (u.id === userId ? { ...u, status } : u)),
+      })),
     [patch],
   );
 
@@ -256,11 +409,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     loading,
     cartCount,
     subtotal,
+    getPlantById,
     addToCart,
     setQty,
     removeFromCart,
     clearCart,
     placeOrder,
+    updateOrderStatus,
+    savePlant,
+    archivePlant,
+    setQrActive,
+    addUserPlant,
     waterPlant,
     fertilizePlant,
     addReview,
@@ -268,6 +427,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     markAllRead,
     signOut,
     signIn,
+    saveUser,
+    setUserRole,
+    setUserStatus,
   };
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
