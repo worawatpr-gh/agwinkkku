@@ -63,7 +63,7 @@ function HomePage() {
         </span>
         <div className="flex-1">
           <p className="text-sm text-muted-foreground">สวัสดีครับ 👋</p>
-          <h1 className="text-lg font-bold leading-tight">Campus Green</h1>
+          <h1 className="text-lg font-bold leading-tight">AG winkkku</h1>
         </div>
         <Button variant="ghost" size="icon" className="relative rounded-xl" aria-label="การแจ้งเตือน" asChild>
           <Link to="/profile">
