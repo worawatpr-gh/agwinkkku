@@ -100,7 +100,7 @@ function ShopPage() {
               <Filter label="ขนาด" value={size} onChange={setSize} options={sizes} />
               <div>
                 <p className="mb-2 text-xs font-medium text-muted-foreground">ราคาไม่เกิน {maxPrice} ฿</p>
-                <Slider value={[maxPrice]} min={100} max={600} step={20} onValueChange={([v]) => setMaxPrice(v)} />
+                <Slider value={[maxPrice]} min={100} max={600} step={20} onValueChange={([v]) => setMaxPrice(v ?? 600)} />
               </div>
               <Button variant="outline" className="w-full rounded-xl" onClick={reset}>
                 ล้างตัวกรอง
