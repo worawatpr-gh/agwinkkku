@@ -10,14 +10,25 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AiRouteImport } from './routes/ai'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as CheckoutRouteImport } from './routes/checkout'
+import { Route as OrdersRouteImport } from './routes/orders'
+import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as MyPlantsIndexRouteImport } from './routes/my-plants.index'
+import { Route as MyPlantsUserPlantIdRouteImport } from './routes/my-plants.$userPlantId'
+import { Route as OrderSuccessOrderIdRouteImport } from './routes/order-success.$orderId'
 import { Route as ShopIndexRouteImport } from './routes/shop.index'
 import { Route as ShopPlantIdRouteImport } from './routes/shop.$plantId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AiRoute = AiRouteImport.update({
+  id: '/ai',
+  path: '/ai',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CartRoute = CartRouteImport.update({
@@ -28,6 +39,31 @@ const CartRoute = CartRouteImport.update({
 const CheckoutRoute = CheckoutRouteImport.update({
   id: '/checkout',
   path: '/checkout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrdersRoute = OrdersRouteImport.update({
+  id: '/orders',
+  path: '/orders',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MyPlantsIndexRoute = MyPlantsIndexRouteImport.update({
+  id: '/my-plants/',
+  path: '/my-plants/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MyPlantsUserPlantIdRoute = MyPlantsUserPlantIdRouteImport.update({
+  id: '/my-plants/$userPlantId',
+  path: '/my-plants/$userPlantId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrderSuccessOrderIdRoute = OrderSuccessOrderIdRouteImport.update({
+  id: '/order-success/$orderId',
+  path: '/order-success/$orderId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ShopIndexRoute = ShopIndexRouteImport.update({
@@ -43,39 +79,97 @@ const ShopPlantIdRoute = ShopPlantIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/ai': typeof AiRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
+  '/orders': typeof OrdersRoute
+  '/profile': typeof ProfileRoute
+  '/my-plants/$userPlantId': typeof MyPlantsUserPlantIdRoute
+  '/order-success/$orderId': typeof OrderSuccessOrderIdRoute
   '/shop/$plantId': typeof ShopPlantIdRoute
+  '/my-plants/': typeof MyPlantsIndexRoute
   '/shop/': typeof ShopIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/ai': typeof AiRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
+  '/orders': typeof OrdersRoute
+  '/profile': typeof ProfileRoute
+  '/my-plants/$userPlantId': typeof MyPlantsUserPlantIdRoute
+  '/order-success/$orderId': typeof OrderSuccessOrderIdRoute
   '/shop/$plantId': typeof ShopPlantIdRoute
+  '/my-plants': typeof MyPlantsIndexRoute
   '/shop': typeof ShopIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/ai': typeof AiRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
+  '/orders': typeof OrdersRoute
+  '/profile': typeof ProfileRoute
+  '/my-plants/$userPlantId': typeof MyPlantsUserPlantIdRoute
+  '/order-success/$orderId': typeof OrderSuccessOrderIdRoute
   '/shop/$plantId': typeof ShopPlantIdRoute
+  '/my-plants/': typeof MyPlantsIndexRoute
   '/shop/': typeof ShopIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/cart' | '/checkout' | '/shop/$plantId' | '/shop/'
+  fullPaths:
+    | '/'
+    | '/ai'
+    | '/cart'
+    | '/checkout'
+    | '/orders'
+    | '/profile'
+    | '/my-plants/$userPlantId'
+    | '/order-success/$orderId'
+    | '/shop/$plantId'
+    | '/my-plants/'
+    | '/shop/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/cart' | '/checkout' | '/shop/$plantId' | '/shop'
-  id: '__root__' | '/' | '/cart' | '/checkout' | '/shop/$plantId' | '/shop/'
+  to:
+    | '/'
+    | '/ai'
+    | '/cart'
+    | '/checkout'
+    | '/orders'
+    | '/profile'
+    | '/my-plants/$userPlantId'
+    | '/order-success/$orderId'
+    | '/shop/$plantId'
+    | '/my-plants'
+    | '/shop'
+  id:
+    | '__root__'
+    | '/'
+    | '/ai'
+    | '/cart'
+    | '/checkout'
+    | '/orders'
+    | '/profile'
+    | '/my-plants/$userPlantId'
+    | '/order-success/$orderId'
+    | '/shop/$plantId'
+    | '/my-plants/'
+    | '/shop/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AiRoute: typeof AiRoute
   CartRoute: typeof CartRoute
   CheckoutRoute: typeof CheckoutRoute
+  OrdersRoute: typeof OrdersRoute
+  ProfileRoute: typeof ProfileRoute
+  MyPlantsUserPlantIdRoute: typeof MyPlantsUserPlantIdRoute
+  OrderSuccessOrderIdRoute: typeof OrderSuccessOrderIdRoute
   ShopPlantIdRoute: typeof ShopPlantIdRoute
+  MyPlantsIndexRoute: typeof MyPlantsIndexRoute
   ShopIndexRoute: typeof ShopIndexRoute
 }
 
@@ -86,6 +180,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ai': {
+      id: '/ai'
+      path: '/ai'
+      fullPath: '/ai'
+      preLoaderRoute: typeof AiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cart': {
@@ -100,6 +201,41 @@ declare module '@tanstack/react-router' {
       path: '/checkout'
       fullPath: '/checkout'
       preLoaderRoute: typeof CheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/orders': {
+      id: '/orders'
+      path: '/orders'
+      fullPath: '/orders'
+      preLoaderRoute: typeof OrdersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/my-plants/': {
+      id: '/my-plants/'
+      path: '/my-plants'
+      fullPath: '/my-plants/'
+      preLoaderRoute: typeof MyPlantsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/my-plants/$userPlantId': {
+      id: '/my-plants/$userPlantId'
+      path: '/my-plants/$userPlantId'
+      fullPath: '/my-plants/$userPlantId'
+      preLoaderRoute: typeof MyPlantsUserPlantIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/order-success/$orderId': {
+      id: '/order-success/$orderId'
+      path: '/order-success/$orderId'
+      fullPath: '/order-success/$orderId'
+      preLoaderRoute: typeof OrderSuccessOrderIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/shop/': {
@@ -121,9 +257,15 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AiRoute: AiRoute,
   CartRoute: CartRoute,
   CheckoutRoute: CheckoutRoute,
+  OrdersRoute: OrdersRoute,
+  ProfileRoute: ProfileRoute,
+  MyPlantsUserPlantIdRoute: MyPlantsUserPlantIdRoute,
+  OrderSuccessOrderIdRoute: OrderSuccessOrderIdRoute,
   ShopPlantIdRoute: ShopPlantIdRoute,
+  MyPlantsIndexRoute: MyPlantsIndexRoute,
   ShopIndexRoute: ShopIndexRoute,
 }
 export const routeTree = rootRouteImport

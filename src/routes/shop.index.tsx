@@ -14,7 +14,8 @@ import { useStore } from "@/lib/store";
 type ShopSearch = { q?: string };
 
 export const Route = createFileRoute("/shop/")({
-  validateSearch: (s: Record<string, unknown>): ShopSearch => ({ q: typeof s.q === "string" ? s.q : undefined }),
+  validateSearch: (s: Record<string, unknown>): ShopSearch =>
+    typeof s["q"] === "string" ? { q: s["q"] } : {},
   head: () => ({
     meta: [
       { title: "ร้านต้นไม้ — Campus Green" },
@@ -99,7 +100,7 @@ function ShopPage() {
               <Filter label="ขนาด" value={size} onChange={setSize} options={sizes} />
               <div>
                 <p className="mb-2 text-xs font-medium text-muted-foreground">ราคาไม่เกิน {maxPrice} ฿</p>
-                <Slider value={[maxPrice]} min={100} max={600} step={20} onValueChange={([v]) => setMaxPrice(v)} />
+                <Slider value={[maxPrice]} min={100} max={600} step={20} onValueChange={([v]) => setMaxPrice(v ?? 600)} />
               </div>
               <Button variant="outline" className="w-full rounded-xl" onClick={reset}>
                 ล้างตัวกรอง
