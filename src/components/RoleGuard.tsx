@@ -21,7 +21,7 @@ export function RoleGuard({ allow, children }: { allow: UserRole[]; children: Re
   return <>{children}</>;
 }
 
-export function Forbidden403({ role }: { role?: UserRole }) {
+export function Forbidden403({ role }: { role?: UserRole | undefined }) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="card-soft max-w-md space-y-3 border border-border/60 p-8 text-center">

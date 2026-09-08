@@ -27,7 +27,7 @@ function ProfilePage() {
       <div className="card-soft mx-auto max-w-sm space-y-3 border border-border/60 p-6 text-center">
         <h1 className="text-xl font-bold">เข้าสู่ระบบ</h1>
         <p className="text-sm text-muted-foreground">เข้าสู่ระบบเพื่อจัดการต้นไม้และคำสั่งซื้อของคุณ</p>
-        <Button className="w-full rounded-xl" onClick={() => signIn("user")}>
+        <Button className="w-full rounded-xl" onClick={() => signIn("customer")}>
           เข้าสู่ระบบ (นักศึกษา)
         </Button>
         <Button variant="outline" className="w-full rounded-xl" onClick={() => signIn("admin")}>
