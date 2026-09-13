@@ -13,13 +13,16 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AiRouteImport } from './routes/ai'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as CheckoutRouteImport } from './routes/checkout'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as OrdersRouteImport } from './routes/orders'
 import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as RegisterRouteImport } from './routes/register'
 import { Route as MyPlantsIndexRouteImport } from './routes/my-plants.index'
 import { Route as MyPlantsUserPlantIdRouteImport } from './routes/my-plants.$userPlantId'
 import { Route as OrderSuccessOrderIdRouteImport } from './routes/order-success.$orderId'
 import { Route as ShopIndexRouteImport } from './routes/shop.index'
 import { Route as ShopPlantIdRouteImport } from './routes/shop.$plantId'
+import { Route as StaffProductsRouteImport } from './routes/staff.products'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -41,6 +44,11 @@ const CheckoutRoute = CheckoutRouteImport.update({
   path: '/checkout',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OrdersRoute = OrdersRouteImport.update({
   id: '/orders',
   path: '/orders',
@@ -49,6 +57,11 @@ const OrdersRoute = OrdersRouteImport.update({
 const ProfileRoute = ProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegisterRoute = RegisterRouteImport.update({
+  id: '/register',
+  path: '/register',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MyPlantsIndexRoute = MyPlantsIndexRouteImport.update({
@@ -76,17 +89,25 @@ const ShopPlantIdRoute = ShopPlantIdRouteImport.update({
   path: '/shop/$plantId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StaffProductsRoute = StaffProductsRouteImport.update({
+  id: '/staff/products',
+  path: '/staff/products',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/ai': typeof AiRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
+  '/login': typeof LoginRoute
   '/orders': typeof OrdersRoute
   '/profile': typeof ProfileRoute
+  '/register': typeof RegisterRoute
   '/my-plants/$userPlantId': typeof MyPlantsUserPlantIdRoute
   '/order-success/$orderId': typeof OrderSuccessOrderIdRoute
   '/shop/$plantId': typeof ShopPlantIdRoute
+  '/staff/products': typeof StaffProductsRoute
   '/my-plants/': typeof MyPlantsIndexRoute
   '/shop/': typeof ShopIndexRoute
 }
@@ -95,11 +116,14 @@ export interface FileRoutesByTo {
   '/ai': typeof AiRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
+  '/login': typeof LoginRoute
   '/orders': typeof OrdersRoute
   '/profile': typeof ProfileRoute
+  '/register': typeof RegisterRoute
   '/my-plants/$userPlantId': typeof MyPlantsUserPlantIdRoute
   '/order-success/$orderId': typeof OrderSuccessOrderIdRoute
   '/shop/$plantId': typeof ShopPlantIdRoute
+  '/staff/products': typeof StaffProductsRoute
   '/my-plants': typeof MyPlantsIndexRoute
   '/shop': typeof ShopIndexRoute
 }
@@ -109,11 +133,14 @@ export interface FileRoutesById {
   '/ai': typeof AiRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
+  '/login': typeof LoginRoute
   '/orders': typeof OrdersRoute
   '/profile': typeof ProfileRoute
+  '/register': typeof RegisterRoute
   '/my-plants/$userPlantId': typeof MyPlantsUserPlantIdRoute
   '/order-success/$orderId': typeof OrderSuccessOrderIdRoute
   '/shop/$plantId': typeof ShopPlantIdRoute
+  '/staff/products': typeof StaffProductsRoute
   '/my-plants/': typeof MyPlantsIndexRoute
   '/shop/': typeof ShopIndexRoute
 }
@@ -124,11 +151,14 @@ export interface FileRouteTypes {
     | '/ai'
     | '/cart'
     | '/checkout'
+    | '/login'
     | '/orders'
     | '/profile'
+    | '/register'
     | '/my-plants/$userPlantId'
     | '/order-success/$orderId'
     | '/shop/$plantId'
+    | '/staff/products'
     | '/my-plants/'
     | '/shop/'
   fileRoutesByTo: FileRoutesByTo
@@ -137,11 +167,14 @@ export interface FileRouteTypes {
     | '/ai'
     | '/cart'
     | '/checkout'
+    | '/login'
     | '/orders'
     | '/profile'
+    | '/register'
     | '/my-plants/$userPlantId'
     | '/order-success/$orderId'
     | '/shop/$plantId'
+    | '/staff/products'
     | '/my-plants'
     | '/shop'
   id:
@@ -150,11 +183,14 @@ export interface FileRouteTypes {
     | '/ai'
     | '/cart'
     | '/checkout'
+    | '/login'
     | '/orders'
     | '/profile'
+    | '/register'
     | '/my-plants/$userPlantId'
     | '/order-success/$orderId'
     | '/shop/$plantId'
+    | '/staff/products'
     | '/my-plants/'
     | '/shop/'
   fileRoutesById: FileRoutesById
@@ -164,11 +200,14 @@ export interface RootRouteChildren {
   AiRoute: typeof AiRoute
   CartRoute: typeof CartRoute
   CheckoutRoute: typeof CheckoutRoute
+  LoginRoute: typeof LoginRoute
   OrdersRoute: typeof OrdersRoute
   ProfileRoute: typeof ProfileRoute
+  RegisterRoute: typeof RegisterRoute
   MyPlantsUserPlantIdRoute: typeof MyPlantsUserPlantIdRoute
   OrderSuccessOrderIdRoute: typeof OrderSuccessOrderIdRoute
   ShopPlantIdRoute: typeof ShopPlantIdRoute
+  StaffProductsRoute: typeof StaffProductsRoute
   MyPlantsIndexRoute: typeof MyPlantsIndexRoute
   ShopIndexRoute: typeof ShopIndexRoute
 }
@@ -203,6 +242,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CheckoutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/orders': {
       id: '/orders'
       path: '/orders'
@@ -215,6 +261,13 @@ declare module '@tanstack/react-router' {
       path: '/profile'
       fullPath: '/profile'
       preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/register': {
+      id: '/register'
+      path: '/register'
+      fullPath: '/register'
+      preLoaderRoute: typeof RegisterRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/my-plants/': {
@@ -252,6 +305,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShopPlantIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/staff/products': {
+      id: '/staff/products'
+      path: '/staff/products'
+      fullPath: '/staff/products'
+      preLoaderRoute: typeof StaffProductsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -260,11 +320,14 @@ const rootRouteChildren: RootRouteChildren = {
   AiRoute: AiRoute,
   CartRoute: CartRoute,
   CheckoutRoute: CheckoutRoute,
+  LoginRoute: LoginRoute,
   OrdersRoute: OrdersRoute,
   ProfileRoute: ProfileRoute,
+  RegisterRoute: RegisterRoute,
   MyPlantsUserPlantIdRoute: MyPlantsUserPlantIdRoute,
   OrderSuccessOrderIdRoute: OrderSuccessOrderIdRoute,
   ShopPlantIdRoute: ShopPlantIdRoute,
+  StaffProductsRoute: StaffProductsRoute,
   MyPlantsIndexRoute: MyPlantsIndexRoute,
   ShopIndexRoute: ShopIndexRoute,
 }
