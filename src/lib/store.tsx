@@ -102,10 +102,12 @@ interface StoreValue extends State {
     >,
     ) => Promise<Order>;
 
-  updateOrderStatus: (
-    orderId: string,
-    status: OrderStatus,
-  ) => void;
+  getAllOrders: () => Promise<Order[]>;
+
+updateOrderStatus: (
+  orderId: string,
+  status: OrderStatus,
+) => Promise<void>;
 
   savePlant: (plant: Plant) => Promise<void>;
 
@@ -144,8 +146,8 @@ fertilizePlant: (userPlantId: string) => Promise<void>;
 
   signOut: () => Promise<void>;
 
-  // à¹€à¸à¹‡à¸šà¹„à¸§à¹‰à¹€à¸žà¸·à¹ˆà¸­à¹„à¸¡à¹ˆà¹ƒà¸«à¹‰ component à¹€à¸”à¸´à¸¡à¸žà¸±à¸‡
-  // Authentication à¸ˆà¸£à¸´à¸‡à¹ƒà¸Šà¹‰ Supabase
+  // เก็บไว้เพื่อไม่ให้ component เดิมพัง
+  // Authentication จริงใช้ Supabase
 
   saveUser: (u: AppUser) => void;
   setUserRole: (
@@ -247,11 +249,11 @@ function mapSupabasePlants(
       price: Number(row.price ?? 0),
 
       /**
-       * à¸–à¹‰à¸²à¹€à¸›à¹‡à¸™à¸•à¹‰à¸™à¹„à¸¡à¹‰à¹€à¸”à¸´à¸¡
-       * à¹ƒà¸Šà¹‰à¸£à¸¹à¸›à¸ˆà¸²à¸ seedPlants
+       * ถ้าเป็นต้นไม้เดิม
+       * ใช้รูปจาก seedPlants
        *
-       * à¸–à¹‰à¸²à¹€à¸›à¹‡à¸™à¸•à¹‰à¸™à¹„à¸¡à¹‰à¹ƒà¸«à¸¡à¹ˆ
-       * à¹ƒà¸Šà¹‰à¸£à¸¹à¸›à¸—à¸µà¹ˆà¸šà¸±à¸™à¸—à¸¶à¸à¹„à¸§à¹‰à¹ƒà¸™ Supabase
+       * ถ้าเป็นต้นไม้ใหม่
+       * ใช้รูปที่บันทึกไว้ใน Supabase
        */
       image: row.image ?? seed?.image ?? "",
 
@@ -368,7 +370,7 @@ async function getCurrentAppUser(): Promise<AppUser | null> {
 
     authUser.user_metadata?.["name"] ||
       authUser.email?.split("@")[0] ||
-      "à¸œà¸¹à¹‰à¹ƒà¸Šà¹‰",
+      "ผู้ใช้",
 
     email:
       profile?.email ||
@@ -381,9 +383,9 @@ async function getCurrentAppUser(): Promise<AppUser | null> {
       profile?.points ?? 0,
 
     status:
-  profile?.status === "à¸£à¸°à¸‡à¸±à¸š"
-    ? ("à¸£à¸°à¸‡à¸±à¸š" as AppUser["status"])
-    : ("à¹ƒà¸Šà¹‰à¸‡à¸²à¸™" as AppUser["status"]),
+  profile?.status === "ระงับ"
+    ? ("ระงับ" as AppUser["status"])
+    : ("ใช้งาน" as AppUser["status"]),
 
     created_at:
       profile?.created_at ||
@@ -420,6 +422,7 @@ async function getCurrentUserOrders(
     return [];
   }
 
+
   if (!orderRows || orderRows.length === 0) {
     return [];
   }
@@ -427,6 +430,7 @@ async function getCurrentUserOrders(
   const orderIds = orderRows.map(
     (order) => order.id,
   );
+
 
   const {
     data: itemRows,
@@ -467,6 +471,75 @@ async function getCurrentUserOrders(
     }) as Order,
   );
 }
+
+async function getAllOrders(): Promise<Order[]> {
+
+  const {
+    data: orderRows,
+    error: orderError,
+  } = await supabase
+    .from("orders")
+    .select("*")
+    .order("created_at", {
+      ascending: false,
+    });
+
+  if (orderError) {
+    console.error(
+      "ALL ORDERS LOAD ERROR:",
+      orderError,
+    );
+    return [];
+  }
+
+  if (!orderRows || orderRows.length === 0) {
+    return [];
+  }
+
+  const orderIds = orderRows.map(
+    (order) => order.id,
+  );
+
+  const {
+    data: itemRows,
+    error: itemError,
+  } = await supabase
+    .from("order_items")
+    .select(
+      "order_id, plant_id, name, price, quantity, image",
+    )
+    .in("order_id", orderIds);
+
+  if (itemError) {
+  console.error(
+    "ALL ORDER ITEMS LOAD ERROR:",
+    itemError,
+  );
+  throw itemError;
+}
+
+  return orderRows.map(
+    (order) => ({
+      ...order,
+      subtotal: Number(order.subtotal),
+      shipping: Number(order.shipping),
+      total: Number(order.total),
+      items: (itemRows ?? [])
+        .filter(
+          (item) =>
+            item.order_id === order.id,
+        )
+        .map((item) => ({
+          plant_id: item.plant_id,
+          name: item.name,
+          price: Number(item.price),
+          quantity: item.quantity,
+          image: item.image,
+        })),
+    }) as Order,
+  );
+}
+
 /**
  * =========================================================
  * STORE PROVIDER
@@ -955,7 +1028,7 @@ export function StoreProvider({
 
         if (!state.user?.id) {
           throw new Error(
-            "à¸à¸£à¸¸à¸“à¸²à¹€à¸‚à¹‰à¸²à¸ªà¸¹à¹ˆà¸£à¸°à¸šà¸šà¸à¹ˆà¸­à¸™à¸ªà¸±à¹ˆà¸‡à¸‹à¸·à¹‰à¸­",
+            "กรุณาเข้าสู่ระบบก่อนสั่งซื้อ",
           );
         }
 
@@ -970,7 +1043,7 @@ export function StoreProvider({
 
   if (!plant) {
     throw new Error(
-      `ไม่พบข้อมูลต้นไม้ ${c.plant_id}`,
+      `????????????????? ${c.plant_id}`,
     );
   }
 
@@ -985,7 +1058,7 @@ export function StoreProvider({
 
         if (items.length === 0) {
           throw new Error(
-            "à¹„à¸¡à¹ˆà¸¡à¸µà¸ªà¸´à¸™à¸„à¹‰à¸²à¹ƒà¸™à¸•à¸°à¸à¸£à¹‰à¸²",
+            "ไม่มีสินค้าในตะกร้า",
           );
         }
 
@@ -1034,7 +1107,7 @@ export function StoreProvider({
 
         if (!data) {
           throw new Error(
-            "Supabase à¹„à¸¡à¹ˆà¹„à¸”à¹‰à¸ªà¹ˆà¸‡à¸‚à¹‰à¸­à¸¡à¸¹à¸¥ Order à¸à¸¥à¸±à¸šà¸¡à¸²",
+            "Supabase ไม่ได้ส่งข้อมูล Order กลับมา",
           );
         }
 
@@ -1090,8 +1163,8 @@ export function StoreProvider({
          * CREATE LOCAL MY PLANTS
          * =================================================
          *
-         * à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¸ªà¹ˆà¸§à¸™à¸™à¸µà¹‰à¸¢à¸±à¸‡à¹€à¸›à¹‡à¸™ local state
-         * à¹€à¸žà¸·à¹ˆà¸­à¹„à¸¡à¹ˆà¹ƒà¸«à¹‰à¸«à¸™à¹‰à¸² My Plants à¹€à¸”à¸´à¸¡à¸žà¸±à¸‡
+         * ข้อมูลส่วนนี้ยังเป็น local state
+         * เพื่อไม่ให้หน้า My Plants เดิมพัง
          */
 
         const now = new Date()
@@ -1118,7 +1191,7 @@ export function StoreProvider({
               started_at:
                 now,
 
-              health: "à¸”à¸µ" as UserPlant["health"],
+              health: "ดี" as UserPlant["health"],
 
               last_watered_at:
                 now,
@@ -1142,11 +1215,11 @@ export function StoreProvider({
          * UPDATE LOCAL STORE
          * =================================================
          *
-         * à¸ªà¸³à¸„à¸±à¸:
-         * à¹„à¸¡à¹ˆà¸¥à¸” stock à¸•à¸£à¸‡à¸™à¸µà¹‰à¹à¸¥à¹‰à¸§
+         * สำคัญ:
+         * ไม่ลด stock ตรงนี้แล้ว
          *
-         * à¹€à¸žà¸£à¸²à¸° Supabase Function
-         * à¹€à¸›à¹‡à¸™à¸„à¸™à¸¥à¸” stock à¸ˆà¸£à¸´à¸‡à¹ƒà¸«à¹‰à¹à¸¥à¹‰à¸§
+         * เพราะ Supabase Function
+         * เป็นคนลด stock จริงให้แล้ว
          */
 
         /**
@@ -1235,13 +1308,28 @@ export function StoreProvider({
       ],
     );
 
-  const updateOrderStatus:
+    const updateOrderStatus:
     StoreValue["updateOrderStatus"] =
     useCallback(
-      (orderId, status) =>
+      async (orderId, status) => {
+        const { error } = await supabase
+          .from("orders")
+          .update({
+            status,
+          })
+          .eq("id", orderId);
+
+        if (error) {
+          console.error(
+            "UPDATE ORDER STATUS ERROR:",
+            error,
+          );
+
+          throw error;
+        }
+
         patch((s) => ({
           ...s,
-
           orders:
             s.orders.map(
               (o) =>
@@ -1252,7 +1340,8 @@ export function StoreProvider({
                     }
                   : o,
             ),
-        })),
+        }));
+      },
       [patch],
     );
 
@@ -1273,10 +1362,6 @@ const savePlant:
   useCallback(
     async (plant) => {
       try {
-        console.log(
-          "SAVE PLANT START:",
-          plant,
-        );
 
         const plantData = {
           id: plant.id,
@@ -1292,7 +1377,7 @@ const savePlant:
           description:
             plant.description ?? "",
           light:
-            plant.light ?? "à¸£à¸³à¹„à¸£",
+            plant.light ?? "รำไร",
           watering_frequency_days:
             Number(
               plant.watering_frequency_days ??
@@ -1301,7 +1386,7 @@ const savePlant:
           watering_label:
             plant.watering_label ?? "",
           difficulty:
-            plant.difficulty ?? "à¸‡à¹ˆà¸²à¸¢",
+            plant.difficulty ?? "ง่าย",
           size: plant.size ?? "",
           stock: Number(
             plant.stock ?? 0,
@@ -1368,10 +1453,7 @@ const savePlant:
             throw updateError;
           }
 
-          console.log(
-            "PLANT UPDATED:",
-            plantData,
-          );
+
         } else {
           const {
             error: insertError,
@@ -1390,10 +1472,7 @@ const savePlant:
             throw insertError;
           }
 
-          console.log(
-            "PLANT INSERTED:",
-            plantData,
-          );
+
         }
 
         /**
@@ -1522,10 +1601,7 @@ const savePlant:
           throw verifyError;
         }
 
-        console.log(
-          "SAVE PLANT VERIFIED:",
-          verifyData,
-        );
+
       } catch (error) {
         console.error(
           "SAVE PLANT FAILED:",
@@ -2169,7 +2245,7 @@ const savePlant:
 
               author:
                 s.user?.name ??
-                "à¸œà¸¹à¹‰à¹ƒà¸Šà¹‰",
+                "ผู้ใช้",
 
               created_at:
                 TODAY,
@@ -2370,6 +2446,8 @@ const savePlant:
     clearCart,
 
     placeOrder,
+
+    getAllOrders,
 
     updateOrderStatus,
 

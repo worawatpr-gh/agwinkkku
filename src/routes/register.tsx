@@ -7,7 +7,7 @@ export const Route = createFileRoute("/register")({
 });
 
 function RegisterPage() {
-  console.log("REGISTER NEW FILE LOADED");
+
 
   const navigate = useNavigate();
 
@@ -67,7 +67,7 @@ function RegisterPage() {
       return;
     }
 
-    console.log("REGISTER SUCCESS:", data);
+    
 
     if (data.session) {
       navigate({ to: "/" });

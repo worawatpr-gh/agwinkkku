@@ -40,7 +40,7 @@ export function Forbidden403({ role }: { role?: UserRole | undefined }) {
             <a href={role ? ROLE_HOME[role] : "/"}>กลับหน้าหลักของคุณ</a>
           </Button>
           <Button asChild variant="outline" className="rounded-xl">
-            <Link to="/profile">เข้าสู่ระบบ</Link>
+            <Link to="/login">เข้าสู่ระบบ</Link>
           </Button>
         </div>
       </div>

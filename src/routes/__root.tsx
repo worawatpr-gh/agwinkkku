@@ -16,6 +16,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { StoreProvider } from "@/lib/store";
 import { AppShell } from "@/components/AppShell";
 import { Toaster } from "@/components/ui/sonner";
+import { RoleGuard } from "@/components/RoleGuard";
 
 
 function NotFoundComponent() {
@@ -126,12 +127,23 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isAdmin = pathname.startsWith("/admin");
+  const isStaff = pathname.startsWith("/staff");
 
   return (
     <QueryClientProvider client={queryClient}>
       <StoreProvider>
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-        {isAdmin ? <Outlet /> : <AppShell><Outlet /></AppShell>}
+        {isAdmin ? (
+  <Outlet />
+) : isStaff ? (
+  <RoleGuard allow={["staff", "admin"]}>
+    <Outlet />
+  </RoleGuard>
+) : (
+  <AppShell>
+    <Outlet />
+  </AppShell>
+)}
         <Toaster position="top-center" richColors />
       </StoreProvider>
     </QueryClientProvider>

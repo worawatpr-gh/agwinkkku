@@ -15,4 +15,4 @@ export function appUrl(): string {
 
 export const isAppUrlConfigured = () => Boolean(import.meta.env["VITE_APP_URL"]);
 
-export const plantQrUrl = (plantId: string) => `${appUrl()}/plant/${plantId}`;
+export const plantQrUrl = (plantId: string) => `${appUrl()}/shop/${plantId}`;

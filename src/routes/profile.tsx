@@ -31,15 +31,7 @@ function ProfilePage() {
   className="w-full rounded-xl"
   onClick={() => navigate({ to: "/login" })}
 >
-  เข้าสู่ระบบ (นักศึกษา)
-</Button>
-
-<Button
-  variant="outline"
-  className="w-full rounded-xl"
-  onClick={() => navigate({ to: "/login" })}
->
-  เข้าสู่ระบบ (ผู้ดูแลร้าน)
+  เข้าสู่ระบบ
 </Button>
       </div>
     );

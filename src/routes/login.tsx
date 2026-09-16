@@ -34,11 +34,12 @@ function LoginPage() {
     setLoading(false);
 
     if (error) {
-      setError("อีเมลหรือรหัสผ่านไม่ถูกต้อง");
-      return;
-    }
+  setError("อีเมลหรือรหัสผ่านไม่ถูกต้อง");
+  return;
+}
 
-    navigate({ to: "/" });
+
+navigate({ to: "/" });
   };
 
   return (

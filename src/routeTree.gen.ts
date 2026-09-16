@@ -22,7 +22,14 @@ import { Route as MyPlantsUserPlantIdRouteImport } from './routes/my-plants.$use
 import { Route as OrderSuccessOrderIdRouteImport } from './routes/order-success.$orderId'
 import { Route as ShopIndexRouteImport } from './routes/shop.index'
 import { Route as ShopPlantIdRouteImport } from './routes/shop.$plantId'
+import { Route as StaffAnalyticsRouteImport } from './routes/staff.analytics'
+import { Route as StaffCustomersRouteImport } from './routes/staff.customers'
+import { Route as StaffDashboardRouteImport } from './routes/staff.dashboard'
+import { Route as StaffInventoryRouteImport } from './routes/staff.inventory'
+import { Route as StaffOrdersRouteImport } from './routes/staff.orders'
 import { Route as StaffProductsRouteImport } from './routes/staff.products'
+import { Route as StaffQrRouteImport } from './routes/staff.qr'
+import { Route as StaffSettingsRouteImport } from './routes/staff.settings'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -89,9 +96,44 @@ const ShopPlantIdRoute = ShopPlantIdRouteImport.update({
   path: '/shop/$plantId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StaffAnalyticsRoute = StaffAnalyticsRouteImport.update({
+  id: '/staff/analytics',
+  path: '/staff/analytics',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StaffCustomersRoute = StaffCustomersRouteImport.update({
+  id: '/staff/customers',
+  path: '/staff/customers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StaffDashboardRoute = StaffDashboardRouteImport.update({
+  id: '/staff/dashboard',
+  path: '/staff/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StaffInventoryRoute = StaffInventoryRouteImport.update({
+  id: '/staff/inventory',
+  path: '/staff/inventory',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StaffOrdersRoute = StaffOrdersRouteImport.update({
+  id: '/staff/orders',
+  path: '/staff/orders',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StaffProductsRoute = StaffProductsRouteImport.update({
   id: '/staff/products',
   path: '/staff/products',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StaffQrRoute = StaffQrRouteImport.update({
+  id: '/staff/qr',
+  path: '/staff/qr',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StaffSettingsRoute = StaffSettingsRouteImport.update({
+  id: '/staff/settings',
+  path: '/staff/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -107,7 +149,14 @@ export interface FileRoutesByFullPath {
   '/my-plants/$userPlantId': typeof MyPlantsUserPlantIdRoute
   '/order-success/$orderId': typeof OrderSuccessOrderIdRoute
   '/shop/$plantId': typeof ShopPlantIdRoute
+  '/staff/analytics': typeof StaffAnalyticsRoute
+  '/staff/customers': typeof StaffCustomersRoute
+  '/staff/dashboard': typeof StaffDashboardRoute
+  '/staff/inventory': typeof StaffInventoryRoute
+  '/staff/orders': typeof StaffOrdersRoute
   '/staff/products': typeof StaffProductsRoute
+  '/staff/qr': typeof StaffQrRoute
+  '/staff/settings': typeof StaffSettingsRoute
   '/my-plants/': typeof MyPlantsIndexRoute
   '/shop/': typeof ShopIndexRoute
 }
@@ -123,7 +172,14 @@ export interface FileRoutesByTo {
   '/my-plants/$userPlantId': typeof MyPlantsUserPlantIdRoute
   '/order-success/$orderId': typeof OrderSuccessOrderIdRoute
   '/shop/$plantId': typeof ShopPlantIdRoute
+  '/staff/analytics': typeof StaffAnalyticsRoute
+  '/staff/customers': typeof StaffCustomersRoute
+  '/staff/dashboard': typeof StaffDashboardRoute
+  '/staff/inventory': typeof StaffInventoryRoute
+  '/staff/orders': typeof StaffOrdersRoute
   '/staff/products': typeof StaffProductsRoute
+  '/staff/qr': typeof StaffQrRoute
+  '/staff/settings': typeof StaffSettingsRoute
   '/my-plants': typeof MyPlantsIndexRoute
   '/shop': typeof ShopIndexRoute
 }
@@ -140,7 +196,14 @@ export interface FileRoutesById {
   '/my-plants/$userPlantId': typeof MyPlantsUserPlantIdRoute
   '/order-success/$orderId': typeof OrderSuccessOrderIdRoute
   '/shop/$plantId': typeof ShopPlantIdRoute
+  '/staff/analytics': typeof StaffAnalyticsRoute
+  '/staff/customers': typeof StaffCustomersRoute
+  '/staff/dashboard': typeof StaffDashboardRoute
+  '/staff/inventory': typeof StaffInventoryRoute
+  '/staff/orders': typeof StaffOrdersRoute
   '/staff/products': typeof StaffProductsRoute
+  '/staff/qr': typeof StaffQrRoute
+  '/staff/settings': typeof StaffSettingsRoute
   '/my-plants/': typeof MyPlantsIndexRoute
   '/shop/': typeof ShopIndexRoute
 }
@@ -158,7 +221,14 @@ export interface FileRouteTypes {
     | '/my-plants/$userPlantId'
     | '/order-success/$orderId'
     | '/shop/$plantId'
+    | '/staff/analytics'
+    | '/staff/customers'
+    | '/staff/dashboard'
+    | '/staff/inventory'
+    | '/staff/orders'
     | '/staff/products'
+    | '/staff/qr'
+    | '/staff/settings'
     | '/my-plants/'
     | '/shop/'
   fileRoutesByTo: FileRoutesByTo
@@ -174,7 +244,14 @@ export interface FileRouteTypes {
     | '/my-plants/$userPlantId'
     | '/order-success/$orderId'
     | '/shop/$plantId'
+    | '/staff/analytics'
+    | '/staff/customers'
+    | '/staff/dashboard'
+    | '/staff/inventory'
+    | '/staff/orders'
     | '/staff/products'
+    | '/staff/qr'
+    | '/staff/settings'
     | '/my-plants'
     | '/shop'
   id:
@@ -190,7 +267,14 @@ export interface FileRouteTypes {
     | '/my-plants/$userPlantId'
     | '/order-success/$orderId'
     | '/shop/$plantId'
+    | '/staff/analytics'
+    | '/staff/customers'
+    | '/staff/dashboard'
+    | '/staff/inventory'
+    | '/staff/orders'
     | '/staff/products'
+    | '/staff/qr'
+    | '/staff/settings'
     | '/my-plants/'
     | '/shop/'
   fileRoutesById: FileRoutesById
@@ -207,7 +291,14 @@ export interface RootRouteChildren {
   MyPlantsUserPlantIdRoute: typeof MyPlantsUserPlantIdRoute
   OrderSuccessOrderIdRoute: typeof OrderSuccessOrderIdRoute
   ShopPlantIdRoute: typeof ShopPlantIdRoute
+  StaffAnalyticsRoute: typeof StaffAnalyticsRoute
+  StaffCustomersRoute: typeof StaffCustomersRoute
+  StaffDashboardRoute: typeof StaffDashboardRoute
+  StaffInventoryRoute: typeof StaffInventoryRoute
+  StaffOrdersRoute: typeof StaffOrdersRoute
   StaffProductsRoute: typeof StaffProductsRoute
+  StaffQrRoute: typeof StaffQrRoute
+  StaffSettingsRoute: typeof StaffSettingsRoute
   MyPlantsIndexRoute: typeof MyPlantsIndexRoute
   ShopIndexRoute: typeof ShopIndexRoute
 }
@@ -305,11 +396,60 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShopPlantIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/staff/analytics': {
+      id: '/staff/analytics'
+      path: '/staff/analytics'
+      fullPath: '/staff/analytics'
+      preLoaderRoute: typeof StaffAnalyticsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/staff/customers': {
+      id: '/staff/customers'
+      path: '/staff/customers'
+      fullPath: '/staff/customers'
+      preLoaderRoute: typeof StaffCustomersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/staff/dashboard': {
+      id: '/staff/dashboard'
+      path: '/staff/dashboard'
+      fullPath: '/staff/dashboard'
+      preLoaderRoute: typeof StaffDashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/staff/inventory': {
+      id: '/staff/inventory'
+      path: '/staff/inventory'
+      fullPath: '/staff/inventory'
+      preLoaderRoute: typeof StaffInventoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/staff/orders': {
+      id: '/staff/orders'
+      path: '/staff/orders'
+      fullPath: '/staff/orders'
+      preLoaderRoute: typeof StaffOrdersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/staff/products': {
       id: '/staff/products'
       path: '/staff/products'
       fullPath: '/staff/products'
       preLoaderRoute: typeof StaffProductsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/staff/qr': {
+      id: '/staff/qr'
+      path: '/staff/qr'
+      fullPath: '/staff/qr'
+      preLoaderRoute: typeof StaffQrRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/staff/settings': {
+      id: '/staff/settings'
+      path: '/staff/settings'
+      fullPath: '/staff/settings'
+      preLoaderRoute: typeof StaffSettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -327,7 +467,14 @@ const rootRouteChildren: RootRouteChildren = {
   MyPlantsUserPlantIdRoute: MyPlantsUserPlantIdRoute,
   OrderSuccessOrderIdRoute: OrderSuccessOrderIdRoute,
   ShopPlantIdRoute: ShopPlantIdRoute,
+  StaffAnalyticsRoute: StaffAnalyticsRoute,
+  StaffCustomersRoute: StaffCustomersRoute,
+  StaffDashboardRoute: StaffDashboardRoute,
+  StaffInventoryRoute: StaffInventoryRoute,
+  StaffOrdersRoute: StaffOrdersRoute,
   StaffProductsRoute: StaffProductsRoute,
+  StaffQrRoute: StaffQrRoute,
+  StaffSettingsRoute: StaffSettingsRoute,
   MyPlantsIndexRoute: MyPlantsIndexRoute,
   ShopIndexRoute: ShopIndexRoute,
 }
