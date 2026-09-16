@@ -1,3 +1,4 @@
+import { RoleGuard } from "@/components/RoleGuard";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -25,13 +26,23 @@ export const Route = createFileRoute("/checkout")({
 });
 
 function CheckoutPage() {
+  return (
+    <RoleGuard allow={["customer"]}>
+      <CheckoutContent />
+    </RoleGuard>
+  );
+}
+
+function CheckoutContent() {
   const navigate = useNavigate();
   const { cart, subtotal, placeOrder, user } = useStore();
   const [name, setName] = useState(user?.name ?? "");
   const [phone, setPhone] = useState("");
   const [location, setLocation] = useState("");
-  const [delivery, setDelivery] = useState<"รับที่ร้าน" | "ส่งภายในมหาวิทยาลัย">("รับที่ร้าน");
-  const [payment, setPayment] = useState<"QR Payment" | "เงินสด">("QR Payment");
+  const [delivery, setDelivery] =
+    useState<"รับที่ร้าน" | "ส่งภายในมหาวิทยาลัย">("รับที่ร้าน");
+  const [payment, setPayment] =
+    useState<"QR Payment" | "เงินสด">("QR Payment");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
@@ -53,40 +64,51 @@ function CheckoutPage() {
   }
 
   const submit = (e: React.FormEvent) => {
-  e.preventDefault();
+    e.preventDefault();
 
-  if (!name.trim() || !phone.trim() || !location.trim()) {
-    setError("กรุณากรอกชื่อ เบอร์โทร และสถานที่รับสินค้าให้ครบถ้วน");
-    return;
-  }
+    if (!name.trim() || !phone.trim() || !location.trim()) {
+      setError("กรุณากรอกชื่อ เบอร์โทร และสถานที่รับสินค้าให้ครบถ้วน");
+      return;
+    }
 
-  setError("");
-  setSubmitting(true);
+    setError("");
+    setSubmitting(true);
 
-  setTimeout(async () => {
-    const order = await placeOrder({
-      customer_name: name,
-      phone,
-      location,
-      delivery_method: delivery,
-      payment_method: payment,
-    });
+    setTimeout(async () => {
+      const order = await placeOrder({
+        customer_name: name,
+        phone,
+        location,
+        delivery_method: delivery,
+        payment_method: payment,
+      });
 
-    toast.success("สั่งซื้อสำเร็จ 🎉");
-    navigate({
-      to: "/order-success/$orderId",
-      params: { orderId: order.id },
-    });
-  }, 700);
-};
+      toast.success("สั่งซื้อสำเร็จ 🎉");
+      navigate({
+        to: "/order-success/$orderId",
+        params: { orderId: order.id },
+      });
+    }, 700);
+  };
+
   return (
     <form onSubmit={submit} className="space-y-5">
       <h1 className="text-2xl font-bold tracking-tight">ชำระเงิน</h1>
 
       <section className="card-soft space-y-3 border border-border/60 p-4">
         <h2 className="font-semibold">ข้อมูลผู้ซื้อ</h2>
-        <Field label="ชื่อ-นามสกุล" value={name} onChange={setName} placeholder="ชื่อของคุณ" />
-        <Field label="เบอร์โทร" value={phone} onChange={setPhone} placeholder="08X-XXX-XXXX" />
+        <Field
+          label="ชื่อ-นามสกุล"
+          value={name}
+          onChange={setName}
+          placeholder="ชื่อของคุณ"
+        />
+        <Field
+          label="เบอร์โทร"
+          value={phone}
+          onChange={setPhone}
+          placeholder="08X-XXX-XXXX"
+        />
         <Field
           label="สถานที่รับสินค้าในมหาวิทยาลัย"
           value={location}
@@ -97,27 +119,53 @@ function CheckoutPage() {
 
       <section className="card-soft space-y-3 border border-border/60 p-4">
         <h2 className="font-semibold">วิธีรับสินค้า</h2>
-        <RadioGroup value={delivery} onValueChange={(v) => setDelivery(v as typeof delivery)} className="gap-2">
+        <RadioGroup
+          value={delivery}
+          onValueChange={(v) => setDelivery(v as typeof delivery)}
+          className="gap-2"
+        >
           <Option value="รับที่ร้าน" label="รับที่ร้าน" hint="ฟรี" />
-          <Option value="ส่งภายในมหาวิทยาลัย" label="ส่งภายในมหาวิทยาลัย" hint="+20 ฿" />
+          <Option
+            value="ส่งภายในมหาวิทยาลัย"
+            label="ส่งภายในมหาวิทยาลัย"
+            hint="+20 ฿"
+          />
         </RadioGroup>
       </section>
 
       <section className="card-soft space-y-3 border border-border/60 p-4">
         <h2 className="font-semibold">วิธีชำระเงิน</h2>
-        <RadioGroup value={payment} onValueChange={(v) => setPayment(v as typeof payment)} className="gap-2">
-          <Option value="QR Payment" label="QR Payment" hint="สแกนจ่ายทันที" />
-          <Option value="เงินสด" label="เงินสด" hint="ชำระตอนรับสินค้า" />
+        <RadioGroup
+          value={payment}
+          onValueChange={(v) => setPayment(v as typeof payment)}
+          className="gap-2"
+        >
+          <Option
+            value="QR Payment"
+            label="QR Payment"
+            hint="สแกนจ่ายทันที"
+          />
+          <Option
+            value="เงินสด"
+            label="เงินสด"
+            hint="ชำระตอนรับสินค้า"
+          />
         </RadioGroup>
       </section>
 
       <section className="card-soft space-y-2 border border-border/60 p-4">
         <h2 className="font-semibold">สรุปคำสั่งซื้อ</h2>
+
         {cart.map((c) => {
           const p = getPlant(c.plant_id);
+
           if (!p) return null;
+
           return (
-            <div key={c.plant_id} className="flex justify-between text-sm">
+            <div
+              key={c.plant_id}
+              className="flex justify-between text-sm"
+            >
               <span className="text-muted-foreground">
                 {p.name} × {c.quantity}
               </span>
@@ -125,22 +173,33 @@ function CheckoutPage() {
             </div>
           );
         })}
+
         <Separator />
+
         <div className="flex justify-between text-sm">
           <span className="text-muted-foreground">ค่าจัดส่ง</span>
           <span>{thb(shipping)}</span>
         </div>
+
         <div className="flex justify-between font-bold">
           <span>ยอดรวม</span>
-          <span className="text-primary">{thb(subtotal + shipping)}</span>
+          <span className="text-primary">
+            {thb(subtotal + shipping)}
+          </span>
         </div>
       </section>
 
       {error && (
-        <p className="rounded-2xl border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{error}</p>
+        <p className="rounded-2xl border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
+          {error}
+        </p>
       )}
 
-      <Button type="submit" disabled={submitting} className="h-12 w-full rounded-xl text-base">
+      <Button
+        type="submit"
+        disabled={submitting}
+        className="h-12 w-full rounded-xl text-base"
+      >
         {submitting ? "กำลังยืนยัน…" : "ยืนยันคำสั่งซื้อ"}
       </Button>
     </form>
