@@ -88,7 +88,6 @@ interface StoreValue extends State {
   setQty: (plantId: string, qty: number) => void;
   removeFromCart: (plantId: string) => void;
   clearCart: () => void;
-
   placeOrder: (
     info: Omit<
       Order,
@@ -101,7 +100,7 @@ interface StoreValue extends State {
       | "total"
       | "status"
     >,
-  ) => Order;
+  ) => Promise<Order>;
 
   updateOrderStatus: (
     orderId: string,
@@ -125,10 +124,10 @@ interface StoreValue extends State {
   addUserPlant: (
     plantId: string,
     nickname?: string,
-  ) => UserPlant | null;
+  ) => Promise<UserPlant | null>;
 
-  waterPlant: (userPlantId: string) => void;
-  fertilizePlant: (userPlantId: string) => void;
+  waterPlant: (userPlantId: string) => Promise<void>;
+  fertilizePlant: (userPlantId: string) => Promise<void>;
 
   addReview: (
     r: Omit<
@@ -140,7 +139,6 @@ interface StoreValue extends State {
   saveDiagnosis: (
     d: Omit<PlantDiagnosis, "id" | "created_at">,
   ) => void;
-
   markAllRead: () => void;
 
   signOut: () => Promise<void>;
@@ -790,9 +788,7 @@ export function StoreProvider({
       state.cart.reduce(
         (sum, c) =>
           sum +
-          (getPlantById(
-            c.plant_id,
-          )?.price ?? 0) *
+          (getPlantById(c.plant_id)?.price ?? 0) *
             c.quantity,
         0,
       ),
@@ -802,8 +798,7 @@ export function StoreProvider({
   const cartCount = useMemo(
     () =>
       state.cart.reduce(
-        (n, c) =>
-          n + c.quantity,
+        (n, c) => n + c.quantity,
         0,
       ),
     [state.cart],
@@ -815,202 +810,130 @@ export function StoreProvider({
    * =======================================================
    */
 
-  const placeOrder: StoreValue["placeOrder"] =
-    useCallback(
-      (info) => {
-        const items =
-          state.cart.map((c) => {
-            const p =
-              getPlantById(
-                c.plant_id,
-              )!;
+  const placeOrder: StoreValue["placeOrder"] = useCallback(
+    async (info) => {
+      if (!state.user) {
+        throw new Error("กรุณาเข้าสู่ระบบก่อนสั่งซื้อ");
+      }
 
-            return {
-              plant_id: p.id,
-              name: p.name,
-              price: p.price,
-              quantity:
-                c.quantity,
-              image: p.image,
-            };
-          });
+      if (state.cart.length === 0) {
+        throw new Error("ไม่มีสินค้าในตะกร้า");
+      }
 
-        const sub =
-          items.reduce(
-            (s, i) =>
-              s +
-              i.price *
-                i.quantity,
-            0,
+      const items = state.cart.map((c) => ({
+        plant_id: c.plant_id,
+        quantity: c.quantity,
+      }));
+
+      const { data, error } = await supabase.rpc("create_order", {
+        p_user_id: state.user.id,
+        p_customer_name: info.customer_name,
+        p_phone: info.phone,
+        p_location: info.location,
+        p_delivery_method: info.delivery_method,
+        p_payment_method: info.payment_method,
+        p_items: items,
+      });
+
+      if (error) {
+        console.error("CREATE ORDER ERROR:", error);
+        throw new Error(error.message);
+      }
+
+      if (!data) {
+        throw new Error("ไม่สามารถสร้างคำสั่งซื้อได้");
+      }
+
+      const orderRow = data as {
+        id: string;
+        user_id: string;
+        created_at: string;
+        subtotal: number;
+        shipping: number;
+        total: number;
+        status: OrderStatus;
+        customer_name: string;
+        phone: string;
+        location: string;
+        delivery_method: Order["delivery_method"];
+        payment_method: Order["payment_method"];
+      };
+
+      const { data: itemRows, error: itemError } = await supabase
+        .from("order_items")
+        .select("plant_id, name, price, quantity, image")
+        .eq("order_id", orderRow.id);
+
+      if (itemError) {
+        console.error("ORDER ITEMS LOAD ERROR:", itemError);
+        throw new Error(itemError.message);
+      }
+
+      const order: Order = {
+        id: orderRow.id,
+        user_id: orderRow.user_id,
+        created_at: orderRow.created_at,
+        items: (itemRows ?? []).map((item) => ({
+          plant_id: item.plant_id,
+          name: item.name,
+          price: Number(item.price),
+          quantity: item.quantity,
+          image: item.image,
+        })),
+        subtotal: Number(orderRow.subtotal),
+        shipping: Number(orderRow.shipping),
+        total: Number(orderRow.total),
+        status: orderRow.status,
+        customer_name: orderRow.customer_name,
+        phone: orderRow.phone,
+        location: orderRow.location,
+        delivery_method: orderRow.delivery_method,
+        payment_method: orderRow.payment_method,
+      };
+
+      patch((s) => ({
+        ...s,
+        cart: [],
+        orders: [
+          order,
+          ...s.orders.filter((o) => o.id !== order.id),
+        ],
+        plants: s.plants.map((plant) => {
+          const item = order.items.find(
+            (i) => i.plant_id === plant.id,
           );
 
-        const shipping =
-          info.delivery_method ===
-          "ส่งภายในมหาวิทยาลัย"
-            ? 20
-            : 0;
+          return item
+            ? {
+                ...plant,
+                stock: Math.max(
+                  0,
+                  plant.stock - item.quantity,
+                ),
+                sold: plant.sold + item.quantity,
+              }
+            : plant;
+        }),
+      }));
 
-        const order: Order = {
-          ...info,
+      return order;
+    },
+    [patch, state.cart, state.user],
+  );
 
-          id: `CG-${Date.now()
-            .toString()
-            .slice(-8)}`,
-
-          user_id:
-            state.user?.id ??
-            "guest",
-
-          created_at: TODAY,
-
-          items,
-
-          subtotal: sub,
-
-          shipping,
-
-          total:
-            sub + shipping,
-
-          status:
-            info.payment_method ===
-            "QR Payment"
-              ? "กำลังเตรียมสินค้า"
-              : "รอชำระเงิน",
-        };
-
-        const newUserPlants:
-          UserPlant[] =
-          items.map(
-            (i, idx) => {
-              const plant =
-                getPlantById(
-                  i.plant_id,
-                )!;
-
-              return {
-                id: `up-${Date.now()}-${idx}`,
-
-                user_id:
-                  order.user_id,
-
-                plant_id:
-                  plant.id,
-
-                nickname:
-                  plant.name,
-
-                started_at: TODAY,
-
-                health: "ดี",
-
-                last_watered_at:
-                  TODAY,
-
-                next_water_at:
-                  addDays(
-                    TODAY,
-                    plant.watering_frequency_days,
-                  ),
-
-                last_fertilized_at:
-                  TODAY,
-
-                next_fertilize_at:
-                  addDays(
-                    TODAY,
-                    30,
-                  ),
-              };
-            },
-          );
-
-        patch((s) => ({
-          ...s,
-
-          cart: [],
-
-          orders: [
-            order,
-            ...s.orders,
-          ],
-
-          userPlants: [
-            ...newUserPlants,
-            ...s.userPlants,
-          ],
-
-          plants: s.plants.map(
-            (p) => {
-              const line =
-                items.find(
-                  (i) =>
-                    i.plant_id ===
-                    p.id,
-                );
-
-              return line
-                ? {
-                    ...p,
-
-                    stock:
-                      Math.max(
-                        0,
-                        p.stock -
-                          line.quantity,
-                      ),
-
-                    sold:
-                      p.sold +
-                      line.quantity,
-                  }
-                : p;
-            },
-          ),
-        }));
-
-        return order;
-      },
-      [
-        patch,
-        state.cart,
-        state.user,
-        getPlantById,
-      ],
-    );
-
-  const updateOrderStatus:
-    StoreValue["updateOrderStatus"] =
+  const updateOrderStatus: StoreValue["updateOrderStatus"] =
     useCallback(
       (orderId, status) =>
         patch((s) => ({
           ...s,
-
-          orders:
-            s.orders.map(
-              (o) =>
-                o.id === orderId
-                  ? {
-                      ...o,
-                      status,
-                    }
-                  : o,
-            ),
+          orders: s.orders.map((o) =>
+            o.id === orderId
+              ? { ...o, status }
+              : o,
+          ),
         })),
       [patch],
     );
-
-  /**
-   * =======================================================
-   * SAVE PLANT
-   * =======================================================
-   */
-
-  /**
- * =======================================================
- * SAVE PLANT
- * =======================================================
- */
 
 const savePlant:
   StoreValue["savePlant"] =
