@@ -146,7 +146,6 @@ fertilizePlant: (userPlantId: string) => Promise<void>;
 
   // à¹€à¸à¹‡à¸šà¹„à¸§à¹‰à¹€à¸žà¸·à¹ˆà¸­à¹„à¸¡à¹ˆà¹ƒà¸«à¹‰ component à¹€à¸”à¸´à¸¡à¸žà¸±à¸‡
   // Authentication à¸ˆà¸£à¸´à¸‡à¹ƒà¸Šà¹‰ Supabase
-  signIn: (role?: UserRole) => AppUser;
 
   saveUser: (u: AppUser) => void;
   setUserRole: (
@@ -2266,26 +2265,6 @@ const savePlant:
    * =======================================================
    */
 
-  const signIn =
-    useCallback(
-      (
-        role: UserRole = "customer",
-      ) => {
-        const account =
-          role === "admin"
-            ? MOCK_ADMIN
-            : role === "staff"
-              ? MOCK_STAFF
-              : {
-                  ...initialUsers[0]!,
-                  role: "customer" as UserRole,
-                };
-
-        return account;
-      },
-      [],
-    );
-
   /**
    * =======================================================
    * USER
@@ -2415,8 +2394,6 @@ const savePlant:
     markAllRead,
 
     signOut,
-
-    signIn,
 
     saveUser,
 
