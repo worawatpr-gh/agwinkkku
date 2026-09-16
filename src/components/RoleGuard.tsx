@@ -11,7 +11,9 @@ export function RoleGuard({ allow, children }: { allow: UserRole[]; children: Re
   const { user, loading } = useStore();
 
   if (loading) {
-    return <div className="p-10 text-center text-sm text-muted-foreground">กำลังตรวจสอบสิทธิ์…</div>;
+    return (
+      <div className="p-10 text-center text-sm text-muted-foreground">กำลังตรวจสอบสิทธิ์…</div>
+    );
   }
 
   if (!user || !allow.includes(user.role)) {

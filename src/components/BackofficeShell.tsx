@@ -70,8 +70,10 @@ export function BackofficeShell({
             <Leaf className="size-5" />
           </span>
           <div className="leading-tight">
-            <p className="text-sm font-bold">Campus Green</p>
-            <p className="text-xs text-muted-foreground">{isAdmin ? "Admin Console" : "Staff Console"}</p>
+            <p className="text-sm font-bold">AG winkkku</p>
+            <p className="text-xs text-muted-foreground">
+              {isAdmin ? "Admin Console" : "Staff Console"}
+            </p>
           </div>
         </div>
         <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto">
@@ -81,7 +83,9 @@ export function BackofficeShell({
               href={to}
               className={cn(
                 "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-                pathname === to ? "bg-secondary text-secondary-foreground" : "text-muted-foreground hover:bg-muted",
+                pathname === to
+                  ? "bg-secondary text-secondary-foreground"
+                  : "text-muted-foreground hover:bg-muted",
               )}
             >
               <Icon className="size-4" />
@@ -89,7 +93,10 @@ export function BackofficeShell({
             </a>
           ))}
         </nav>
-        <Link to="/" className="mt-3 rounded-lg px-3 py-2 text-xs text-muted-foreground hover:bg-muted">
+        <Link
+          to="/"
+          className="mt-3 rounded-lg px-3 py-2 text-xs text-muted-foreground hover:bg-muted"
+        >
           ← กลับหน้าร้านลูกค้า
         </Link>
       </aside>
@@ -117,7 +124,9 @@ export function BackofficeShell({
             </span>
             <div className="hidden leading-tight sm:block">
               <p className="text-xs font-semibold">{user?.name}</p>
-              <p className="text-[11px] text-muted-foreground">{user ? ROLE_LABEL[user.role] : ""}</p>
+              <p className="text-[11px] text-muted-foreground">
+                {user ? ROLE_LABEL[user.role] : ""}
+              </p>
             </div>
           </div>
         </header>
@@ -130,7 +139,9 @@ export function BackofficeShell({
               href={to}
               className={cn(
                 "whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium",
-                pathname === to ? "bg-secondary text-secondary-foreground" : "text-muted-foreground",
+                pathname === to
+                  ? "bg-secondary text-secondary-foreground"
+                  : "text-muted-foreground",
               )}
             >
               {label}

@@ -31,6 +31,7 @@ export interface Plant {
   rating: number;
   review_count: number;
   sold: number;
+  archived: boolean;
   care: PlantCareInfo;
 }
 
@@ -40,12 +41,7 @@ export interface CartItem {
 }
 
 export type OrderStatus =
-  | "รอชำระเงิน"
-  | "ชำระเงินแล้ว"
-  | "กำลังเตรียมสินค้า"
-  | "พร้อมรับ"
-  | "สำเร็จ"
-  | "ยกเลิก";
+  "รอชำระเงิน" | "ชำระเงินแล้ว" | "กำลังเตรียมสินค้า" | "พร้อมรับ" | "สำเร็จ" | "ยกเลิก";
 
 export interface OrderItem {
   plant_id: string;
