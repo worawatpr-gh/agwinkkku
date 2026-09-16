@@ -53,26 +53,32 @@ function CheckoutPage() {
   }
 
   const submit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!name.trim() || !phone.trim() || !location.trim()) {
-      setError("กรุณากรอกชื่อ เบอร์โทร และสถานที่รับสินค้าให้ครบถ้วน");
-      return;
-    }
-    setError("");
-    setSubmitting(true);
-    setTimeout(() => {
-      const order = placeOrder({
-        customer_name: name,
-        phone,
-        location,
-        delivery_method: delivery,
-        payment_method: payment,
-      });
-      toast.success("สั่งซื้อสำเร็จ 🎉");
-      navigate({ to: "/order-success/$orderId", params: { orderId: order.id } });
-    }, 700);
-  };
+  e.preventDefault();
 
+  if (!name.trim() || !phone.trim() || !location.trim()) {
+    setError("กรุณากรอกชื่อ เบอร์โทร และสถานที่รับสินค้าให้ครบถ้วน");
+    return;
+  }
+
+  setError("");
+  setSubmitting(true);
+
+  setTimeout(async () => {
+    const order = await placeOrder({
+      customer_name: name,
+      phone,
+      location,
+      delivery_method: delivery,
+      payment_method: payment,
+    });
+
+    toast.success("สั่งซื้อสำเร็จ 🎉");
+    navigate({
+      to: "/order-success/$orderId",
+      params: { orderId: order.id },
+    });
+  }, 700);
+};
   return (
     <form onSubmit={submit} className="space-y-5">
       <h1 className="text-2xl font-bold tracking-tight">ชำระเงิน</h1>

@@ -49,7 +49,8 @@ export const MOCK_ADMIN: AppUser = {
 
 export const plants: Plant[] = [
   {
-    id: "monstera",
+  id: "monstera",
+  archived: false,
     name: "มอนสเตอร่า",
     scientific_name: "Monstera deliciosa",
     price: 450,
@@ -76,7 +77,8 @@ export const plants: Plant[] = [
     },
   },
   {
-    id: "snake-plant",
+  id: "snake-plant",
+  archived: false,
     name: "ลิ้นมังกร",
     scientific_name: "Sansevieria trifasciata",
     price: 290,
@@ -102,7 +104,8 @@ export const plants: Plant[] = [
     },
   },
   {
-    id: "pothos",
+  id: "pothos",
+  archived: false,
     name: "พลูด่าง",
     scientific_name: "Epipremnum aureum",
     price: 180,
@@ -128,7 +131,8 @@ export const plants: Plant[] = [
     },
   },
   {
-    id: "zz-plant",
+  id: "zz-plant",
+  archived: false,
     name: "ZZ Plant",
     scientific_name: "Zamioculcas zamiifolia",
     price: 390,
@@ -154,7 +158,8 @@ export const plants: Plant[] = [
     },
   },
   {
-    id: "peace-lily",
+  id: "peace-lily",
+  archived: false,
     name: "เดหลี",
     scientific_name: "Spathiphyllum wallisii",
     price: 320,
@@ -180,7 +185,8 @@ export const plants: Plant[] = [
     },
   },
   {
-    id: "rubber-plant",
+  id: "rubber-plant",
+  archived: false,
     name: "ยางอินเดีย",
     scientific_name: "Ficus elastica",
     price: 520,
@@ -206,7 +212,8 @@ export const plants: Plant[] = [
     },
   },
   {
-    id: "philodendron",
+  id: "philodendron",
+  archived: false,
     name: "ฟิโลเดนดรอน",
     scientific_name: "Philodendron hederaceum",
     price: 260,
@@ -232,7 +239,8 @@ export const plants: Plant[] = [
     },
   },
   {
-    id: "cactus",
+  id: "cactus",
+  archived: false,
     name: "แคคตัส",
     scientific_name: "Echinocactus grusonii",
     price: 120,
