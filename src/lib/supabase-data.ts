@@ -30,17 +30,29 @@ interface SupabaseCareRow {
   temperature: string | null;
 }
 
+const PLANT_IMAGE_BUCKET = "plant-images";
+
+export async function uploadPlantImage(file: File, plantId: string): Promise<string> {
+  const extension = file.name.split(".").pop()?.toLowerCase() || "jpg";
+  const path = `${plantId}/${crypto.randomUUID()}.${extension}`;
+  const { error } = await supabase.storage.from(PLANT_IMAGE_BUCKET).upload(path, file, {
+    cacheControl: "3600",
+    upsert: false,
+    contentType: file.type || undefined,
+  });
+  if (error) throw error;
+  const { data } = supabase.storage.from(PLANT_IMAGE_BUCKET).getPublicUrl(path);
+  if (!data.publicUrl) throw new Error("ไม่สามารถสร้าง URL รูปภาพจาก Supabase Storage ได้");
+  return data.publicUrl;
+}
+
 export async function loadActivePlants(): Promise<Plant[]> {
   const { data, error } = await supabase
     .from("plants")
-    .select(
-      "id,name,scientific_name,price,image,category,description,light,watering_frequency_days,watering_label,difficulty,size,stock,rating,review_count,sold,archived",
-    )
+    .select("id,name,scientific_name,price,image,category,description,light,watering_frequency_days,watering_label,difficulty,size,stock,rating,review_count,sold,archived")
     .eq("archived", false)
     .order("created_at", { ascending: true });
-
   if (error) throw error;
-
   const rows = (data ?? []) as SupabasePlantRow[];
   if (rows.length === 0) return [];
 
@@ -49,16 +61,11 @@ export async function loadActivePlants(): Promise<Plant[]> {
     .from("plant_care_info")
     .select("plant_id,watering,light,soil,fertilizer,temperature")
     .in("plant_id", ids);
-
-  if (careError) {
-    console.error("PLANT CARE LOAD ERROR:", careError);
-  }
-
+  if (careError) console.error("PLANT CARE LOAD ERROR:", careError);
   const careRows = (careData ?? []) as SupabaseCareRow[];
 
   return rows.map((row) => {
     const care = careRows.find((item) => item.plant_id === row.id);
-
     return {
       id: row.id,
       name: row.name,
@@ -94,20 +101,11 @@ export async function loadAdminUsers(): Promise<AppUser[]> {
     .from("profiles")
     .select("id,name,email,points,status,created_at")
     .order("created_at", { ascending: false });
-
   if (profileError) throw profileError;
-
-  const { data: roles, error: roleError } = await supabase
-    .from("user_roles")
-    .select("user_id,role");
-
+  const { data: roles, error: roleError } = await supabase.from("user_roles").select("user_id,role");
   if (roleError) throw roleError;
-
   const roleByUser = new Map<string, UserRole>();
-  for (const row of roles ?? []) {
-    roleByUser.set(row.user_id, row.role as UserRole);
-  }
-
+  for (const row of roles ?? []) roleByUser.set(row.user_id, row.role as UserRole);
   return (profiles ?? []).map((profile) => ({
     id: profile.id,
     name: profile.name ?? "ผู้ใช้",
