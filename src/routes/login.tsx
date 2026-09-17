@@ -53,12 +53,17 @@ function LoginPage() {
 
     const role = roleData?.role ?? "customer";
 
-    if (role === "staff") {
-      navigate({ to: "/staff/dashboard" });
-      return;
-    }
+    if (role === "admin") {
+  navigate({ to: "/admin/dashboard" });
+  return;
+}
 
-    navigate({ to: "/" });
+if (role === "staff") {
+  navigate({ to: "/staff/dashboard" });
+  return;
+}
+
+navigate({ to: "/" });
   };
 
   return (

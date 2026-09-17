@@ -17,6 +17,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as OrdersRouteImport } from './routes/orders'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as RegisterRouteImport } from './routes/register'
+import { Route as AdminDashboardRouteImport } from './routes/admin.dashboard'
 import { Route as MyPlantsIndexRouteImport } from './routes/my-plants.index'
 import { Route as MyPlantsUserPlantIdRouteImport } from './routes/my-plants.$userPlantId'
 import { Route as OrderSuccessOrderIdRouteImport } from './routes/order-success.$orderId'
@@ -69,6 +70,11 @@ const ProfileRoute = ProfileRouteImport.update({
 const RegisterRoute = RegisterRouteImport.update({
   id: '/register',
   path: '/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminDashboardRoute = AdminDashboardRouteImport.update({
+  id: '/admin/dashboard',
+  path: '/admin/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MyPlantsIndexRoute = MyPlantsIndexRouteImport.update({
@@ -146,6 +152,7 @@ export interface FileRoutesByFullPath {
   '/orders': typeof OrdersRoute
   '/profile': typeof ProfileRoute
   '/register': typeof RegisterRoute
+  '/admin/dashboard': typeof AdminDashboardRoute
   '/my-plants/$userPlantId': typeof MyPlantsUserPlantIdRoute
   '/order-success/$orderId': typeof OrderSuccessOrderIdRoute
   '/shop/$plantId': typeof ShopPlantIdRoute
@@ -169,6 +176,7 @@ export interface FileRoutesByTo {
   '/orders': typeof OrdersRoute
   '/profile': typeof ProfileRoute
   '/register': typeof RegisterRoute
+  '/admin/dashboard': typeof AdminDashboardRoute
   '/my-plants/$userPlantId': typeof MyPlantsUserPlantIdRoute
   '/order-success/$orderId': typeof OrderSuccessOrderIdRoute
   '/shop/$plantId': typeof ShopPlantIdRoute
@@ -193,6 +201,7 @@ export interface FileRoutesById {
   '/orders': typeof OrdersRoute
   '/profile': typeof ProfileRoute
   '/register': typeof RegisterRoute
+  '/admin/dashboard': typeof AdminDashboardRoute
   '/my-plants/$userPlantId': typeof MyPlantsUserPlantIdRoute
   '/order-success/$orderId': typeof OrderSuccessOrderIdRoute
   '/shop/$plantId': typeof ShopPlantIdRoute
@@ -218,6 +227,7 @@ export interface FileRouteTypes {
     | '/orders'
     | '/profile'
     | '/register'
+    | '/admin/dashboard'
     | '/my-plants/$userPlantId'
     | '/order-success/$orderId'
     | '/shop/$plantId'
@@ -241,6 +251,7 @@ export interface FileRouteTypes {
     | '/orders'
     | '/profile'
     | '/register'
+    | '/admin/dashboard'
     | '/my-plants/$userPlantId'
     | '/order-success/$orderId'
     | '/shop/$plantId'
@@ -264,6 +275,7 @@ export interface FileRouteTypes {
     | '/orders'
     | '/profile'
     | '/register'
+    | '/admin/dashboard'
     | '/my-plants/$userPlantId'
     | '/order-success/$orderId'
     | '/shop/$plantId'
@@ -288,6 +300,7 @@ export interface RootRouteChildren {
   OrdersRoute: typeof OrdersRoute
   ProfileRoute: typeof ProfileRoute
   RegisterRoute: typeof RegisterRoute
+  AdminDashboardRoute: typeof AdminDashboardRoute
   MyPlantsUserPlantIdRoute: typeof MyPlantsUserPlantIdRoute
   OrderSuccessOrderIdRoute: typeof OrderSuccessOrderIdRoute
   ShopPlantIdRoute: typeof ShopPlantIdRoute
@@ -359,6 +372,13 @@ declare module '@tanstack/react-router' {
       path: '/register'
       fullPath: '/register'
       preLoaderRoute: typeof RegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/dashboard': {
+      id: '/admin/dashboard'
+      path: '/admin/dashboard'
+      fullPath: '/admin/dashboard'
+      preLoaderRoute: typeof AdminDashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/my-plants/': {
@@ -464,6 +484,7 @@ const rootRouteChildren: RootRouteChildren = {
   OrdersRoute: OrdersRoute,
   ProfileRoute: ProfileRoute,
   RegisterRoute: RegisterRoute,
+  AdminDashboardRoute: AdminDashboardRoute,
   MyPlantsUserPlantIdRoute: MyPlantsUserPlantIdRoute,
   OrderSuccessOrderIdRoute: OrderSuccessOrderIdRoute,
   ShopPlantIdRoute: ShopPlantIdRoute,
