@@ -104,6 +104,7 @@ export interface Review {
 
 export interface PlantDiagnosis {
   id: string;
+  user_id: string;
   user_plant_id?: string;
   image: string;
   detected_plant: string;

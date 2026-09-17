@@ -1,4 +1,4 @@
-import {
+﻿import {
   createContext,
   useCallback,
   useContext,
@@ -149,7 +149,7 @@ interface StoreValue extends State {
   ) => Promise<void>;
 
   saveDiagnosis: (
-  d: Omit<PlantDiagnosis, "id" | "created_at">,
+  d: Omit<PlantDiagnosis, "id" | "created_at" | "user_id">,
 ) => Promise<void>;
 
   markAllRead: () => void;
@@ -406,7 +406,7 @@ async function getCurrentAppUser(): Promise<AppUser | null> {
     name:
       authUser.user_metadata?.["name"] ||
       authUser.email?.split("@")[0] ||
-      "Ã Â¸Å“Ã Â¸Â¹Ã Â¹â€°Ã Â¹Æ’Ã Â¸Å Ã Â¹â€°",
+      "ผู้ใช้",
 
     email:
       profile?.email ||
@@ -419,9 +419,9 @@ async function getCurrentAppUser(): Promise<AppUser | null> {
       profile?.points ?? 0,
 
     status:
-      profile?.status === "Ã Â¸Â£Ã Â¸Â°Ã Â¸â€¡Ã Â¸Â±Ã Â¸Å¡"
-        ? ("Ã Â¸Â£Ã Â¸Â°Ã Â¸â€¡Ã Â¸Â±Ã Â¸Å¡" as AppUser["status"])
-        : ("Ã Â¹Æ’Ã Â¸Å Ã Â¹â€°Ã Â¸â€¡Ã Â¸Â²Ã Â¸â„¢" as AppUser["status"]),
+  profile?.status === "ระงับ"
+    ? ("ระงับ" as AppUser["status"])
+    : ("ใช้งาน" as AppUser["status"]),
 
     created_at:
       profile?.created_at ||
@@ -696,8 +696,8 @@ async function getCurrentUserReviews(
   }
 
   const author =
-    profileRows?.[0]?.name ??
-    "Ã Â¸Å“Ã Â¸Â¹Ã Â¹â€°Ã Â¹Æ’Ã Â¸Å Ã Â¹â€°";
+  profileRows?.[0]?.name ??
+  "ผู้ใช้";
 
   return reviewRows.map(
     (row) => ({
@@ -1506,7 +1506,7 @@ const userDiagnoses =
 
         if (!state.user?.id) {
           throw new Error(
-            "Ã Â¸ÂÃ Â¸Â£Ã Â¸Â¸Ã Â¸â€œÃ Â¸Â²Ã Â¹â‚¬Ã Â¸â€šÃ Â¹â€°Ã Â¸Â²Ã Â¸ÂªÃ Â¸Â¹Ã Â¹Ë†Ã Â¸Â£Ã Â¸Â°Ã Â¸Å¡Ã Â¸Å¡Ã Â¸ÂÃ Â¹Ë†Ã Â¸Â­Ã Â¸â„¢Ã Â¸ÂªÃ Â¸Â±Ã Â¹Ë†Ã Â¸â€¡Ã Â¸â€¹Ã Â¸Â·Ã Â¹â€°Ã Â¸Â­",
+            "กรุณาเข้าสู่ระบบก่อนสั่งซื้อ­",
           );
         }
 
@@ -1526,7 +1526,7 @@ const userDiagnoses =
 
               if (!plant) {
                 throw new Error(
-                  `Ã Â¹â€žÃ Â¸Â¡Ã Â¹Ë†Ã Â¸Å¾Ã Â¸Å¡Ã Â¸â€šÃ Â¹â€°Ã Â¸Â­Ã Â¸Â¡Ã Â¸Â¹Ã Â¸Â¥Ã Â¸â€¢Ã Â¹â€°Ã Â¸â„¢Ã Â¹â€žÃ Â¸Â¡Ã Â¹â€° ${c.plant_id}`,
+                  `ไม่พบข้อมูลต้นไม้ ${c.plant_id}`,
                 );
               }
 
@@ -1554,7 +1554,7 @@ const userDiagnoses =
           0
         ) {
           throw new Error(
-            "Ã Â¹â€žÃ Â¸Â¡Ã Â¹Ë†Ã Â¸Â¡Ã Â¸ÂµÃ Â¸ÂªÃ Â¸Â´Ã Â¸â„¢Ã Â¸â€žÃ Â¹â€°Ã Â¸Â²Ã Â¹Æ’Ã Â¸â„¢Ã Â¸â€¢Ã Â¸Â°Ã Â¸ÂÃ Â¸Â£Ã Â¹â€°Ã Â¸Â²",
+            "ไม่มีสินค้าในตะกร้า",
           );
         }
 
@@ -1612,7 +1612,7 @@ const userDiagnoses =
 
         if (!data) {
           throw new Error(
-            "Supabase Ã Â¹â€žÃ Â¸Â¡Ã Â¹Ë†Ã Â¹â€žÃ Â¸â€Ã Â¹â€°Ã Â¸ÂªÃ Â¹Ë†Ã Â¸â€¡Ã Â¸â€šÃ Â¹â€°Ã Â¸Â­Ã Â¸Â¡Ã Â¸Â¹Ã Â¸Â¥ Order Ã Â¸ÂÃ Â¸Â¥Ã Â¸Â±Ã Â¸Å¡Ã Â¸Â¡Ã Â¸Â²",
+            "Supabase ไม่ได้ส่งข้อมูล Order กลับมา",
           );
         }
 
@@ -1712,7 +1712,7 @@ const userDiagnoses =
                   now,
 
                 health:
-                  "Ã Â¸â€Ã Â¸Âµ" as UserPlant["health"],
+                  "ดี" as UserPlant["health"],
 
                 last_watered_at:
                   now,
@@ -1927,7 +1927,7 @@ const userDiagnoses =
 
             light:
               plant.light ??
-              "Ã Â¸Â£Ã Â¸Â³Ã Â¹â€žÃ Â¸Â£",
+              "รำไร",
 
             watering_frequency_days:
               Number(
@@ -1941,7 +1941,7 @@ const userDiagnoses =
 
             difficulty:
               plant.difficulty ??
-              "Ã Â¸â€¡Ã Â¹Ë†Ã Â¸Â²Ã Â¸Â¢",
+              "ง่าย",
 
             size:
               plant.size ??
@@ -2596,7 +2596,7 @@ const userDiagnoses =
             started_at:
               TODAY,
 
-            health: "Ã Â¸â€Ã Â¸Âµ",
+            health: "ดี",
 
             last_watered_at:
               TODAY,
@@ -2721,7 +2721,7 @@ const userDiagnoses =
               "user_plants",
             )
             .update({
-              health: "Ã Â¸â€Ã Â¸Âµ",
+              health: "ดี",
               last_watered_at:
                 TODAY,
               next_water_at:
@@ -2762,7 +2762,7 @@ const userDiagnoses =
                   ? {
                       ...up,
                       health:
-                        "Ã Â¸â€Ã Â¸Âµ",
+                        "ดี",
                       last_watered_at:
                         TODAY,
                       next_water_at:
@@ -2779,7 +2779,7 @@ const userDiagnoses =
                 id,
 
               type:
-                "Ã Â¸Â£Ã Â¸â€Ã Â¸â„¢Ã Â¹â€°Ã Â¸Â³",
+                "รดน้ำ",
 
               created_at:
                 TODAY,
@@ -2893,7 +2893,7 @@ const userDiagnoses =
                 id,
 
               type:
-                "Ã Â¹Æ’Ã Â¸ÂªÃ Â¹Ë†Ã Â¸â€ºÃ Â¸Â¸Ã Â¹â€¹Ã Â¸Â¢",
+                "ใส่ปุ๋ย",
 
               created_at:
                 TODAY,
@@ -2925,7 +2925,7 @@ const userDiagnoses =
 
         if (!userId) {
           throw new Error(
-            "Ã Â¸ÂÃ Â¸Â£Ã Â¸Â¸Ã Â¸â€œÃ Â¸Â²Ã Â¹â‚¬Ã Â¸â€šÃ Â¹â€°Ã Â¸Â²Ã Â¸ÂªÃ Â¸Â¹Ã Â¹Ë†Ã Â¸Â£Ã Â¸Â°Ã Â¸Å¡Ã Â¸Å¡Ã Â¸ÂÃ Â¹Ë†Ã Â¸Â­Ã Â¸â„¢Ã Â¸Â£Ã Â¸ÂµÃ Â¸Â§Ã Â¸Â´Ã Â¸Â§",
+            "กรุณาเข้าสู่ระบบก่อนรีวิว",
           );
         }
 
@@ -3001,7 +3001,7 @@ const userDiagnoses =
 
             author:
               state.user?.name ||
-              "Ã Â¸Å“Ã Â¸Â¹Ã Â¹â€°Ã Â¹Æ’Ã Â¸Å Ã Â¹â€°",
+              "ผู้ใช้",
           };
 
         patch(
@@ -3047,7 +3047,7 @@ const userDiagnoses =
 
       if (userError || !currentUser) {
         throw new Error(
-          "Ã Â¸ÂÃ Â¸Â£Ã Â¸Â¸Ã Â¸â€œÃ Â¸Â²Ã Â¹â‚¬Ã Â¸â€šÃ Â¹â€°Ã Â¸Â²Ã Â¸ÂªÃ Â¸Â¹Ã Â¹Ë†Ã Â¸Â£Ã Â¸Â°Ã Â¸Å¡Ã Â¸Å¡Ã Â¸ÂÃ Â¹Ë†Ã Â¸Â­Ã Â¸â„¢Ã Â¸Å¡Ã Â¸Â±Ã Â¸â„¢Ã Â¸â€”Ã Â¸Â¶Ã Â¸ÂÃ Â¸Å“Ã Â¸Â¥Ã Â¸ÂÃ Â¸Â²Ã Â¸Â£Ã Â¸Â§Ã Â¸Â´Ã Â¹â‚¬Ã Â¸â€žÃ Â¸Â£Ã Â¸Â²Ã Â¸Â°Ã Â¸Â«Ã Â¹Å’",
+          "กรุณาเข้าสู่ระบบก่อนบันทึกผลการวิเคราะห์",
         );
       }
 
@@ -3072,8 +3072,9 @@ const userDiagnoses =
         throw error;
       }
 
-      const diagnosis: PlantDiagnosis = {
+      const savedDiagnosis: PlantDiagnosis = {
         id: data.id,
+        user_id: data.user_id,
         image: data.image ?? "",
         detected_plant: data.detected_plant,
         health: data.health,
@@ -3086,7 +3087,7 @@ const userDiagnoses =
       patch((s) => ({
         ...s,
         diagnoses: [
-          diagnosis,
+          savedDiagnosis,
           ...s.diagnoses,
         ],
       }));
