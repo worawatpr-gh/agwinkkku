@@ -1,0 +1,56 @@
+name: Enforce Supabase-only system data
+
+on:
+  push:
+    branches:
+      - fix/supabase-only-data
+
+permissions:
+  contents: write
+
+jobs:
+  enforce:
+    if: ${{ !contains(github.event.head_commit.message, '[skip ci]') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          ref: fix/supabase-only-data
+          fetch-depth: 0
+
+      - name: Remove plant and user mock fallbacks
+        shell: python
+        run: |
+          from pathlib import Path
+
+          path = Path('src/lib/store.tsx')
+          text = path.read_text(encoding='utf-8-sig')
+
+          replacements = [
+              ('const KEY = "ag-winkkku-state-v3";', 'const KEY = "ag-winkkku-state-v4";'),
+              ('  users: initialUsers,\n  plants: seedPlants,\n  qrCodes: seedQrCodes(seedPlants),', '  users: [],\n  plants: [],\n  qrCodes: [],'),
+              ('\n  if (!merged.plants?.length) {\n    merged.plants = seedPlants;\n  }\n', '\n'),
+              ('\n  if (!merged.users?.length) {\n    merged.users = initialUsers;\n  }\n', '\n'),
+              ('    const seed = seedPlants.find(\n      (p) => p.id === row.id,\n    );\n\n', ''),
+              ('      image:\n        row.image ??\n        seed?.image ??\n        "",', '      image: row.image ?? "",'),
+              ('        if (!plantsData?.length) {\n          return;\n        }', '        if (!plantsData) {\n          return;\n        }'),
+              ('          setState(\n          (current) => ({\n            ...current,\n            plants:\n              mappedPlants,\n          }),\n        );', '          setState(\n          (current) => ({\n            ...current,\n            plants: mappedPlants,\n          }),\n        );'),
+              ('        state.plants.find(\n          (p) =>\n            p.id === id,\n        ) ??\n        seedPlants.find(\n          (p) =>\n            p.id === id,\n        )', '        state.plants.find(\n          (p) => p.id === id,\n        )'),
+          ]
+
+          for old, new in replacements:
+              if old not in text:
+                  raise SystemExit(f'Missing expected source fragment: {old[:100]!r}')
+              text = text.replace(old, new, 1)
+
+          path.write_text(text, encoding='utf-8')
+
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/lib/store.tsx
+          git diff --cached --quiet && exit 0
+          git commit -m "fix(data): remove plant and user mock fallbacks [skip ci]"
+          git push origin HEAD:fix/supabase-only-data
