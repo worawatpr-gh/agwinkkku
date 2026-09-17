@@ -35,7 +35,6 @@ jobs:
               ('    const seed = seedPlants.find(\n      (p) => p.id === row.id,\n    );\n\n', ''),
               ('      image:\n        row.image ??\n        seed?.image ??\n        "",', '      image: row.image ?? "",'),
               ('        if (!plantsData?.length) {\n          return;\n        }', '        if (!plantsData) {\n          return;\n        }'),
-              ('          setState(\n          (current) => ({\n            ...current,\n            plants:\n              mappedPlants,\n          }),\n        );', '          setState(\n          (current) => ({\n            ...current,\n            plants: mappedPlants,\n          }),\n        );'),
               ('        state.plants.find(\n          (p) =>\n            p.id === id,\n        ) ??\n        seedPlants.find(\n          (p) =>\n            p.id === id,\n        )', '        state.plants.find(\n          (p) => p.id === id,\n        )'),
           ]
 
@@ -46,11 +45,61 @@ jobs:
 
           path.write_text(text, encoding='utf-8')
 
+      - name: Change staff/admin plant form to image upload
+        shell: python
+        run: |
+          from pathlib import Path
+
+          path = Path('src/routes/staff.products.tsx')
+          text = path.read_text(encoding='utf-8-sig')
+
+          replacements = [
+              (
+                  'import { supabase } from "@/lib/supabase";',
+                  'import { supabase } from "@/lib/supabase";\nimport { uploadPlantImage } from "@/lib/supabase-data";',
+              ),
+              (
+                  '  const [\n    form,\n    setForm,\n  ] = useState<Plant>(() => {',
+                  '  const [\n    form,\n    setForm,\n  ] = useState<Plant>(() => {',
+              ),
+              (
+                  '  const updateField = <\n    K extends keyof Plant\n  >(',
+                  '  const [imageFile, setImageFile] = useState<File | null>(null);\n  const [imagePreview, setImagePreview] = useState(plant?.image ?? "");\n  const [isUploadingImage, setIsUploadingImage] = useState(false);\n\n  const updateField = <\n    K extends keyof Plant\n  >(',
+              ),
+              (
+                  '  const submit = async (\n    event: React.FormEvent,\n  ) => {',
+                  '  const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {\n    const file = event.target.files?.[0] ?? null;\n    if (!file) return;\n\n    if (!file.type.startsWith("image/")) {\n      toast.error("กรุณาเลือกไฟล์รูปภาพเท่านั้น");\n      event.target.value = "";\n      return;\n    }\n\n    if (file.size > 5 * 1024 * 1024) {\n      toast.error("รูปภาพต้องมีขนาดไม่เกิน 5 MB");\n      event.target.value = "";\n      return;\n    }\n\n    setImageFile(file);\n    setImagePreview(URL.createObjectURL(file));\n  };\n\n  const submit = async (\n    event: React.FormEvent,\n  ) => {',
+              ),
+              (
+                  '    await onSave({\n      ...form,\n      name: form.name.trim(),',
+                  '    let imageUrl = form.image;\n\n    if (imageFile) {\n      try {\n        setIsUploadingImage(true);\n        imageUrl = await uploadPlantImage(imageFile, form.id);\n      } catch (error) {\n        console.error("UPLOAD PLANT IMAGE ERROR:", error);\n        toast.error("อัปโหลดรูปภาพไม่สำเร็จ กรุณาตรวจสอบ Supabase Storage");\n        return;\n      } finally {\n        setIsUploadingImage(false);\n      }\n    }\n\n    await onSave({\n      ...form,\n      name: form.name.trim(),',
+              ),
+              (
+                  '      image:\n        form.image.trim(),',
+                  '      image: imageUrl.trim(),',
+              ),
+              (
+                  '        <div className="space-y-2">\n          <label className="text-sm font-medium">\n            URL รูปภาพ\n          </label>\n\n          <Input\n            value={form.image}\n            onChange={(event) =>\n              updateField(\n                "image",\n                event.target.value,\n              )\n            }\n            placeholder="https://..."\n          />\n        </div>',
+                  '        <div className="space-y-3">\n          <label className="text-sm font-medium">\n            รูปภาพต้นไม้\n          </label>\n\n          {imagePreview ? (\n            <div className="overflow-hidden rounded-lg border bg-muted">\n              <img src={imagePreview} alt="ตัวอย่างรูปต้นไม้" className="h-48 w-full object-cover" />\n            </div>\n          ) : (\n            <div className="flex h-48 items-center justify-center rounded-lg border border-dashed bg-muted text-sm text-muted-foreground">\n              ยังไม่มีรูปภาพ\n            </div>\n          )}\n\n          <Input type="file" accept="image/*" onChange={handleImageChange} />\n          <p className="text-xs text-muted-foreground">เลือกไฟล์รูปภาพจากเครื่อง ขนาดไม่เกิน 5 MB</p>\n        </div>',
+              ),
+              (
+                  '            <Button\n              type="submit"',
+                  '            <Button\n              type="submit"',
+              ),
+          ]
+
+          for old, new in replacements:
+              if old not in text:
+                  raise SystemExit(f'Missing expected staff form fragment: {old[:120]!r}')
+              text = text.replace(old, new, 1)
+
+          path.write_text(text, encoding='utf-8')
+
       - name: Commit changes
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add src/lib/store.tsx
+          git add src/lib/store.tsx src/routes/staff.products.tsx
           git diff --cached --quiet && exit 0
-          git commit -m "fix(data): remove plant and user mock fallbacks [skip ci]"
+          git commit -m "feat(images): use Supabase Storage uploads for plant forms [skip ci]"
           git push origin HEAD:fix/supabase-only-data
