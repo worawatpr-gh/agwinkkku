@@ -1,4 +1,4 @@
-﻿import {
+import {
   createContext,
   useCallback,
   useContext,
@@ -149,15 +149,15 @@ interface StoreValue extends State {
   ) => Promise<void>;
 
   saveDiagnosis: (
-    d: Omit<PlantDiagnosis, "id" | "created_at">,
-  ) => void;
+  d: Omit<PlantDiagnosis, "id" | "created_at">,
+) => Promise<void>;
 
   markAllRead: () => void;
 
   signOut: () => Promise<void>;
 
-  // เก็บไว้เพื่อไม่ให้ component เดิมพัง
-  // Authentication จริงใช้ Supabase
+  // Ã Â¹â‚¬Ã Â¸ÂÃ Â¹â€¡Ã Â¸Å¡Ã Â¹â€žÃ Â¸Â§Ã Â¹â€°Ã Â¹â‚¬Ã Â¸Å¾Ã Â¸Â·Ã Â¹Ë†Ã Â¸Â­Ã Â¹â€žÃ Â¸Â¡Ã Â¹Ë†Ã Â¹Æ’Ã Â¸Â«Ã Â¹â€° component Ã Â¹â‚¬Ã Â¸â€Ã Â¸Â´Ã Â¸Â¡Ã Â¸Å¾Ã Â¸Â±Ã Â¸â€¡
+  // Authentication Ã Â¸Ë†Ã Â¸Â£Ã Â¸Â´Ã Â¸â€¡Ã Â¹Æ’Ã Â¸Å Ã Â¹â€° Supabase
 
   saveUser: (u: AppUser) => void;
 
@@ -265,11 +265,11 @@ function mapSupabasePlants(
       ),
 
       /**
-       * ถ้าเป็นต้นไม้เดิม
-       * ใช้รูปจาก seedPlants
+       * Ã Â¸â€“Ã Â¹â€°Ã Â¸Â²Ã Â¹â‚¬Ã Â¸â€ºÃ Â¹â€¡Ã Â¸â„¢Ã Â¸â€¢Ã Â¹â€°Ã Â¸â„¢Ã Â¹â€žÃ Â¸Â¡Ã Â¹â€°Ã Â¹â‚¬Ã Â¸â€Ã Â¸Â´Ã Â¸Â¡
+       * Ã Â¹Æ’Ã Â¸Å Ã Â¹â€°Ã Â¸Â£Ã Â¸Â¹Ã Â¸â€ºÃ Â¸Ë†Ã Â¸Â²Ã Â¸Â seedPlants
        *
-       * ถ้าเป็นต้นไม้ใหม่
-       * ใช้รูปที่บันทึกไว้ใน Supabase
+       * Ã Â¸â€“Ã Â¹â€°Ã Â¸Â²Ã Â¹â‚¬Ã Â¸â€ºÃ Â¹â€¡Ã Â¸â„¢Ã Â¸â€¢Ã Â¹â€°Ã Â¸â„¢Ã Â¹â€žÃ Â¸Â¡Ã Â¹â€°Ã Â¹Æ’Ã Â¸Â«Ã Â¸Â¡Ã Â¹Ë†
+       * Ã Â¹Æ’Ã Â¸Å Ã Â¹â€°Ã Â¸Â£Ã Â¸Â¹Ã Â¸â€ºÃ Â¸â€”Ã Â¸ÂµÃ Â¹Ë†Ã Â¸Å¡Ã Â¸Â±Ã Â¸â„¢Ã Â¸â€”Ã Â¸Â¶Ã Â¸ÂÃ Â¹â€žÃ Â¸Â§Ã Â¹â€°Ã Â¹Æ’Ã Â¸â„¢ Supabase
        */
       image:
         row.image ??
@@ -406,7 +406,7 @@ async function getCurrentAppUser(): Promise<AppUser | null> {
     name:
       authUser.user_metadata?.["name"] ||
       authUser.email?.split("@")[0] ||
-      "ผู้ใช้",
+      "Ã Â¸Å“Ã Â¸Â¹Ã Â¹â€°Ã Â¹Æ’Ã Â¸Å Ã Â¹â€°",
 
     email:
       profile?.email ||
@@ -419,9 +419,9 @@ async function getCurrentAppUser(): Promise<AppUser | null> {
       profile?.points ?? 0,
 
     status:
-      profile?.status === "ระงับ"
-        ? ("ระงับ" as AppUser["status"])
-        : ("ใช้งาน" as AppUser["status"]),
+      profile?.status === "Ã Â¸Â£Ã Â¸Â°Ã Â¸â€¡Ã Â¸Â±Ã Â¸Å¡"
+        ? ("Ã Â¸Â£Ã Â¸Â°Ã Â¸â€¡Ã Â¸Â±Ã Â¸Å¡" as AppUser["status"])
+        : ("Ã Â¹Æ’Ã Â¸Å Ã Â¹â€°Ã Â¸â€¡Ã Â¸Â²Ã Â¸â„¢" as AppUser["status"]),
 
     created_at:
       profile?.created_at ||
@@ -697,7 +697,7 @@ async function getCurrentUserReviews(
 
   const author =
     profileRows?.[0]?.name ??
-    "ผู้ใช้";
+    "Ã Â¸Å“Ã Â¸Â¹Ã Â¹â€°Ã Â¹Æ’Ã Â¸Å Ã Â¹â€°";
 
   return reviewRows.map(
     (row) => ({
@@ -714,6 +714,58 @@ async function getCurrentUserReviews(
       created_at:
         row.created_at,
       author,
+    }),
+  );
+}
+
+/**
+ * =========================================================
+ * LOAD CURRENT USER DIAGNOSES
+ * =========================================================
+ */
+
+async function getCurrentUserDiagnoses(
+  userId: string,
+): Promise<PlantDiagnosis[]> {
+  const {
+    data: diagnosisRows,
+    error: diagnosisError,
+  } = await supabase
+    .from("plant_diagnoses")
+    .select(
+      "id, user_id, image, detected_plant, health, problem, cause, recommendation, created_at",
+    )
+    .eq("user_id", userId)
+    .order("created_at", {
+      ascending: false,
+    });
+
+  if (diagnosisError) {
+    console.error(
+      "DIAGNOSES LOAD ERROR:",
+      diagnosisError,
+    );
+
+    return [];
+  }
+
+  return (diagnosisRows ?? []).map(
+    (row) => ({
+      id: row.id,
+      user_id: row.user_id,
+      image: row.image ?? "",
+      detected_plant:
+        row.detected_plant,
+      health:
+        row.health,
+      problem:
+        row.problem,
+      cause:
+        row.cause,
+      recommendation:
+        row.recommendation,
+      created_at:
+        row.created_at,
     }),
   );
 }
@@ -938,6 +990,13 @@ export function StoreProvider({
                 )
               : [];
 
+const userDiagnoses =
+  appUser?.id
+    ? await getCurrentUserDiagnoses(
+        appUser.id,
+      )
+    : [];
+
           const userPlants =
             appUser?.id
               ? await getCurrentUserPlants(
@@ -966,6 +1025,8 @@ export function StoreProvider({
                 userPlants,
               reviews:
                 userReviews,
+              diagnoses:
+                userDiagnoses,
             }),
           );
         } catch (error) {
@@ -1008,6 +1069,7 @@ export function StoreProvider({
                   ...current,
                   user: null,
                   reviews: [],
+                  diagnoses: [],
                 }),
               );
             }
@@ -1046,6 +1108,13 @@ export function StoreProvider({
                           )
                         : [];
 
+const userDiagnoses =
+  appUser?.id
+    ? await getCurrentUserDiagnoses(
+        appUser.id,
+      )
+    : [];
+
                     const userPlants =
                       appUser?.id
                         ? await getCurrentUserPlants(
@@ -1077,6 +1146,8 @@ export function StoreProvider({
                           userPlants,
                         reviews:
                           userReviews,
+                        diagnoses:
+                          userDiagnoses,
                       }),
                     );
                   },
@@ -1168,9 +1239,9 @@ export function StoreProvider({
    * GET ORDER BY ID
    * =======================================================
    *
-   * ใช้สำหรับหน้า Order Success
-   * รองรับการเปิด URL โดยตรง / refresh
-   * และตรวจสอบว่า Order เป็นของ user ที่ login อยู่
+   * Ã Â¹Æ’Ã Â¸Å Ã Â¹â€°Ã Â¸ÂªÃ Â¸Â³Ã Â¸Â«Ã Â¸Â£Ã Â¸Â±Ã Â¸Å¡Ã Â¸Â«Ã Â¸â„¢Ã Â¹â€°Ã Â¸Â² Order Success
+   * Ã Â¸Â£Ã Â¸Â­Ã Â¸â€¡Ã Â¸Â£Ã Â¸Â±Ã Â¸Å¡Ã Â¸ÂÃ Â¸Â²Ã Â¸Â£Ã Â¹â‚¬Ã Â¸â€ºÃ Â¸Â´Ã Â¸â€ URL Ã Â¹â€šÃ Â¸â€Ã Â¸Â¢Ã Â¸â€¢Ã Â¸Â£Ã Â¸â€¡ / refresh
+   * Ã Â¹ÂÃ Â¸Â¥Ã Â¸Â°Ã Â¸â€¢Ã Â¸Â£Ã Â¸Â§Ã Â¸Ë†Ã Â¸ÂªÃ Â¸Â­Ã Â¸Å¡Ã Â¸Â§Ã Â¹Ë†Ã Â¸Â² Order Ã Â¹â‚¬Ã Â¸â€ºÃ Â¹â€¡Ã Â¸â„¢Ã Â¸â€šÃ Â¸Â­Ã Â¸â€¡ user Ã Â¸â€”Ã Â¸ÂµÃ Â¹Ë† login Ã Â¸Â­Ã Â¸Â¢Ã Â¸Â¹Ã Â¹Ë†
    */
 
   const getOrderById =
@@ -1435,7 +1506,7 @@ export function StoreProvider({
 
         if (!state.user?.id) {
           throw new Error(
-            "กรุณาเข้าสู่ระบบก่อนสั่งซื้อ",
+            "Ã Â¸ÂÃ Â¸Â£Ã Â¸Â¸Ã Â¸â€œÃ Â¸Â²Ã Â¹â‚¬Ã Â¸â€šÃ Â¹â€°Ã Â¸Â²Ã Â¸ÂªÃ Â¸Â¹Ã Â¹Ë†Ã Â¸Â£Ã Â¸Â°Ã Â¸Å¡Ã Â¸Å¡Ã Â¸ÂÃ Â¹Ë†Ã Â¸Â­Ã Â¸â„¢Ã Â¸ÂªÃ Â¸Â±Ã Â¹Ë†Ã Â¸â€¡Ã Â¸â€¹Ã Â¸Â·Ã Â¹â€°Ã Â¸Â­",
           );
         }
 
@@ -1455,7 +1526,7 @@ export function StoreProvider({
 
               if (!plant) {
                 throw new Error(
-                  `ไม่พบข้อมูลต้นไม้ ${c.plant_id}`,
+                  `Ã Â¹â€žÃ Â¸Â¡Ã Â¹Ë†Ã Â¸Å¾Ã Â¸Å¡Ã Â¸â€šÃ Â¹â€°Ã Â¸Â­Ã Â¸Â¡Ã Â¸Â¹Ã Â¸Â¥Ã Â¸â€¢Ã Â¹â€°Ã Â¸â„¢Ã Â¹â€žÃ Â¸Â¡Ã Â¹â€° ${c.plant_id}`,
                 );
               }
 
@@ -1483,7 +1554,7 @@ export function StoreProvider({
           0
         ) {
           throw new Error(
-            "ไม่มีสินค้าในตะกร้า",
+            "Ã Â¹â€žÃ Â¸Â¡Ã Â¹Ë†Ã Â¸Â¡Ã Â¸ÂµÃ Â¸ÂªÃ Â¸Â´Ã Â¸â„¢Ã Â¸â€žÃ Â¹â€°Ã Â¸Â²Ã Â¹Æ’Ã Â¸â„¢Ã Â¸â€¢Ã Â¸Â°Ã Â¸ÂÃ Â¸Â£Ã Â¹â€°Ã Â¸Â²",
           );
         }
 
@@ -1541,7 +1612,7 @@ export function StoreProvider({
 
         if (!data) {
           throw new Error(
-            "Supabase ไม่ได้ส่งข้อมูล Order กลับมา",
+            "Supabase Ã Â¹â€žÃ Â¸Â¡Ã Â¹Ë†Ã Â¹â€žÃ Â¸â€Ã Â¹â€°Ã Â¸ÂªÃ Â¹Ë†Ã Â¸â€¡Ã Â¸â€šÃ Â¹â€°Ã Â¸Â­Ã Â¸Â¡Ã Â¸Â¹Ã Â¸Â¥ Order Ã Â¸ÂÃ Â¸Â¥Ã Â¸Â±Ã Â¸Å¡Ã Â¸Â¡Ã Â¸Â²",
           );
         }
 
@@ -1607,8 +1678,8 @@ export function StoreProvider({
          * CREATE LOCAL MY PLANTS
          * =================================================
          *
-         * ข้อมูลส่วนนี้ยังเป็น local state
-         * เพื่อไม่ให้หน้า My Plants เดิมพัง
+         * Ã Â¸â€šÃ Â¹â€°Ã Â¸Â­Ã Â¸Â¡Ã Â¸Â¹Ã Â¸Â¥Ã Â¸ÂªÃ Â¹Ë†Ã Â¸Â§Ã Â¸â„¢Ã Â¸â„¢Ã Â¸ÂµÃ Â¹â€°Ã Â¸Â¢Ã Â¸Â±Ã Â¸â€¡Ã Â¹â‚¬Ã Â¸â€ºÃ Â¹â€¡Ã Â¸â„¢ local state
+         * Ã Â¹â‚¬Ã Â¸Å¾Ã Â¸Â·Ã Â¹Ë†Ã Â¸Â­Ã Â¹â€žÃ Â¸Â¡Ã Â¹Ë†Ã Â¹Æ’Ã Â¸Â«Ã Â¹â€°Ã Â¸Â«Ã Â¸â„¢Ã Â¹â€°Ã Â¸Â² My Plants Ã Â¹â‚¬Ã Â¸â€Ã Â¸Â´Ã Â¸Â¡Ã Â¸Å¾Ã Â¸Â±Ã Â¸â€¡
          */
 
         const now =
@@ -1641,7 +1712,7 @@ export function StoreProvider({
                   now,
 
                 health:
-                  "ดี" as UserPlant["health"],
+                  "Ã Â¸â€Ã Â¸Âµ" as UserPlant["health"],
 
                 last_watered_at:
                   now,
@@ -1856,7 +1927,7 @@ export function StoreProvider({
 
             light:
               plant.light ??
-              "รำไร",
+              "Ã Â¸Â£Ã Â¸Â³Ã Â¹â€žÃ Â¸Â£",
 
             watering_frequency_days:
               Number(
@@ -1870,7 +1941,7 @@ export function StoreProvider({
 
             difficulty:
               plant.difficulty ??
-              "ง่าย",
+              "Ã Â¸â€¡Ã Â¹Ë†Ã Â¸Â²Ã Â¸Â¢",
 
             size:
               plant.size ??
@@ -2525,7 +2596,7 @@ export function StoreProvider({
             started_at:
               TODAY,
 
-            health: "ดี",
+            health: "Ã Â¸â€Ã Â¸Âµ",
 
             last_watered_at:
               TODAY,
@@ -2650,7 +2721,7 @@ export function StoreProvider({
               "user_plants",
             )
             .update({
-              health: "ดี",
+              health: "Ã Â¸â€Ã Â¸Âµ",
               last_watered_at:
                 TODAY,
               next_water_at:
@@ -2691,7 +2762,7 @@ export function StoreProvider({
                   ? {
                       ...up,
                       health:
-                        "ดี",
+                        "Ã Â¸â€Ã Â¸Âµ",
                       last_watered_at:
                         TODAY,
                       next_water_at:
@@ -2708,7 +2779,7 @@ export function StoreProvider({
                 id,
 
               type:
-                "รดน้ำ",
+                "Ã Â¸Â£Ã Â¸â€Ã Â¸â„¢Ã Â¹â€°Ã Â¸Â³",
 
               created_at:
                 TODAY,
@@ -2822,7 +2893,7 @@ export function StoreProvider({
                 id,
 
               type:
-                "ใส่ปุ๋ย",
+                "Ã Â¹Æ’Ã Â¸ÂªÃ Â¹Ë†Ã Â¸â€ºÃ Â¸Â¸Ã Â¹â€¹Ã Â¸Â¢",
 
               created_at:
                 TODAY,
@@ -2854,7 +2925,7 @@ export function StoreProvider({
 
         if (!userId) {
           throw new Error(
-            "กรุณาเข้าสู่ระบบก่อนรีวิว",
+            "Ã Â¸ÂÃ Â¸Â£Ã Â¸Â¸Ã Â¸â€œÃ Â¸Â²Ã Â¹â‚¬Ã Â¸â€šÃ Â¹â€°Ã Â¸Â²Ã Â¸ÂªÃ Â¸Â¹Ã Â¹Ë†Ã Â¸Â£Ã Â¸Â°Ã Â¸Å¡Ã Â¸Å¡Ã Â¸ÂÃ Â¹Ë†Ã Â¸Â­Ã Â¸â„¢Ã Â¸Â£Ã Â¸ÂµÃ Â¸Â§Ã Â¸Â´Ã Â¸Â§",
           );
         }
 
@@ -2930,7 +3001,7 @@ export function StoreProvider({
 
             author:
               state.user?.name ||
-              "ผู้ใช้",
+              "Ã Â¸Å“Ã Â¸Â¹Ã Â¹â€°Ã Â¹Æ’Ã Â¸Å Ã Â¹â€°",
           };
 
         patch(
@@ -2966,27 +3037,62 @@ export function StoreProvider({
    */
 
   const saveDiagnosis:
-    StoreValue["saveDiagnosis"] =
-    useCallback(
-      (d) =>
-        patch((s) => ({
-          ...s,
+  StoreValue["saveDiagnosis"] =
+  useCallback(
+    async (d) => {
+      const {
+        data: { user: currentUser },
+        error: userError,
+      } = await supabase.auth.getUser();
 
-          diagnoses: [
-            {
-              ...d,
+      if (userError || !currentUser) {
+        throw new Error(
+          "Ã Â¸ÂÃ Â¸Â£Ã Â¸Â¸Ã Â¸â€œÃ Â¸Â²Ã Â¹â‚¬Ã Â¸â€šÃ Â¹â€°Ã Â¸Â²Ã Â¸ÂªÃ Â¸Â¹Ã Â¹Ë†Ã Â¸Â£Ã Â¸Â°Ã Â¸Å¡Ã Â¸Å¡Ã Â¸ÂÃ Â¹Ë†Ã Â¸Â­Ã Â¸â„¢Ã Â¸Å¡Ã Â¸Â±Ã Â¸â„¢Ã Â¸â€”Ã Â¸Â¶Ã Â¸ÂÃ Â¸Å“Ã Â¸Â¥Ã Â¸ÂÃ Â¸Â²Ã Â¸Â£Ã Â¸Â§Ã Â¸Â´Ã Â¹â‚¬Ã Â¸â€žÃ Â¸Â£Ã Â¸Â²Ã Â¸Â°Ã Â¸Â«Ã Â¹Å’",
+        );
+      }
 
-              id: `dg-${Date.now()}`,
+      const { data, error } = await supabase
+        .from("plant_diagnoses")
+        .insert({
+          user_id: currentUser.id,
+          image: d.image,
+          detected_plant: d.detected_plant,
+          health: d.health,
+          problem: d.problem,
+          cause: d.cause,
+          recommendation: d.recommendation,
+        })
+        .select(
+          "id, user_id, image, detected_plant, health, problem, cause, recommendation, created_at",
+        )
+        .single();
 
-              created_at:
-                TODAY,
-            },
+      if (error) {
+        console.error("SAVE DIAGNOSIS ERROR:", error);
+        throw error;
+      }
 
-            ...s.diagnoses,
-          ],
-        })),
-      [patch],
-    );
+      const diagnosis: PlantDiagnosis = {
+        id: data.id,
+        image: data.image ?? "",
+        detected_plant: data.detected_plant,
+        health: data.health,
+        problem: data.problem,
+        cause: data.cause,
+        recommendation: data.recommendation,
+        created_at: data.created_at,
+      };
+
+      patch((s) => ({
+        ...s,
+        diagnoses: [
+          diagnosis,
+          ...s.diagnoses,
+        ],
+      }));
+    },
+    [patch],
+  );
 
   /**
    * =======================================================
@@ -3038,6 +3144,7 @@ export function StoreProvider({
           ...s,
           user: null,
           reviews: [],
+          diagnoses: [],
         }));
       },
       [],
