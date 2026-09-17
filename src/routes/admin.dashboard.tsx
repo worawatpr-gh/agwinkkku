@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import {
   Activity,
   ArrowDownRight,
@@ -199,12 +199,12 @@ function AdminDashboardPage() {
         title="Admin Dashboard"
         description="ศูนย์ควบคุมระบบ Campus Green"
         actions={
-          <Link
-            to="/admin/users"
+          <a
+            href="/admin/users"
             className="hidden rounded-lg border px-3 py-2 text-xs font-semibold hover:bg-muted sm:inline-flex"
           >
             จัดการผู้ใช้
-          </Link>
+          </a>
         }
       >
         <div className="space-y-6">
@@ -235,9 +235,9 @@ function AdminDashboardPage() {
 
           <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {quickStats.map(({ label, value, helper, icon: Icon, href }) => (
-              <Link
+              <a
                 key={label}
-                to={href}
+                href={href}
                 className="group rounded-2xl border bg-card p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
               >
                 <div className="flex items-start justify-between gap-4">
@@ -249,7 +249,7 @@ function AdminDashboardPage() {
                 <p className="mt-5 text-sm text-muted-foreground">{label}</p>
                 <p className="mt-1 text-2xl font-bold tracking-tight">{value}</p>
                 <p className="mt-1 text-xs text-muted-foreground">{helper}</p>
-              </Link>
+              </a>
             ))}
           </section>
 
@@ -345,7 +345,7 @@ function AdminDashboardPage() {
             />
             <MetricCard
               title="สินค้าหมดสต็อก"
-              value={outOfStockPlants.toLocaleString()}
+              value={outOfStockPlants.length.toLocaleString()}
               helper={`${lowStockPlants.length} รายการต้องติดตามทั้งหมด`}
               icon={Boxes}
               danger={outOfStockPlants.length > 0}
@@ -364,12 +364,12 @@ function AdminDashboardPage() {
                     ค้นหาและตรวจสอบบัญชีผู้ใช้จากหน้า Admin
                   </p>
                 </div>
-                <Link
-                  to="/admin/users"
+                <a
+                  href="/admin/users"
                   className="inline-flex items-center gap-1 text-sm font-semibold hover:underline"
                 >
                   ดูทั้งหมด <ArrowUpRight className="size-4" />
-                </Link>
+                </a>
               </div>
 
               <div className="grid gap-2 border-b p-4 md:grid-cols-[1fr_auto_auto]">
@@ -437,13 +437,13 @@ function AdminDashboardPage() {
                           </span>
                         </td>
                         <td className="px-5 py-3 text-right">
-                          <Link
-                            to="/admin/users"
+                          <a
+                            href="/admin/users"
                             className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold hover:bg-muted"
                           >
                             <Eye className="size-3.5" />
                             ดู
-                          </Link>
+                          </a>
                         </td>
                       </tr>
                     ))}
@@ -564,8 +564,8 @@ function AlertRow({
   href: string;
 }) {
   return (
-    <Link
-      to={href}
+    <a
+      href={href}
       className="flex items-center justify-between rounded-xl border p-3 transition hover:bg-muted/50"
     >
       <span className="text-sm">{label}</span>
@@ -573,7 +573,7 @@ function AlertRow({
         {value.toLocaleString()}
         {value > 0 ? <ArrowDownRight className="size-3.5 text-destructive" /> : null}
       </span>
-    </Link>
+    </a>
   );
 }
 
