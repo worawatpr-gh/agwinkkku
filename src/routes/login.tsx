@@ -26,20 +26,39 @@ function LoginPage() {
 
     setLoading(true);
 
-    const { error } = await supabase.auth.signInWithPassword({
+    const { data, error } = await supabase.auth.signInWithPassword({
       email,
       password,
     });
 
+    if (error || !data.user) {
+      setLoading(false);
+      setError("อีเมลหรือรหัสผ่านไม่ถูกต้อง");
+      return;
+    }
+
+    const { data: roleData, error: roleError } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", data.user.id)
+      .limit(1)
+      .maybeSingle();
+
     setLoading(false);
 
-    if (error) {
-  setError("อีเมลหรือรหัสผ่านไม่ถูกต้อง");
-  return;
-}
+    if (roleError) {
+      setError("ไม่สามารถตรวจสอบสิทธิ์ผู้ใช้ได้");
+      return;
+    }
 
+    const role = roleData?.role ?? "customer";
 
-navigate({ to: "/" });
+    if (role === "staff") {
+      navigate({ to: "/staff/dashboard" });
+      return;
+    }
+
+    navigate({ to: "/" });
   };
 
   return (

@@ -14,7 +14,7 @@ const NAV = [
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const { cartCount } = useStore();
+  const { cartCount, user } = useStore();
   const isActive = (to: string) => (to === "/" ? pathname === "/" : pathname.startsWith(to));
 
   return (
@@ -28,67 +28,77 @@ export function AppShell({ children }: { children: ReactNode }) {
           <span className="text-lg font-bold tracking-tight">Campus Green</span>
         </Link>
         <nav className="flex flex-1 flex-col gap-1">
-          {NAV.map(({ to, label, icon: Icon }) => (
+          {NAV.filter(({ to }) => to !== "/my-plants" || !!user).map(
+            ({ to, label, icon: Icon }) => (
+              <Link
+                key={to}
+                to={to}
+                className={cn(
+                  "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
+                  isActive(to)
+                    ? "bg-secondary text-secondary-foreground"
+                    : "text-muted-foreground hover:bg-muted",
+                )}
+              >
+                <Icon className="size-5" />
+                {label}
+              </Link>
+            ),
+          )}
+          {user && (
             <Link
-              key={to}
-              to={to}
+              to="/cart"
               className={cn(
                 "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
-                isActive(to)
+                isActive("/cart")
                   ? "bg-secondary text-secondary-foreground"
                   : "text-muted-foreground hover:bg-muted",
               )}
             >
-              <Icon className="size-5" />
-              {label}
+              <ShoppingCart className="size-5" />
+              ตะกร้า
+              {cartCount > 0 && (
+                <span className="ml-auto rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">
+                  {cartCount}
+                </span>
+              )}
             </Link>
-          ))}
-          <Link
-            to="/cart"
-            className={cn(
-              "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
-              isActive("/cart") ? "bg-secondary text-secondary-foreground" : "text-muted-foreground hover:bg-muted",
-            )}
-          >
-            <ShoppingCart className="size-5" />
-            ตะกร้า
-            {cartCount > 0 && (
-              <span className="ml-auto rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">
-                {cartCount}
-              </span>
-            )}
-          </Link>
+          )}
         </nav>
         <p className="text-xs text-muted-foreground">ร้านต้นไม้ในมหาวิทยาลัย 🌱</p>
       </aside>
 
       <div className="lg:pl-64">
-        <main className="mx-auto w-full max-w-3xl px-4 pb-28 pt-4 lg:max-w-5xl lg:pb-12 lg:pt-8">{children}</main>
+        <main className="mx-auto w-full max-w-3xl px-4 pb-28 pt-4 lg:max-w-5xl lg:pb-12 lg:pt-8">
+          {children}
+        </main>
       </div>
 
       {/* Bottom nav — mobile */}
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 backdrop-blur lg:hidden">
         <div className="mx-auto flex max-w-lg items-stretch justify-between px-2 py-1.5">
-          {NAV.map(({ to, label, icon: Icon }) => (
-            <Link
-              key={to}
-              to={to}
-              className={cn(
-                "flex flex-1 flex-col items-center gap-1 rounded-xl px-1 py-1.5 text-[11px] font-medium transition-all",
-                isActive(to) ? "text-primary" : "text-muted-foreground",
-              )}
-            >
-              <span
+          {NAV.filter(({ to }) => to !== "/my-plants" || !!user).map(
+            ({ to, label, icon: Icon }) => (
+              <Link
+                key={to}
+                to={to}
                 className={cn(
-                  "flex size-9 items-center justify-center rounded-xl transition-all",
-                  isActive(to) && "bg-secondary scale-105",
+                  "flex flex-1 flex-col items-center gap-1 rounded-xl px-1 py-1.5 text-[11px] font-medium transition-all",
+                  isActive(to) ? "text-primary" : "text-muted-foreground",
                 )}
               >
-                <Icon className="size-5" />
-              </span>
-              {label}
-            </Link>
-          ))}
+                <span
+                  className={cn(
+                    "flex size-9 items-center justify-center rounded-xl transition-all",
+                    isActive(to) && "bg-secondary scale-105",
+                  )}
+                >
+                  <Icon className="size-5" />
+                </span>
+                {label}
+              </Link>
+            ),
+          )}
         </div>
       </nav>
     </div>

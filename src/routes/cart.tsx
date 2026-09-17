@@ -32,9 +32,25 @@ export const Route = createFileRoute("/cart")({
 });
 
 function CartPage() {
-  const { cart, setQty, removeFromCart, subtotal } = useStore();
+  const { cart, setQty, removeFromCart, subtotal, user } = useStore();
   const shipping = subtotal > 0 ? 20 : 0;
-
+  if (!user) {
+    return (
+      <div className="p-10 text-center">
+        <h1 className="text-2xl font-bold">403</h1>
+        <p className="mt-2 text-sm text-muted-foreground">คุณไม่มีสิทธิ์เข้าถึงหน้านี้</p>
+        <p className="mt-1 text-sm text-muted-foreground">กรุณาเข้าสู่ระบบด้วยบัญชีที่มีสิทธิ์</p>
+        <div className="mt-5 flex justify-center gap-3">
+          <Button asChild variant="outline" className="rounded-xl">
+            <Link to="/">กลับหน้าหลักของคุณ</Link>
+          </Button>
+          <Button asChild className="rounded-xl">
+            <Link to="/login">เข้าสู่ระบบ</Link>
+          </Button>
+        </div>
+      </div>
+    );
+  }
   if (cart.length === 0) {
     return (
       <div className="space-y-5">
@@ -76,14 +92,21 @@ function CartPage() {
                   <p className="font-semibold">{plant.name}</p>
                   <AlertDialog>
                     <AlertDialogTrigger asChild>
-                      <Button variant="ghost" size="icon" className="size-8 rounded-lg text-muted-foreground" aria-label="ลบสินค้า">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="size-8 rounded-lg text-muted-foreground"
+                        aria-label="ลบสินค้า"
+                      >
                         <Trash2 className="size-4" />
                       </Button>
                     </AlertDialogTrigger>
                     <AlertDialogContent className="rounded-3xl">
                       <AlertDialogHeader>
                         <AlertDialogTitle>ลบ {plant.name} ออกจากตะกร้า?</AlertDialogTitle>
-                        <AlertDialogDescription>คุณสามารถเพิ่มกลับเข้ามาใหม่ได้ทุกเมื่อ</AlertDialogDescription>
+                        <AlertDialogDescription>
+                          คุณสามารถเพิ่มกลับเข้ามาใหม่ได้ทุกเมื่อ
+                        </AlertDialogDescription>
                       </AlertDialogHeader>
                       <AlertDialogFooter>
                         <AlertDialogCancel className="rounded-xl">ยกเลิก</AlertDialogCancel>

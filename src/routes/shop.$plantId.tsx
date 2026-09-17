@@ -4,8 +4,19 @@ import { toast } from "sonner";
 import { QRCodeSVG } from "qrcode.react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { DifficultyBadge } from "@/components/PlantCard";
 import { ErrorState } from "@/components/States";
 import { getPlant } from "@/lib/mock-data";
@@ -20,7 +31,9 @@ export const Route = createFileRoute("/shop/$plantId")({
   },
   head: ({ loaderData }) => {
     if (!loaderData) {
-      return { meta: [{ title: "ไม่พบต้นไม้ — Campus Green" }, { name: "robots", content: "noindex" }] };
+      return {
+        meta: [{ title: "ไม่พบต้นไม้ — Campus Green" }, { name: "robots", content: "noindex" }],
+      };
     }
     const { plant } = loaderData;
     return {
@@ -39,7 +52,7 @@ export const Route = createFileRoute("/shop/$plantId")({
 
 function PlantDetail() {
   const { plant } = Route.useLoaderData();
-  const { addToCart, reviews, userPlants } = useStore();
+  const { addToCart, reviews, userPlants, user } = useStore();
   const plantReviews = reviews.filter((r) => r.plant_id === plant.id);
   const myPlant = userPlants.find((up) => up.plant_id === plant.id);
   const careUrl =
@@ -56,7 +69,13 @@ function PlantDetail() {
       </Button>
 
       <div className="overflow-hidden rounded-3xl bg-muted">
-        <img src={plant.image} alt={plant.name} width={768} height={768} className="size-full object-cover" />
+        <img
+          src={plant.image}
+          alt={plant.name}
+          width={768}
+          height={768}
+          className="size-full object-cover"
+        />
       </div>
 
       <div className="space-y-2">
@@ -85,7 +104,11 @@ function PlantDetail() {
 
       <section className="card-soft grid grid-cols-2 gap-3 border border-border/60 p-4">
         <Info icon={<Sun className="size-4" />} label="แสง" value={`${plant.light} ☀️`} />
-        <Info icon={<Droplets className="size-4" />} label="การรดน้ำ" value={`${plant.watering_label} 💧`} />
+        <Info
+          icon={<Droplets className="size-4" />}
+          label="การรดน้ำ"
+          value={`${plant.watering_label} 💧`}
+        />
         <Info icon={<span>🌱</span>} label="ความยาก" value={plant.difficulty} />
         <Info icon={<Ruler className="size-4" />} label="ขนาด" value={plant.size} />
       </section>
@@ -157,6 +180,11 @@ function PlantDetail() {
         <Button
           className="flex-1 rounded-xl"
           onClick={() => {
+            if (!user) {
+              window.location.href = "/login";
+              return;
+            }
+
             addToCart(plant.id);
             toast.success(`เพิ่ม ${plant.name} ลงตะกร้าแล้ว`);
           }}
