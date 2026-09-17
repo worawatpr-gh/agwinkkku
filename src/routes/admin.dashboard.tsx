@@ -18,7 +18,7 @@ import {
   UserRound,
   Wallet,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Bar,
   BarChart,
@@ -33,8 +33,9 @@ import {
 } from "recharts";
 import { RoleGuard } from "@/components/RoleGuard";
 import { BackofficeShell } from "@/components/BackofficeShell";
+import { loadAdminUsers } from "@/lib/supabase-data";
 import { useStore } from "@/lib/store";
-import type { UserRole, UserStatus } from "@/lib/types";
+import type { AppUser, UserRole, UserStatus } from "@/lib/types";
 
 export const Route = createFileRoute("/admin/dashboard")({
   component: AdminDashboardPage,
@@ -55,10 +56,34 @@ const roleLabels: Record<UserRole, string> = {
 };
 
 function AdminDashboardPage() {
-  const { user, users, plants, orders } = useStore();
+  const { user, plants, orders } = useStore();
+  const [users, setUsers] = useState<AppUser[]>([]);
+  const [usersLoading, setUsersLoading] = useState(true);
+  const [usersError, setUsersError] = useState<string | null>(null);
   const [userSearch, setUserSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState<UserFilter>("ทั้งหมด");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("ทั้งหมด");
+
+  useEffect(() => {
+    let mounted = true;
+
+    const load = async () => {
+      try {
+        const data = await loadAdminUsers();
+        if (mounted) setUsers(data);
+      } catch (error) {
+        console.error("ADMIN USERS LOAD ERROR:", error);
+        if (mounted) setUsersError("ไม่สามารถโหลดข้อมูลผู้ใช้ได้");
+      } finally {
+        if (mounted) setUsersLoading(false);
+      }
+    };
+
+    void load();
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   const activePlants = useMemo(
     () => plants.filter((plant) => !plant.archived),
@@ -414,40 +439,54 @@ function AdminDashboardPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y">
-                    {filteredUsers.map((item) => (
-                      <tr key={item.id} className="hover:bg-muted/30">
-                        <td className="px-5 py-3">
-                          <div className="font-medium">{item.name}</div>
-                          <div className="text-xs text-muted-foreground">{item.email}</div>
-                        </td>
-                        <td className="px-5 py-3">
-                          <span className="rounded-full border px-2.5 py-1 text-xs font-medium">
-                            {roleLabels[item.role]}
-                          </span>
-                        </td>
-                        <td className="px-5 py-3">
-                          <span
-                            className={
-                              item.status === "ระงับ"
-                                ? "rounded-full bg-destructive/10 px-2.5 py-1 text-xs font-medium text-destructive"
-                                : "rounded-full bg-muted px-2.5 py-1 text-xs font-medium"
-                            }
-                          >
-                            {statusLabels[item.status]}
-                          </span>
-                        </td>
-                        <td className="px-5 py-3 text-right">
-                          <a
-                            href="/admin/users"
-                            className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold hover:bg-muted"
-                          >
-                            <Eye className="size-3.5" />
-                            ดู
-                          </a>
+                    {usersLoading ? (
+                      <tr>
+                        <td colSpan={4} className="px-5 py-10 text-center text-muted-foreground">
+                          กำลังโหลดข้อมูลผู้ใช้...
                         </td>
                       </tr>
-                    ))}
-                    {filteredUsers.length === 0 && (
+                    ) : usersError ? (
+                      <tr>
+                        <td colSpan={4} className="px-5 py-10 text-center text-destructive">
+                          {usersError}
+                        </td>
+                      </tr>
+                    ) : (
+                      filteredUsers.map((item) => (
+                        <tr key={item.id} className="hover:bg-muted/30">
+                          <td className="px-5 py-3">
+                            <div className="font-medium">{item.name}</div>
+                            <div className="text-xs text-muted-foreground">{item.email}</div>
+                          </td>
+                          <td className="px-5 py-3">
+                            <span className="rounded-full border px-2.5 py-1 text-xs font-medium">
+                              {roleLabels[item.role]}
+                            </span>
+                          </td>
+                          <td className="px-5 py-3">
+                            <span
+                              className={
+                                item.status === "ระงับ"
+                                  ? "rounded-full bg-destructive/10 px-2.5 py-1 text-xs font-medium text-destructive"
+                                  : "rounded-full bg-muted px-2.5 py-1 text-xs font-medium"
+                              }
+                            >
+                              {statusLabels[item.status]}
+                            </span>
+                          </td>
+                          <td className="px-5 py-3 text-right">
+                            <a
+                              href="/admin/users"
+                              className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold hover:bg-muted"
+                            >
+                              <Eye className="size-3.5" />
+                              ดู
+                            </a>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                    {!usersLoading && !usersError && filteredUsers.length === 0 && (
                       <tr>
                         <td colSpan={4} className="px-5 py-10 text-center text-muted-foreground">
                           ไม่พบผู้ใช้ตามเงื่อนไขที่เลือก
