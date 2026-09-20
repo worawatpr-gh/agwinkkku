@@ -1,712 +1,674 @@
-# agwinkku
+# 🌱 Campus Green
 
-สร้าง Web Application ชื่อ Campus Green สำหรับร้านขายต้นไม้ในมหาวิทยาลัย โดยมีแนวคิดเป็น Smart Plant E-commerce ที่ผสมผสาน E-commerce, Plant Care, AI และ Data Analytics
+ระบบร้านต้นไม้สำหรับนักศึกษาและบุคลากรในมหาวิทยาลัย
+ผู้ใช้สามารถเลือกซื้อต้นไม้ ดูข้อมูลการดูแล จัดการต้นไม้ของตนเอง และใช้ AI ช่วยวิเคราะห์สุขภาพต้นไม้จากรูปภาพ
 
-1. Technology
+**Production:** https://agwinkku.vercel.app/
 
-สร้างแอปเป็น Modern Responsive Web Application โดยเน้น Mobile-first
+---
 
-ใช้:
+## 📌 สำหรับสมาชิกใหม่
 
-React
+ยินดีต้อนรับเข้าสู่ทีมพัฒนา **Campus Green**
 
-TypeScript
+ก่อนเริ่มแก้ไขโค้ด กรุณาอ่าน README นี้ให้ครบ โดยเฉพาะส่วน:
 
-Tailwind CSS
+1. การติดตั้งโปรเจกต์
+2. Environment Variables
+3. โครงสร้างโปรเจกต์
+4. Git Branch
+5. กฎการทำงานร่วมกัน
 
-shadcn/ui
+> ⚠️ อย่าแก้ `main` โดยตรง
+> ให้สร้าง Branch ของตัวเองและส่ง Pull Request ก่อนรวมเข้ากับ `main`
 
-Supabase สำหรับ Database และ Authentication
+---
 
-ใช้ Lucide Icons
+# 🏗️ Technology Stack
 
-สร้าง Component ให้สามารถนำกลับมาใช้ซ้ำได้
+| Technology     | ใช้สำหรับ                            |
+| -------------- | ------------------------------------ |
+| React          | สร้าง User Interface                 |
+| TypeScript     | ภาษาหลักของโปรเจกต์                  |
+| TanStack Start | Routing และ Server Functions         |
+| Vite           | Development / Build                  |
+| Tailwind CSS   | Styling                              |
+| shadcn/ui      | UI Components                        |
+| Supabase       | Database, Authentication และ Storage |
+| OpenAI         | AI วิเคราะห์รูปต้นไม้                |
+| GitHub         | Source Code และ Collaboration        |
+| Vercel         | Deployment                           |
 
-ออกแบบ UI ให้ดูทันสมัย สะอาด เป็นมิตรกับธรรมชาติ และเหมาะกับนักศึกษามหาวิทยาลัย
+---
 
-ใช้โทนสี:
+# 🔗 Services ที่ใช้
 
-Forest Green
+## GitHub
 
-Sage Green
+ใช้เก็บ Source Code และทำงานร่วมกันในทีม
 
-Cream
+Repository:
 
-White
+https://github.com/worawatpr-gh/agwinkkku
 
-สี Accent เล็กน้อยสำหรับสถานะและปุ่ม
+---
 
-ใช้ภาษาไทยเป็นหลัก
+## Vercel
 
+ใช้ Deploy เว็บไซต์
 
+Production:
 
-2. Navigation
+https://agwinkku.vercel.app/
 
-บน Mobile ให้มี Bottom Navigation 5 เมนู:
+โดยปกติไม่จำเป็นต้อง Deploy เองทุกครั้ง เพราะการ Push/Merge ไปยัง Repository สามารถเชื่อมกับ Vercel ได้
 
-หน้าแรก
+---
 
-ร้านต้นไม้
+## Supabase
 
-ต้นไม้ของฉัน
+ใช้สำหรับ:
 
-AI
+* Authentication
+* User Profiles
+* User Roles
+* Plant Data
+* Orders
+* Reviews
+* Plant Diagnoses
+* Storage
+* ข้อมูลอื่น ๆ ของระบบ
 
-โปรไฟล์
+---
 
-บน Desktop ให้เปลี่ยนเป็น Sidebar Navigation
+## OpenAI
 
+ใช้สำหรับระบบ AI วิเคราะห์รูปต้นไม้
 
+AI ถูกเรียกจากฝั่ง Server ไม่ควรนำ API Key ไปใส่ใน Frontend
 
-3. Home Page
+---
 
-สร้างหน้าแรกที่ประกอบด้วย:
+# 💻 Requirements
 
-Header
+ก่อนเริ่มทำงานควรมี:
 
-แสดง:
+* Node.js
+* npm
+* Git
+* GitHub Account
 
-Logo Campus Green
+ตรวจสอบว่าเครื่องมี Node.js แล้วหรือยัง:
 
-ข้อความต้อนรับ เช่น “สวัสดีครับ 👋”
+```bash
+node -v
+```
 
-Notification icon
+ตรวจสอบ npm:
 
-Profile avatar
+```bash
+npm -v
+```
 
-Search
+ตรวจสอบ Git:
 
-ช่องค้นหา:
-“ค้นหาต้นไม้ที่คุณสนใจ…”
+```bash
+git --version
+```
 
-Banner
+---
 
-สร้าง Promotional Banner เช่น:
+# 🚀 Installation
 
-“เปลี่ยนห้องธรรมดาให้เป็นพื้นที่สีเขียว 🌱”
+Clone Repository:
 
-ปุ่ม:
-“เลือกซื้อต้นไม้”
+```bash
+git clone https://github.com/worawatpr-gh/agwinkkku.git
+```
 
-Recommended Plants
+เข้าโฟลเดอร์:
 
-แสดง Card ต้นไม้ เช่น:
+```bash
+cd agwinkkku
+```
 
-Monstera
+ติดตั้ง dependencies:
 
-Snake Plant
+```bash
+npm install
+```
 
-ZZ Plant
+---
 
-Pothos
+# 🔐 Environment Variables
 
-แต่ละ Card มี:
-
-รูปต้นไม้
-
-ชื่อ
-
-ราคา
-
-ระดับความยากในการดูแล
-
-ปุ่มเพิ่มลงตะกร้า
-
-Smart Recommendation
-
-สร้าง Section:
-
-“ต้นไม้ที่เหมาะกับคุณ”
-
-แสดงคำแนะนำจากข้อมูล:
-
-ระดับแสง
-
-เวลาในการดูแล
-
-งบประมาณ
-
-ประสบการณ์เลี้ยงต้นไม้
-
-Today’s Care
-
-แสดง:
-
-“วันนี้คุณมีต้นไม้ที่ต้องดูแล 2 ต้น”
-
-Card:
-
-ชื่อต้นไม้
-
-รูป
-
-งานที่ต้องทำ
-
-ปุ่ม “ทำแล้ว”
-
-
-
-4. Plant Shop
-
-สร้างหน้าร้านต้นไม้
-
-ด้านบนมี:
-
-Search
-
-Filter
-
-Sort
-
-Filter:
-
-ประเภทต้นไม้
-
-ราคา
-
-ระดับความยาก
-
-ความต้องการแสง
-
-ขนาด
-
-แสดงสินค้าเป็น Grid
-
-Plant Card ต้องมี:
-
-รูป
-
-ชื่อ
-
-ราคา
-
-Rating
-
-จำนวนรีวิว
-
-ระดับความยาก
-
-ปุ่ม Add to Cart
-
-
-
-5. Plant Detail
-
-เมื่อกดต้นไม้ ให้เปิดหน้า Detail
-
-แสดง:
-
-รูปภาพขนาดใหญ่
-
-ชื่อต้นไม้
-
-ราคา
-
-Rating
-
-จำนวนรีวิว
-
-คำอธิบาย
-
-Plant Information
-
-แสดงข้อมูล:
-
-แสง:
-รำไร ☀️
-
-การรดน้ำ:
-2–3 ครั้ง/สัปดาห์ 💧
-
-ความยาก:
-ง่าย 🌱
-
-ขนาด:
-กระถาง 6 นิ้ว
-
-Care Guide
-
-แสดง:
-
-การรดน้ำ
-
-แสง
-
-ดิน
-
-ปุ๋ย
-
-อุณหภูมิ
-
-ปุ่ม:
-“เพิ่มลงตะกร้า”
-
-
-
-6. Shopping Cart
-
-สร้าง Cart Page
-
-แสดงรายการ:
-
-รูปต้นไม้
-
-ชื่อ
-
-ราคา
-
-จำนวน
-
-เพิ่ม/ลดจำนวน
-
-ลบสินค้า
-
-แสดง:
-
-Subtotal
-Shipping
-Total
-
-ปุ่ม:
-
-“ดำเนินการชำระเงิน”
-
-
-
-7. Checkout
-
-สร้าง Checkout Page
-
-มี:
-
-ข้อมูลผู้ซื้อ:
-
-ชื่อ
-
-เบอร์โทร
-
-สถานที่รับสินค้าในมหาวิทยาลัย
-
-วิธีรับสินค้า:
-
-รับที่ร้าน
-
-ส่งภายในมหาวิทยาลัย
-
-วิธีชำระเงิน:
-
-QR Payment
-
-เงินสด
-
-แสดง Order Summary
-
-ปุ่ม:
-“ยืนยันคำสั่งซื้อ”
-
-หลังสั่งซื้อสำเร็จให้แสดง Success Page:
-
-“สั่งซื้อสำเร็จ 🎉”
-
-พร้อม Order ID
-
-
-
-8. My Plants
-
-สร้างหน้า “ต้นไม้ของฉัน”
-
-แสดงต้นไม้ที่ผู้ใช้ซื้อหรือเพิ่มเข้าระบบ
-
-แต่ละ Card:
-
-รูปต้นไม้
-
-ชื่อต้นไม้
-
-วันที่เริ่มเลี้ยง
-
-Health Status
-
-วันที่รดน้ำล่าสุด
-
-วันที่ต้องรดน้ำครั้งถัดไป
+โปรเจกต์ต้องใช้ Environment Variables สำหรับการเชื่อมต่อบริการภายนอก
 
 ตัวอย่าง:
 
-🪴 น้องมอน
-Monstera
+```env
+VITE_SUPABASE_URL=...
+VITE_SUPABASE_PUBLISHABLE_KEY=...
+OPENAI_API_KEY=...
+```
 
-สุขภาพ:
-ดี
+> ⚠️ ห้าม Commit ไฟล์ `.env` ขึ้น GitHub
 
-💧 รดน้ำครั้งต่อไป:
-วันนี้
+> ⚠️ ห้ามส่ง API Key ผ่าน GitHub, Discord, LINE หรือช่องทางสาธารณะ
 
-ปุ่ม:
-“ดูแลต้นไม้”
+> ⚠️ ถ้าไม่มี Environment Variables ที่จำเป็น โปรเจกต์อาจเปิดได้แต่บางฟังก์ชันจะทำงานไม่ได้
 
+---
 
+# ▶️ Run Development Server
 
-9. Plant Care
+ใช้คำสั่ง:
 
-เมื่อกดต้นไม้ ให้แสดงรายละเอียดการดูแล
-
-แสดง:
-
-Watering
-
-รดน้ำล่าสุด:
-4 กันยายน 2026
-
-ครั้งถัดไป:
-6 กันยายน 2026
-
-ปุ่ม:
-“💧 รดน้ำแล้ว”
-
-Fertilizer
-
-ใส่ปุ๋ยครั้งล่าสุด:
-1 กันยายน 2026
-
-ครั้งถัดไป:
-1 ตุลาคม 2026
-
-ปุ่ม:
-“ใส่ปุ๋ยแล้ว”
-
-Care History
-
-สร้าง Timeline:
-
-04/09
-รดน้ำ
-
-01/09
-ใส่ปุ๋ย
-
-28/08
-รดน้ำ
-
-
-
-10. AI Plant Diagnosis
-
-สร้างหน้า “วิเคราะห์ต้นไม้ด้วย AI”
-
-มีพื้นที่สำหรับ Upload รูปภาพ
-
-ข้อความ:
-
-“ถ่ายรูปต้นไม้ของคุณ แล้วให้ AI ช่วยวิเคราะห์”
-
-ปุ่ม:
-“📷 อัปโหลดรูป”
-
-หลัง Upload ให้แสดงผลลัพธ์จำลอง:
-
-Plant detected:
-Monstera
-
-Health:
-Good
-
-Possible Problem:
-ใบเริ่มเหลืองเล็กน้อย
-
-Possible Cause:
-ได้รับน้ำมากเกินไป
-
-Recommendation:
-ลดความถี่ในการรดน้ำ และตรวจสอบความชื้นของดิน
-
-ให้มีปุ่ม:
-“บันทึกผลการวิเคราะห์”
-
-หมายเหตุ:
-ใน Prototype ให้ใช้ Mock AI Result ก่อน ยังไม่ต้องเชื่อม AI API จริง
-
-
-
-11. QR Code
-
-เพิ่มฟังก์ชัน QR Code
-
-ใน Plant Detail ให้มีปุ่ม:
-
-“ดูแลต้นไม้นี้ด้วย QR”
-
-เมื่อกดให้แสดง QR Code ของต้นไม้
-
-เมื่อ Scan QR Code ให้เปิดหน้า Plant Care ของต้นไม้นั้น
-
-
-
-12. Profile
-
-สร้างหน้า Profile
-
-แสดง:
-
-ชื่อผู้ใช้
-Email
-
-เมนู:
-
-ข้อมูลส่วนตัว
-
-คำสั่งซื้อของฉัน
-
-ต้นไม้ของฉัน
-
-แต้มสะสม
-
-การแจ้งเตือน
-
-ตั้งค่า
-
-Logout
-
-
-
-13. Order History
-
-สร้างหน้าประวัติคำสั่งซื้อ
-
-แต่ละ Order แสดง:
-
-Order ID
-วันที่
-รายการสินค้า
-ยอดรวม
-สถานะ
-
-สถานะ:
-
-รอชำระเงิน
-
-กำลังเตรียมสินค้า
-
-พร้อมรับ
-
-สำเร็จ
-
-ยกเลิก
-
-
-
-14. Review
-
-หลังจาก Order สำเร็จ ให้ผู้ใช้สามารถรีวิวต้นไม้ได้
-
-แสดง:
-
-⭐ Rating 1–5
-
-Comment
-
-Upload รูปภาพ
-
-รีวิวควรเชื่อมกับสินค้าที่ผู้ใช้ซื้อจริง
-
-
-
-15. Admin Dashboard
-
-สร้างหน้า Admin Dashboard แยกจาก User
-
-Dashboard แสดง:
-
-Summary Cards
-
-ยอดขายวันนี้
-จำนวนคำสั่งซื้อ
-จำนวนลูกค้า
-จำนวนต้นไม้ที่ขาย
-
-Sales Chart
-
-กราฟยอดขายรายวัน
-
-Best Selling Plants
-
-แสดงต้นไม้ขายดี 5 อันดับแรก
-
-Inventory
-
-แสดง:
-
-สินค้า
-
-Stock
-
-จำนวนที่ขาย
-
-Status
-
-ถ้า Stock ต่ำกว่า 5 ให้แสดง:
-
-“Low Stock”
-
-Recent Orders
-
-แสดงคำสั่งซื้อล่าสุด
-
-
-
-16. Database Structure
-
-เตรียมโครงสร้างให้รองรับ Supabase โดยใช้ Tables:
-
-users
-plants
-plant_care_info
-orders
-order_items
-user_plants
-care_logs
-reviews
-plant_diagnoses
-notifications
-
-ความสัมพันธ์หลัก:
-
-users
-→ orders
-→ order_items
-→ plants
-
-users
-→ user_plants
-→ plants
-
-user_plants
-→ care_logs
-
-plants
-→ plant_care_info
-
-users
-→ reviews
-→ plants
-
-user_plants
-→ plant_diagnoses
-
-ใช้ Primary Key และ Foreign Key อย่างถูกต้อง
-
-
-
-17. Sample Data
-
-สร้าง Mock Data สำหรับ Prototype อย่างน้อย 8 ต้น:
-
-Monstera
-
-Snake Plant
-
-Pothos
-
-ZZ Plant
-
-Peace Lily
-
-Rubber Plant
-
-Philodendron
-
-Cactus
-
-แต่ละต้นต้องมี:
-
-ชื่อ
-
-ราคา
-
-รูปภาพ
-
-Category
-
-Description
-
-Light Requirement
-
-Watering Frequency
-
-Difficulty
-
-Stock
-
-Rating
-
-
-
-18. UX Requirements
-
-ต้องออกแบบให้:
-
-Mobile-first
-
-Responsive
-
-Navigation ใช้งานง่าย
-
-Card มีมุมโค้ง
-
-มีพื้นที่ว่างเพียงพอ
-
-Typography อ่านง่าย
-
-มี Loading State
-
-มี Empty State
-
-มี Error State
-
-มี Success Notification
-
-มี Confirmation Dialog ก่อนลบข้อมูล
-
-ใช้ Animation เล็กน้อยเพื่อให้ UI ดูมีชีวิต แต่ไม่ต้องเยอะจนรบกวนการใช้งาน
-
-
-
-19. Important
-
-อย่าสร้างเพียง Static UI
-
-ให้สร้าง Component และโครงสร้าง Application ที่สามารถเชื่อม Database ได้จริงในภายหลัง
-
-แยก User และ Admin Role
-
-เตรียมระบบ Authentication
-
-ห้ามใส่ข้อมูลจริงหรือ API Key ลงใน Frontend
-
-เริ่มต้นด้วย Mock Data ได้ แต่โครงสร้างต้องพร้อมสำหรับเชื่อม Supabase
-
-เป้าหมายคือสร้าง Prototype ที่สามารถพัฒนาต่อเป็น Production Web Application ได้
-
-This project was built with [Lovable](https://lovable.dev).
-
-**Live app**: https://agwinkkku.lovable.app
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/289e1da1-5993-4a0b-8097-99a1cf0d7c4f).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+```bash
 npm run dev
 ```
+
+หากใช้ PowerShell แล้ว `npm` มีปัญหาเรื่อง Execution Policy ให้ใช้:
+
+```bash
+npm.cmd run dev
+```
+
+จากนั้นเปิด URL ที่ Vite แสดงใน Terminal
+
+โดยทั่วไปจะเป็น:
+
+```text
+http://localhost:3000
+```
+
+หรือ Port ที่ Vite กำหนดให้ในขณะนั้น
+
+---
+
+# 🧪 ตรวจสอบก่อน Push
+
+ก่อน Push Code ให้ตรวจสอบ TypeScript:
+
+```bash
+npx tsc --noEmit
+```
+
+หาก PowerShell มีปัญหา:
+
+```bash
+npx.cmd tsc --noEmit
+```
+
+จากนั้น Build:
+
+```bash
+npm run build
+```
+
+หรือ:
+
+```bash
+npm.cmd run build
+```
+
+ควรตรวจสอบให้ Build ผ่านก่อนสร้าง Pull Request
+
+---
+
+# 📁 โครงสร้างโปรเจกต์
+
+โครงสร้างหลักโดยประมาณ:
+
+```text
+agwinkkku/
+│
+├── public/
+│   └── robots.txt
+│
+├── src/
+│   ├── components/
+│   │
+│   ├── lib/
+│   │   ├── ai.ts
+│   │   ├── ai.server.ts
+│   │   ├── roles.ts
+│   │   ├── store.tsx
+│   │   ├── supabase.ts
+│   │   └── supabase-data.ts
+│   │
+│   └── routes/
+│       ├── ai.tsx
+│       ├── shop.index.tsx
+│       ├── shop.$plantId.tsx
+│       ├── login.tsx
+│       └── ...
+│
+├── package.json
+├── vite.config.ts
+└── README.md
+```
+
+---
+
+# 🧩 ส่วนสำคัญของระบบ
+
+## `src/lib/supabase.ts`
+
+ใช้สร้าง Supabase Client
+
+Frontend ใช้:
+
+```text
+VITE_SUPABASE_URL
+VITE_SUPABASE_PUBLISHABLE_KEY
+```
+
+---
+
+## `src/lib/supabase-data.ts`
+
+ใช้ติดต่อข้อมูลหลักจาก Supabase เช่น:
+
+* Plants
+* Plant Care
+* Profiles
+* User Roles
+* Storage
+
+---
+
+## `src/lib/store.tsx`
+
+เป็น State / Business Logic หลักของระบบ
+
+มีส่วนเกี่ยวข้องกับ:
+
+* User
+* Cart
+* Orders
+* Plants
+* Reviews
+* User Plants
+* Notifications
+* Diagnosis
+
+> ⚠️ ไฟล์นี้สำคัญมาก ก่อนแก้ควรอ่านโค้ดส่วนที่เกี่ยวข้องให้ครบ เพราะการแก้ไขอาจกระทบหลายหน้า
+
+---
+
+## `src/lib/roles.ts`
+
+จัดการ Role ของผู้ใช้
+
+ระบบมี Role หลัก:
+
+```text
+customer
+staff
+admin
+```
+
+แต่ละ Role มีสิทธิ์และหน้าเริ่มต้นแตกต่างกัน
+
+---
+
+# 🤖 AI System
+
+ระบบ AI อยู่บริเวณ:
+
+```text
+src/routes/ai.tsx
+src/lib/ai.ts
+src/lib/ai.server.ts
+```
+
+Flow โดยรวม:
+
+```text
+ผู้ใช้เลือกรูปต้นไม้
+        ↓
+/ai
+        ↓
+testAi()
+        ↓
+Server Function
+        ↓
+ai.server.ts
+        ↓
+OpenAI
+        ↓
+ผลการวิเคราะห์
+        ↓
+แสดงผลให้ผู้ใช้
+```
+
+### ⚠️ เรื่องความปลอดภัย
+
+`OPENAI_API_KEY` ต้องอยู่ฝั่ง Server
+
+ห้ามเขียน API Key ลงใน React component หรือ Source Code
+
+ห้ามทำแบบนี้:
+
+```ts
+const apiKey = "sk-xxxxxxxx";
+```
+
+---
+
+# 👤 User Roles
+
+ระบบมี 3 บทบาทหลัก:
+
+### Customer
+
+ผู้ซื้อ/ผู้ใช้งานทั่วไป
+
+สามารถ:
+
+* ดูสินค้า
+* ซื้อต้นไม้
+* จัดการตะกร้า
+* ดูคำสั่งซื้อ
+* ดูต้นไม้ของตัวเอง
+* ใช้ AI
+* ดูข้อมูลการดูแลต้นไม้
+
+### Staff
+
+ผู้ดูแลการดำเนินงานของร้าน
+
+สิทธิ์จะแตกต่างจาก Customer ตามระบบที่กำหนดไว้
+
+### Admin
+
+ผู้ดูแลระบบ
+
+ใช้สำหรับจัดการส่วนที่เกี่ยวข้องกับระบบและผู้ใช้งานในระดับ Admin
+
+> ⚠️ อย่าเปลี่ยน Role ของผู้ใช้โดยการแก้ Frontend เพียงอย่างเดียว
+> การจัดการสิทธิ์ควรสอดคล้องกับข้อมูลใน Supabase
+
+---
+
+# 🌿 Plant System
+
+ต้นไม้แต่ละต้นมีข้อมูล เช่น:
+
+* ชื่อ
+* ราคา
+* รูปภาพ
+* รายละเอียด
+* ข้อมูลการดูแล
+* สถานะ
+* QR Code
+
+แนวคิดของระบบคือ:
+
+```text
+1 QR Code
+     ↓
+1 Plant
+     ↓
+ข้อมูลของต้นไม้นั้น
+```
+
+QR สามารถใช้เป็นจุดเชื่อมไปยังข้อมูลต้นไม้ในระบบ
+
+---
+
+# 🔀 Git Workflow
+
+## 1. ดึง Code ล่าสุด
+
+ก่อนเริ่มงาน:
+
+```bash
+git checkout main
+git pull origin main
+```
+
+---
+
+## 2. สร้าง Branch
+
+ห้ามแก้ `main` โดยตรง
+
+ตัวอย่าง:
+
+```bash
+git checkout -b feature/plant-detail
+```
+
+หรือ:
+
+```bash
+git checkout -b fix/login-error
+```
+
+ตั้งชื่อ Branch ให้สื่อความหมาย
+
+ตัวอย่าง:
+
+```text
+feature/...
+fix/...
+chore/...
+refactor/...
+```
+
+---
+
+# 💾 Commit
+
+ควรเขียน Commit ให้เข้าใจว่าแก้อะไร
+
+ตัวอย่าง:
+
+```bash
+git add .
+git commit -m "feat: add plant detail page"
+```
+
+หรือ:
+
+```bash
+git commit -m "fix: resolve login redirect issue"
+```
+
+ตัวอย่าง Prefix:
+
+```text
+feat     เพิ่มฟังก์ชัน
+fix      แก้ Bug
+refactor ปรับโครงสร้าง Code
+chore    งานตั้งค่า/บำรุงรักษา
+docs     แก้เอกสาร
+```
+
+---
+
+# ⬆️ Push
+
+หลังจากทำงาน:
+
+```bash
+git push -u origin feature/plant-detail
+```
+
+จากนั้นไปที่ GitHub และสร้าง:
+
+**Pull Request → `main`**
+
+---
+
+# 🔍 Pull Request
+
+ก่อน Merge ต้องตรวจสอบ:
+
+* [ ] Code ทำงานตามที่ต้องการ
+* [ ] ไม่มี Error
+* [ ] `tsc --noEmit` ผ่าน
+* [ ] `npm run build` ผ่าน
+* [ ] ไม่ได้ Commit `.env`
+* [ ] ไม่ได้เปิดเผย API Key
+* [ ] ไม่ได้ทำให้ฟังก์ชันเดิมเสีย
+* [ ] ตรวจสอบหน้าที่เกี่ยวข้องแล้ว
+
+---
+
+# 🚫 สิ่งที่ไม่ควรทำ
+
+### ห้ามแก้ `main` โดยตรง
+
+ให้ใช้ Branch + Pull Request
+
+### ห้าม Commit Secret
+
+เช่น:
+
+```text
+.env
+OPENAI_API_KEY
+Database password
+Service Role Key
+```
+
+### ห้ามลบ Database Table โดยไม่แจ้งทีม
+
+โดยเฉพาะ:
+
+```text
+profiles
+user_roles
+orders
+order_items
+reviews
+plant_diagnoses
+user_plants
+```
+
+### ห้ามแก้โครงสร้าง Database โดยไม่ตรวจสอบผลกระทบ
+
+การเปลี่ยน Column / Table / RLS อาจทำให้เว็บไซต์ส่วนอื่นพังได้
+
+### ห้ามแก้ไฟล์สำคัญแบบไม่ตรวจสอบ
+
+โดยเฉพาะ:
+
+```text
+src/lib/store.tsx
+src/lib/supabase.ts
+src/lib/supabase-data.ts
+src/lib/roles.ts
+src/lib/ai.server.ts
+```
+
+---
+
+# 🧑‍💻 วิธีเริ่มงานสำหรับสมาชิกใหม่
+
+ทำตามลำดับนี้:
+
+```text
+1. ได้รับ GitHub Repository Access
+            ↓
+2. Clone Repository
+            ↓
+3. npm install
+            ↓
+4. ตั้งค่า Environment Variables
+            ↓
+5. npm run dev
+            ↓
+6. ทดลองเปิดเว็บไซต์
+            ↓
+7. อ่านโค้ดส่วนที่ได้รับมอบหมาย
+            ↓
+8. สร้าง Branch
+            ↓
+9. แก้ไข Code
+            ↓
+10. Test
+            ↓
+11. Push
+            ↓
+12. Pull Request
+            ↓
+13. Code Review
+            ↓
+14. Merge
+```
+
+---
+
+# 🏁 เป้าหมายของทีม
+
+เวลาพัฒนา Campus Green ให้ยึดหลัก:
+
+> **เพิ่มฟังก์ชันใหม่โดยไม่ทำลายฟังก์ชันเดิม**
+
+ก่อนแก้ระบบสำคัญ ให้ตรวจสอบ:
+
+```text
+Frontend
+   ↓
+State / Business Logic
+   ↓
+Supabase
+   ↓
+Authentication / Authorization
+   ↓
+External Services
+```
+
+หากไม่แน่ใจว่าการแก้ไขจะกระทบส่วนใด ให้สร้าง Branch แยกและทดสอบก่อนเสมอ
+
+---
+
+# 📞 เมื่อเจอปัญหา
+
+ก่อนถามทีม ให้ส่งข้อมูลเหล่านี้:
+
+1. ทำอะไรอยู่
+2. คาดหวังให้เกิดอะไร
+3. เกิดอะไรขึ้นจริง
+4. Error Message
+5. ไฟล์ที่เกี่ยวข้อง
+6. ขั้นตอนที่ทำให้เกิด Error
+
+ตัวอย่าง:
+
+```text
+กำลังแก้หน้า Login
+
+Expected:
+Login สำเร็จแล้วไป /shop
+
+Actual:
+Login สำเร็จ แต่กลับไป /login
+
+Error:
+...
+
+File:
+src/routes/login.tsx
+```
+
+วิธีนี้จะช่วยให้ทีมแก้ปัญหาได้เร็วขึ้น
+
+---
+
+# 🌱 Campus Green
+
+**Campus Green — ร้านต้นไม้ในมหาวิทยาลัย**
+
+ระบบถูกพัฒนาเป็น Web Application และเชื่อมต่อกับ:
+
+* GitHub
+* Vercel
+* Supabase
+* OpenAI
+
+กรุณารักษาโครงสร้างระบบและความปลอดภัยของข้อมูลก่อนการแก้ไขทุกครั้ง
