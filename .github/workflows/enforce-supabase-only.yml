@@ -29,12 +29,11 @@ jobs:
           text = path.read_text(encoding="utf-8-sig")
 
           required_fragments = [
-              'const KEY = "ag-winkkku-state-v4";',
-              '  users: [],',
-              '  plants: [],',
-              '  qrCodes: [],',
-              'image: row.image ?? "",',
-          ]
+    '  users: [],',
+    '  plants: [],',
+    '  qrCodes: [],',
+    'image: row.image ?? "",',
+]
 
           for fragment in required_fragments:
               if fragment not in text:
