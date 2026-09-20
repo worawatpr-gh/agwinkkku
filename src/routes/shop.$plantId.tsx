@@ -19,40 +19,43 @@ import {
 } from "@/components/ui/accordion";
 import { DifficultyBadge } from "@/components/PlantCard";
 import { ErrorState } from "@/components/States";
-import { getPlant } from "@/lib/mock-data";
 import { useStore } from "@/lib/store";
 import { thb, thaiDate } from "@/lib/format";
 
 export const Route = createFileRoute("/shop/$plantId")({
-  loader: ({ params }) => {
-    const plant = getPlant(params.plantId);
-    if (!plant) throw notFound();
-    return { plant };
-  },
-  head: ({ loaderData }) => {
-    if (!loaderData) {
-      return {
-        meta: [{ title: "ไม่พบต้นไม้ — Campus Green" }, { name: "robots", content: "noindex" }],
-      };
-    }
-    const { plant } = loaderData;
-    return {
-      meta: [
-        { title: `${plant.name} — Campus Green` },
-        { name: "description", content: plant.description },
-        { property: "og:title", content: `${plant.name} ${thb(plant.price)} — Campus Green` },
-        { property: "og:description", content: plant.description },
-      ],
-    };
-  },
+  loader: ({ params }) => ({
+  plantId: params.plantId,
+}),
+  head: () => ({
+  meta: [
+    { title: "รายละเอียดต้นไม้ — Campus Green" },
+    { name: "description", content: "รายละเอียดและคู่มือการดูแลต้นไม้ — Campus Green" },
+  ],
+}),
   errorComponent: () => <ErrorState message="โหลดข้อมูลต้นไม้ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง" />,
   notFoundComponent: () => <ErrorState message="ไม่พบต้นไม้ที่คุณกำลังหา" />,
   component: PlantDetail,
 });
 
 function PlantDetail() {
-  const { plant } = Route.useLoaderData();
-  const { addToCart, reviews, userPlants, user } = useStore();
+  const { plantId } = Route.useLoaderData();
+  const {
+  getPlantById,
+  addToCart,
+  reviews,
+  userPlants,
+  user,
+  loading,
+} = useStore();
+  const plant = getPlantById(plantId);
+
+  if (loading) {
+  return <div>กำลังโหลด...</div>;
+}
+
+if (!plant) {
+  throw notFound();
+}
   const plantReviews = reviews.filter((r) => r.plant_id === plant.id);
   const myPlant = userPlants.find((up) => up.plant_id === plant.id);
   const careUrl =

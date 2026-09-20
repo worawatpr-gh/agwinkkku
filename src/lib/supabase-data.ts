@@ -34,11 +34,13 @@ const PLANT_IMAGE_BUCKET = "plant-images";
 
 export async function uploadPlantImage(file: File, plantId: string): Promise<string> {
   const extension = file.name.split(".").pop()?.toLowerCase() || "jpg";
-  const path = `${plantId}/${crypto.randomUUID()}.${extension}`;
-  const { error } = await supabase.storage.from(PLANT_IMAGE_BUCKET).upload(path, file, {
+  const path = `${plantId}/${Date.now()}-${Math.random().toString(36).slice(2)}.${extension}`;
+  const { error } = await supabase.storage
+  .from(PLANT_IMAGE_BUCKET)
+  .upload(path, file, {
     cacheControl: "3600",
     upsert: false,
-    contentType: file.type || undefined,
+    ...(file.type ? { contentType: file.type } : {}),
   });
   if (error) throw error;
   const { data } = supabase.storage.from(PLANT_IMAGE_BUCKET).getPublicUrl(path);

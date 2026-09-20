@@ -23,7 +23,6 @@ export const MOCK_USER: AppUser = {
   role: "customer",
   points: 320,
   status: "ใช้งาน",
-  faculty: "คณะวิศวกรรมศาสตร์",
   created_at: "2026-06-01",
 };
 
@@ -415,7 +414,6 @@ export const initialUsers: AppUser[] = [
     role: "customer",
     points: 120,
     status: "ใช้งาน",
-    faculty: "คณะวิทยาศาสตร์",
     created_at: "2026-07-11",
   },
   {
@@ -425,7 +423,6 @@ export const initialUsers: AppUser[] = [
     role: "customer",
     points: 90,
     status: "ใช้งาน",
-    faculty: "คณะมนุษยศาสตร์",
     created_at: "2026-07-28",
   },
   {
@@ -435,7 +432,6 @@ export const initialUsers: AppUser[] = [
     role: "customer",
     points: 40,
     status: "ระงับ",
-    faculty: "คณะบริหารธุรกิจ",
     created_at: "2026-08-05",
   },
   MOCK_STAFF,
