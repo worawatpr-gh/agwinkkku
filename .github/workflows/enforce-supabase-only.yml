@@ -6,12 +6,13 @@ on:
       - fix/supabase-only-data
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   enforce:
     if: ${{ !contains(github.event.head_commit.message, '[skip ci]') }}
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout branch
         uses: actions/checkout@v4
@@ -19,87 +20,75 @@ jobs:
           ref: fix/supabase-only-data
           fetch-depth: 0
 
-      - name: Remove plant and user mock fallbacks
+      - name: Verify Supabase-only store
         shell: python
         run: |
           from pathlib import Path
 
-          path = Path('src/lib/store.tsx')
-          text = path.read_text(encoding='utf-8-sig')
+          path = Path("src/lib/store.tsx")
+          text = path.read_text(encoding="utf-8-sig")
 
-          replacements = [
-              ('const KEY = "ag-winkkku-state-v3";', 'const KEY = "ag-winkkku-state-v4";'),
-              ('  users: initialUsers,\n  plants: seedPlants,\n  qrCodes: seedQrCodes(seedPlants),', '  users: [],\n  plants: [],\n  qrCodes: [],'),
-              ('\n  if (!merged.plants?.length) {\n    merged.plants = seedPlants;\n  }\n', '\n'),
-              ('\n  if (!merged.users?.length) {\n    merged.users = initialUsers;\n  }\n', '\n'),
-              ('    const seed = seedPlants.find(\n      (p) => p.id === row.id,\n    );\n\n', ''),
-              ('      image:\n        row.image ??\n        seed?.image ??\n        "",', '      image: row.image ?? "",'),
-              ('        if (!plantsData?.length) {\n          return;\n        }', '        if (!plantsData) {\n          return;\n        }'),
-              ('        state.plants.find(\n          (p) =>\n            p.id === id,\n        ) ??\n        seedPlants.find(\n          (p) =>\n            p.id === id,\n        )', '        state.plants.find(\n          (p) => p.id === id,\n        )'),
+          required_fragments = [
+              'const KEY = "ag-winkkku-state-v4";',
+              '  users: [],',
+              '  plants: [],',
+              '  qrCodes: [],',
+              'image: row.image ?? "",',
           ]
 
-          for old, new in replacements:
-              if old not in text:
-                  raise SystemExit(f'Missing expected source fragment: {old[:100]!r}')
-              text = text.replace(old, new, 1)
+          for fragment in required_fragments:
+              if fragment not in text:
+                  raise SystemExit(
+                      f"Missing expected Supabase-only store fragment: {fragment!r}"
+                  )
 
-          path.write_text(text, encoding='utf-8')
+          forbidden_fragments = [
+              "merged.plants = seedPlants;",
+              "merged.users = initialUsers;",
+              "seedPlants.find(",
+              "seed?.image",
+          ]
 
-      - name: Change staff/admin plant form to image upload
+          for fragment in forbidden_fragments:
+              if fragment in text:
+                  raise SystemExit(
+                      f"Forbidden mock fallback still exists: {fragment!r}"
+                  )
+
+          print("Supabase-only store check passed.")
+
+      - name: Verify plant image upload form
         shell: python
         run: |
           from pathlib import Path
 
-          path = Path('src/routes/staff.products.tsx')
-          text = path.read_text(encoding='utf-8-sig')
+          path = Path("src/routes/staff.products.tsx")
+          text = path.read_text(encoding="utf-8-sig")
 
-          replacements = [
-              (
-                  'import { supabase } from "@/lib/supabase";',
-                  'import { supabase } from "@/lib/supabase";\nimport { uploadPlantImage } from "@/lib/supabase-data";',
-              ),
-              (
-                  '  const [\n    form,\n    setForm,\n  ] = useState<Plant>(() => {',
-                  '  const [\n    form,\n    setForm,\n  ] = useState<Plant>(() => {',
-              ),
-              (
-                  '  const updateField = <\n    K extends keyof Plant\n  >(',
-                  '  const [imageFile, setImageFile] = useState<File | null>(null);\n  const [imagePreview, setImagePreview] = useState(plant?.image ?? "");\n  const [isUploadingImage, setIsUploadingImage] = useState(false);\n\n  const updateField = <\n    K extends keyof Plant\n  >(',
-              ),
-              (
-                  '  const submit = async (\n    event: React.FormEvent,\n  ) => {',
-                  '  const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {\n    const file = event.target.files?.[0] ?? null;\n    if (!file) return;\n\n    if (!file.type.startsWith("image/")) {\n      toast.error("กรุณาเลือกไฟล์รูปภาพเท่านั้น");\n      event.target.value = "";\n      return;\n    }\n\n    if (file.size > 5 * 1024 * 1024) {\n      toast.error("รูปภาพต้องมีขนาดไม่เกิน 5 MB");\n      event.target.value = "";\n      return;\n    }\n\n    setImageFile(file);\n    setImagePreview(URL.createObjectURL(file));\n  };\n\n  const submit = async (\n    event: React.FormEvent,\n  ) => {',
-              ),
-              (
-                  '    await onSave({\n      ...form,\n      name: form.name.trim(),',
-                  '    let imageUrl = form.image;\n\n    if (imageFile) {\n      try {\n        setIsUploadingImage(true);\n        imageUrl = await uploadPlantImage(imageFile, form.id);\n      } catch (error) {\n        console.error("UPLOAD PLANT IMAGE ERROR:", error);\n        toast.error("อัปโหลดรูปภาพไม่สำเร็จ กรุณาตรวจสอบ Supabase Storage");\n        return;\n      } finally {\n        setIsUploadingImage(false);\n      }\n    }\n\n    await onSave({\n      ...form,\n      name: form.name.trim(),',
-              ),
-              (
-                  '      image:\n        form.image.trim(),',
-                  '      image: imageUrl.trim(),',
-              ),
-              (
-                  '        <div className="space-y-2">\n          <label className="text-sm font-medium">\n            URL รูปภาพ\n          </label>\n\n          <Input\n            value={form.image}\n            onChange={(event) =>\n              updateField(\n                "image",\n                event.target.value,\n              )\n            }\n            placeholder="https://..."\n          />\n        </div>',
-                  '        <div className="space-y-3">\n          <label className="text-sm font-medium">\n            รูปภาพต้นไม้\n          </label>\n\n          {imagePreview ? (\n            <div className="overflow-hidden rounded-lg border bg-muted">\n              <img src={imagePreview} alt="ตัวอย่างรูปต้นไม้" className="h-48 w-full object-cover" />\n            </div>\n          ) : (\n            <div className="flex h-48 items-center justify-center rounded-lg border border-dashed bg-muted text-sm text-muted-foreground">\n              ยังไม่มีรูปภาพ\n            </div>\n          )}\n\n          <Input type="file" accept="image/*" onChange={handleImageChange} />\n          <p className="text-xs text-muted-foreground">เลือกไฟล์รูปภาพจากเครื่อง ขนาดไม่เกิน 5 MB</p>\n        </div>',
-              ),
-              (
-                  '            <Button\n              type="submit"',
-                  '            <Button\n              type="submit"',
-              ),
+          required_fragments = [
+              'import { uploadPlantImage } from "@/lib/supabase-data";',
+              "const [imageFile,",
+              "const [imagePreview,",
+              "const handleImageChange =",
+              "uploadPlantImage(",
+              "type=\"file\"",
+              "accept=\"image/jpeg,image/png,image/webp\"",
           ]
 
-          for old, new in replacements:
-              if old not in text:
-                  raise SystemExit(f'Missing expected staff form fragment: {old[:120]!r}')
-              text = text.replace(old, new, 1)
+          for fragment in required_fragments:
+              if fragment not in text:
+                  raise SystemExit(
+                      f"Missing expected plant image upload fragment: {fragment!r}"
+                  )
 
-          path.write_text(text, encoding='utf-8')
+          forbidden_fragments = [
+              'placeholder="https://..."',
+          ]
 
-      - name: Commit changes
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add src/lib/store.tsx src/routes/staff.products.tsx
-          git diff --cached --quiet && exit 0
-          git commit -m "feat(images): use Supabase Storage uploads for plant forms [skip ci]"
-          git push origin HEAD:fix/supabase-only-data
+          for fragment in forbidden_fragments:
+              if fragment in text:
+                  raise SystemExit(
+                      f"Old image URL input still exists: {fragment!r}"
+                  )
+
+          print("Plant image upload form check passed.")
