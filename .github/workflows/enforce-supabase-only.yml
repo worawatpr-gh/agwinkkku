@@ -4,20 +4,22 @@ on:
   push:
     branches:
       - fix/supabase-only-data
+  pull_request:
+    branches:
+      - main
 
 permissions:
   contents: read
 
 jobs:
   validate:
-    if: ${{ !contains(github.event.head_commit.message, '[skip ci]') }}
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout branch
         uses: actions/checkout@v4
         with:
-          ref: fix/supabase-only-data
+          ref: ${{ github.event.pull_request.head.ref || 'fix/supabase-only-data' }}
           fetch-depth: 0
 
       - name: Setup Node.js
