@@ -1,4 +1,4 @@
-name: Enforce Supabase-only system data
+name: Validate Supabase-backed application
 
 on:
   push:
@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 jobs:
-  enforce:
+  validate:
     if: ${{ !contains(github.event.head_commit.message, '[skip ci]') }}
     runs-on: ubuntu-latest
 
@@ -20,7 +20,22 @@ jobs:
           ref: fix/supabase-only-data
           fetch-depth: 0
 
-      - name: Verify Supabase-only store
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript check
+        run: npx tsc --noEmit
+
+      - name: Production build
+        run: npm run build
+
+      - name: Verify Supabase-backed store
         shell: python
         run: |
           from pathlib import Path
@@ -29,32 +44,47 @@ jobs:
           text = path.read_text(encoding="utf-8-sig")
 
           required_fragments = [
-              '  users: [],',
-              '  plants: [],',
-              '  qrCodes: [],',
-              'image: row.image ?? "",',
+              'import { supabase } from "./supabase";',
+              '.from("plants")',
+              '.from("profiles")',
+              '.from("orders")',
+              '.from("user_plants")',
+              'row.image',
           ]
 
           for fragment in required_fragments:
               if fragment not in text:
                   raise SystemExit(
-                      f"Missing expected Supabase-only store fragment: {fragment!r}"
+                      f"Missing expected Supabase integration: {fragment!r}"
                   )
 
-          forbidden_fragments = [
-              "merged.plants = seedPlants;",
-              "merged.users = initialUsers;",
-              "seedPlants.find(",
-              "seed?.image",
+          print("Supabase-backed store check passed.")
+
+      - name: Verify shop uses Supabase data loader
+        shell: python
+        run: |
+          from pathlib import Path
+
+          path = Path("src/routes/shop.index.tsx")
+          text = path.read_text(encoding="utf-8-sig")
+
+          required_fragments = [
+              'import { loadActivePlants } from "@/lib/supabase-data";',
+              "loadActivePlants()",
           ]
 
-          for fragment in forbidden_fragments:
-              if fragment in text:
+          for fragment in required_fragments:
+              if fragment not in text:
                   raise SystemExit(
-                      f"Forbidden mock fallback still exists: {fragment!r}"
+                      f"Missing expected Supabase shop integration: {fragment!r}"
                   )
 
-          print("Supabase-only store check passed.")
+          if 'from "@/lib/mock-data"' in text:
+              raise SystemExit(
+                  "Shop page must not import plant data directly from mock-data."
+              )
+
+          print("Shop Supabase data-loader check passed.")
 
       - name: Verify plant image upload form
         shell: python
@@ -70,8 +100,8 @@ jobs:
               "const [imagePreview,",
               "const handleImageChange =",
               "uploadPlantImage(",
-              "type=\"file\"",
-              "accept=\"image/jpeg,image/png,image/webp\"",
+              'type="file"',
+              'accept="image/jpeg,image/png,image/webp"',
           ]
 
           for fragment in required_fragments:
@@ -80,14 +110,9 @@ jobs:
                       f"Missing expected plant image upload fragment: {fragment!r}"
                   )
 
-          forbidden_fragments = [
-              'placeholder="https://..."',
-          ]
-
-          for fragment in forbidden_fragments:
-              if fragment in text:
-                  raise SystemExit(
-                      f"Old image URL input still exists: {fragment!r}"
-                  )
+          if 'placeholder="https://..."' in text:
+              raise SystemExit(
+                  "Old image URL input still exists."
+              )
 
           print("Plant image upload form check passed.")
