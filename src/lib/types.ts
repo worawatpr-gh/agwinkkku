@@ -3,6 +3,7 @@
 //  care_logs, reviews, plant_diagnoses, notifications)
 
 export type Difficulty = "ง่าย" | "ปานกลาง" | "ยาก";
+
 export type LightLevel = "แสงน้อย" | "รำไร" | "แสงจัด";
 
 export interface PlantCareInfo {
@@ -41,7 +42,12 @@ export interface CartItem {
 }
 
 export type OrderStatus =
-  "รอชำระเงิน" | "ชำระเงินแล้ว" | "กำลังเตรียมสินค้า" | "พร้อมรับ" | "สำเร็จ" | "ยกเลิก";
+  | "รอชำระเงิน"
+  | "ชำระเงินแล้ว"
+  | "กำลังเตรียมสินค้า"
+  | "พร้อมรับ"
+  | "สำเร็จ"
+  | "ยกเลิก";
 
 export interface OrderItem {
   plant_id: string;
@@ -125,6 +131,7 @@ export interface AppNotification {
 }
 
 export type UserRole = "customer" | "staff" | "admin";
+
 export type UserStatus = "ใช้งาน" | "ระงับ";
 
 export interface AppUser {
@@ -134,7 +141,12 @@ export interface AppUser {
   role: UserRole;
   points: number;
   status: UserStatus;
-  faculty?: string;
+
+  // ข้อมูลสำหรับหน้า Profile
+  phone?: string;
+  address?: string;
+  avatar_url?: string;
+
   created_at: string;
 }
 

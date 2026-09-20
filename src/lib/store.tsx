@@ -8,8 +8,6 @@
   type ReactNode,
 } from "react";
 import {
-  MOCK_ADMIN,
-  MOCK_STAFF,
   initialCareLogs,
   initialNotifications,
   initialOrders,
@@ -61,6 +59,21 @@ interface State {
   reviews: Review[];
   diagnoses: PlantDiagnosis[];
   notifications: AppNotification[];
+}
+
+interface AdminSettings {
+  id: string;
+  storeName: string;
+  storeLocation: string;
+  contactPhone: string;
+  contactEmail: string;
+  pickupEnabled: boolean;
+  deliveryEnabled: boolean;
+  qrEnabled: boolean;
+  autoOrderNotification: boolean;
+  maintenanceMode: boolean;
+  createdAt: string;
+  updatedAt: string;
 }
 
 const defaultState: State = {
@@ -149,15 +162,31 @@ interface StoreValue extends State {
   ) => Promise<void>;
 
   saveDiagnosis: (
-  d: Omit<PlantDiagnosis, "id" | "created_at" | "user_id">,
-) => Promise<void>;
+    d: Omit<
+      PlantDiagnosis,
+      "id" | "created_at" | "user_id"
+    >,
+  ) => Promise<void>;
 
   markAllRead: () => void;
 
   signOut: () => Promise<void>;
 
-  // Ã Â¹â‚¬Ã Â¸ÂÃ Â¹â€¡Ã Â¸Å¡Ã Â¹â€žÃ Â¸Â§Ã Â¹â€°Ã Â¹â‚¬Ã Â¸Å¾Ã Â¸Â·Ã Â¹Ë†Ã Â¸Â­Ã Â¹â€žÃ Â¸Â¡Ã Â¹Ë†Ã Â¹Æ’Ã Â¸Â«Ã Â¹â€° component Ã Â¹â‚¬Ã Â¸â€Ã Â¸Â´Ã Â¸Â¡Ã Â¸Å¾Ã Â¸Â±Ã Â¸â€¡
-  // Authentication Ã Â¸Ë†Ã Â¸Â£Ã Â¸Â´Ã Â¸â€¡Ã Â¹Æ’Ã Â¸Å Ã Â¹â€° Supabase
+  getSystemSettings: () => Promise<AdminSettings | null>;
+
+  saveSystemSettings: (
+    settings: Omit<
+      AdminSettings,
+      "id" | "createdAt" | "updatedAt"
+    >,
+  ) => Promise<AdminSettings>;
+
+    updateProfile: (
+    profile: Pick<
+      AppUser,
+      "name" | "email" | "phone" | "address" | "avatar_url"
+    >,
+  ) => Promise<void>;
 
   saveUser: (u: AppUser) => void;
 
@@ -235,6 +264,21 @@ interface SupabaseCareRow {
   temperature: string;
 }
 
+interface SupabaseSystemSettingsRow {
+  id: string;
+  store_name: string | null;
+  store_location: string | null;
+  contact_phone: string | null;
+  contact_email: string | null;
+  pickup_enabled: boolean | null;
+  delivery_enabled: boolean | null;
+  qr_enabled: boolean | null;
+  auto_order_notification: boolean | null;
+  maintenance_mode: boolean | null;
+  created_at: string;
+  updated_at: string;
+}
+
 /**
  * =========================================================
  * MAP SUPABASE PLANTS
@@ -257,20 +301,10 @@ function mapSupabasePlants(
     return {
       id: row.id,
       name: row.name,
-      scientific_name:
-        row.scientific_name,
+      scientific_name: row.scientific_name,
 
-      price: Number(
-        row.price ?? 0,
-      ),
+      price: Number(row.price ?? 0),
 
-      /**
-       * Ã Â¸â€“Ã Â¹â€°Ã Â¸Â²Ã Â¹â‚¬Ã Â¸â€ºÃ Â¹â€¡Ã Â¸â„¢Ã Â¸â€¢Ã Â¹â€°Ã Â¸â„¢Ã Â¹â€žÃ Â¸Â¡Ã Â¹â€°Ã Â¹â‚¬Ã Â¸â€Ã Â¸Â´Ã Â¸Â¡
-       * Ã Â¹Æ’Ã Â¸Å Ã Â¹â€°Ã Â¸Â£Ã Â¸Â¹Ã Â¸â€ºÃ Â¸Ë†Ã Â¸Â²Ã Â¸Â seedPlants
-       *
-       * Ã Â¸â€“Ã Â¹â€°Ã Â¸Â²Ã Â¹â‚¬Ã Â¸â€ºÃ Â¹â€¡Ã Â¸â„¢Ã Â¸â€¢Ã Â¹â€°Ã Â¸â„¢Ã Â¹â€žÃ Â¸Â¡Ã Â¹â€°Ã Â¹Æ’Ã Â¸Â«Ã Â¸Â¡Ã Â¹Ë†
-       * Ã Â¹Æ’Ã Â¸Å Ã Â¹â€°Ã Â¸Â£Ã Â¸Â¹Ã Â¸â€ºÃ Â¸â€”Ã Â¸ÂµÃ Â¹Ë†Ã Â¸Å¡Ã Â¸Â±Ã Â¸â„¢Ã Â¸â€”Ã Â¸Â¶Ã Â¸ÂÃ Â¹â€žÃ Â¸Â§Ã Â¹â€°Ã Â¹Æ’Ã Â¸â„¢ Supabase
-       */
       image:
         row.image ??
         seed?.image ??
@@ -281,36 +315,26 @@ function mapSupabasePlants(
 
       light: row.light,
 
-      watering_frequency_days:
-        Number(
-          row.watering_frequency_days ??
-            7,
-        ),
+      watering_frequency_days: Number(
+        row.watering_frequency_days ?? 7,
+      ),
 
       watering_label:
         row.watering_label,
 
-      difficulty:
-        row.difficulty,
+      difficulty: row.difficulty,
 
       size: row.size,
 
-      stock: Number(
-        row.stock ?? 0,
+      stock: Number(row.stock ?? 0),
+
+      rating: Number(row.rating ?? 0),
+
+      review_count: Number(
+        row.review_count ?? 0,
       ),
 
-      rating: Number(
-        row.rating ?? 0,
-      ),
-
-      review_count:
-        Number(
-          row.review_count ?? 0,
-        ),
-
-      sold: Number(
-        row.sold ?? 0,
-      ),
+      sold: Number(row.sold ?? 0),
 
       archived: Boolean(
         row.archived ?? false,
@@ -342,6 +366,59 @@ function mapSupabasePlants(
 
 /**
  * =========================================================
+ * MAP SYSTEM SETTINGS
+ * =========================================================
+ */
+
+function mapSystemSettings(
+  row: SupabaseSystemSettingsRow,
+): AdminSettings {
+  return {
+    id: row.id,
+
+    storeName:
+      row.store_name ??
+      "Campus Green",
+
+    storeLocation:
+      row.store_location ??
+      "มหาวิทยาลัยขอนแก่น",
+
+    contactPhone:
+      row.contact_phone ??
+      "",
+
+    contactEmail:
+      row.contact_email ??
+      "",
+
+    pickupEnabled:
+      Boolean(row.pickup_enabled),
+
+    deliveryEnabled:
+      Boolean(row.delivery_enabled),
+
+    qrEnabled:
+      Boolean(row.qr_enabled),
+
+    autoOrderNotification:
+      Boolean(
+        row.auto_order_notification,
+      ),
+
+    maintenanceMode:
+      Boolean(row.maintenance_mode),
+
+    createdAt:
+      row.created_at,
+
+    updatedAt:
+      row.updated_at,
+  };
+}
+
+/**
+ * =========================================================
  * CURRENT APP USER
  * =========================================================
  */
@@ -363,7 +440,7 @@ async function getCurrentAppUser(): Promise<AppUser | null> {
   } = await supabase
     .from("profiles")
     .select(
-      "id, name, email, points, status, created_at",
+     "id, name, email, points, status, phone, address, avatar_url, created_at",
     )
     .eq("id", authUser.id)
     .maybeSingle();
@@ -400,7 +477,7 @@ async function getCurrentAppUser(): Promise<AppUser | null> {
     roleData?.role ?? "customer"
   ) as UserRole;
 
-  return {
+    return {
     id: authUser.id,
 
     name:
@@ -419,9 +496,18 @@ async function getCurrentAppUser(): Promise<AppUser | null> {
       profile?.points ?? 0,
 
     status:
-  profile?.status === "ระงับ"
-    ? ("ระงับ" as AppUser["status"])
-    : ("ใช้งาน" as AppUser["status"]),
+      profile?.status === "ระงับ"
+        ? ("ระงับ" as AppUser["status"])
+        : ("ใช้งาน" as AppUser["status"]),
+
+    phone:
+      profile?.phone ?? "",
+
+    address:
+      profile?.address ?? "",
+
+    avatar_url:
+      profile?.avatar_url ?? "",
 
     created_at:
       profile?.created_at ||
@@ -494,19 +580,13 @@ async function getCurrentUserOrders(
         ...order,
 
         subtotal:
-          Number(
-            order.subtotal,
-          ),
+          Number(order.subtotal),
 
         shipping:
-          Number(
-            order.shipping,
-          ),
+          Number(order.shipping),
 
         total:
-          Number(
-            order.total,
-          ),
+          Number(order.total),
 
         items:
           (itemRows ?? [])
@@ -523,114 +603,7 @@ async function getCurrentUserOrders(
                 item.name,
 
               price:
-                Number(
-                  item.price,
-                ),
-
-              quantity:
-                item.quantity,
-
-              image:
-                item.image,
-            })),
-      }) as Order,
-  );
-}
-
-/**
- * =========================================================
- * LOAD ALL ORDERS
- * =========================================================
- */
-
-async function getAllOrders(): Promise<Order[]> {
-  const {
-    data: orderRows,
-    error: orderError,
-  } = await supabase
-    .from("orders")
-    .select("*")
-    .order("created_at", {
-      ascending: false,
-    });
-
-  if (orderError) {
-    console.error(
-      "ALL ORDERS LOAD ERROR:",
-      orderError,
-    );
-
-    return [];
-  }
-
-  if (
-    !orderRows ||
-    orderRows.length === 0
-  ) {
-    return [];
-  }
-
-  const orderIds = orderRows.map(
-    (order) => order.id,
-  );
-
-  const {
-    data: itemRows,
-    error: itemError,
-  } = await supabase
-    .from("order_items")
-    .select(
-      "order_id, plant_id, name, price, quantity, image",
-    )
-    .in("order_id", orderIds);
-
-  if (itemError) {
-    console.error(
-      "ALL ORDER ITEMS LOAD ERROR:",
-      itemError,
-    );
-
-    throw itemError;
-  }
-
-  return orderRows.map(
-    (order) =>
-      ({
-        ...order,
-
-        subtotal:
-          Number(
-            order.subtotal,
-          ),
-
-        shipping:
-          Number(
-            order.shipping,
-          ),
-
-        total:
-          Number(
-            order.total,
-          ),
-
-        items:
-          (itemRows ?? [])
-            .filter(
-              (item) =>
-                item.order_id ===
-                order.id,
-            )
-            .map((item) => ({
-              plant_id:
-                item.plant_id,
-
-              name:
-                item.name,
-
-              price:
-                Number(
-                  item.price,
-                ),
+                Number(item.price),
 
               quantity:
                 item.quantity,
@@ -696,8 +669,8 @@ async function getCurrentUserReviews(
   }
 
   const author =
-  profileRows?.[0]?.name ??
-  "ผู้ใช้";
+    profileRows?.[0]?.name ??
+    "ผู้ใช้";
 
   return reviewRows.map(
     (row) => ({
@@ -749,7 +722,9 @@ async function getCurrentUserDiagnoses(
     return [];
   }
 
-  return (diagnosisRows ?? []).map(
+  return (
+    diagnosisRows ?? []
+  ).map(
     (row) => ({
       id: row.id,
       user_id: row.user_id,
@@ -800,8 +775,7 @@ async function getCurrentUserPlants(
   }
 
   return (
-    (plantRows ??
-      []) as UserPlant[]
+    (plantRows ?? []) as UserPlant[]
   );
 }
 
@@ -990,12 +964,12 @@ export function StoreProvider({
                 )
               : [];
 
-const userDiagnoses =
-  appUser?.id
-    ? await getCurrentUserDiagnoses(
-        appUser.id,
-      )
-    : [];
+          const userDiagnoses =
+            appUser?.id
+              ? await getCurrentUserDiagnoses(
+                  appUser.id,
+                )
+              : [];
 
           const userPlants =
             appUser?.id
@@ -1070,6 +1044,8 @@ const userDiagnoses =
                   user: null,
                   reviews: [],
                   diagnoses: [],
+                  orders: [],
+                  userPlants: [],
                 }),
               );
             }
@@ -1108,12 +1084,12 @@ const userDiagnoses =
                           )
                         : [];
 
-const userDiagnoses =
-  appUser?.id
-    ? await getCurrentUserDiagnoses(
-        appUser.id,
-      )
-    : [];
+                    const userDiagnoses =
+                      appUser?.id
+                        ? await getCurrentUserDiagnoses(
+                            appUser.id,
+                          )
+                        : [];
 
                     const userPlants =
                       appUser?.id
@@ -1216,6 +1192,122 @@ const userDiagnoses =
 
   /**
    * =======================================================
+   * LOAD ALL ORDERS
+   * =======================================================
+   */
+
+  const getAllOrders =
+    useCallback(
+      async (): Promise<Order[]> => {
+        const {
+          data: orderRows,
+          error: orderError,
+        } = await supabase
+          .from("orders")
+          .select("*")
+          .order("created_at", {
+            ascending: false,
+          });
+
+        if (orderError) {
+          console.error(
+            "ALL ORDERS LOAD ERROR:",
+            orderError,
+          );
+
+          return [];
+        }
+
+        if (
+          !orderRows ||
+          orderRows.length === 0
+        ) {
+          return [];
+        }
+
+        const orderIds =
+          orderRows.map(
+            (order) =>
+              order.id,
+          );
+
+        const {
+          data: itemRows,
+          error: itemError,
+        } = await supabase
+          .from("order_items")
+          .select(
+            "order_id, plant_id, name, price, quantity, image",
+          )
+          .in(
+            "order_id",
+            orderIds,
+          );
+
+        if (itemError) {
+          console.error(
+            "ALL ORDER ITEMS LOAD ERROR:",
+            itemError,
+          );
+
+          throw itemError;
+        }
+
+        return orderRows.map(
+          (order) =>
+            ({
+              ...order,
+
+              subtotal:
+                Number(
+                  order.subtotal,
+                ),
+
+              shipping:
+                Number(
+                  order.shipping,
+                ),
+
+              total:
+                Number(
+                  order.total,
+                ),
+
+              items:
+                (itemRows ?? [])
+                  .filter(
+                    (item) =>
+                      item.order_id ===
+                      order.id,
+                  )
+                  .map(
+                    (item) => ({
+                      plant_id:
+                        item.plant_id,
+
+                      name:
+                        item.name,
+
+                      price:
+                        Number(
+                          item.price,
+                        ),
+
+                      quantity:
+                        item.quantity,
+
+                      image:
+                        item.image,
+                    }),
+                  ),
+            }) as Order,
+        );
+      },
+      [],
+    );
+
+  /**
+   * =======================================================
    * GET PLANT
    * =======================================================
    */
@@ -1238,10 +1330,6 @@ const userDiagnoses =
    * =======================================================
    * GET ORDER BY ID
    * =======================================================
-   *
-   * Ã Â¹Æ’Ã Â¸Å Ã Â¹â€°Ã Â¸ÂªÃ Â¸Â³Ã Â¸Â«Ã Â¸Â£Ã Â¸Â±Ã Â¸Å¡Ã Â¸Â«Ã Â¸â„¢Ã Â¹â€°Ã Â¸Â² Order Success
-   * Ã Â¸Â£Ã Â¸Â­Ã Â¸â€¡Ã Â¸Â£Ã Â¸Â±Ã Â¸Å¡Ã Â¸ÂÃ Â¸Â²Ã Â¸Â£Ã Â¹â‚¬Ã Â¸â€ºÃ Â¸Â´Ã Â¸â€ URL Ã Â¹â€šÃ Â¸â€Ã Â¸Â¢Ã Â¸â€¢Ã Â¸Â£Ã Â¸â€¡ / refresh
-   * Ã Â¹ÂÃ Â¸Â¥Ã Â¸Â°Ã Â¸â€¢Ã Â¸Â£Ã Â¸Â§Ã Â¸Ë†Ã Â¸ÂªÃ Â¸Â­Ã Â¸Å¡Ã Â¸Â§Ã Â¹Ë†Ã Â¸Â² Order Ã Â¹â‚¬Ã Â¸â€ºÃ Â¹â€¡Ã Â¸â„¢Ã Â¸â€šÃ Â¸Â­Ã Â¸â€¡ user Ã Â¸â€”Ã Â¸ÂµÃ Â¹Ë† login Ã Â¸Â­Ã Â¸Â¢Ã Â¸Â¹Ã Â¹Ë†
    */
 
   const getOrderById =
@@ -1323,8 +1411,7 @@ const userDiagnoses =
             ),
 
           items:
-            (itemRows ??
-              []).map(
+            (itemRows ?? []).map(
               (item) => ({
                 plant_id:
                   item.plant_id,
@@ -1498,23 +1585,11 @@ const userDiagnoses =
     StoreValue["placeOrder"] =
     useCallback(
       async (info) => {
-        /**
-         * =================================================
-         * CHECK LOGIN
-         * =================================================
-         */
-
         if (!state.user?.id) {
           throw new Error(
-            "กรุณาเข้าสู่ระบบก่อนสั่งซื้อ­",
+            "กรุณาเข้าสู่ระบบก่อนสั่งซื้อ",
           );
         }
-
-        /**
-         * =================================================
-         * BUILD ORDER ITEMS
-         * =================================================
-         */
 
         const items =
           state.cart.map(
@@ -1558,12 +1633,6 @@ const userDiagnoses =
           );
         }
 
-        /**
-         * =================================================
-         * CREATE ORDER IN SUPABASE
-         * =================================================
-         */
-
         const {
           data,
           error,
@@ -1594,6 +1663,7 @@ const userDiagnoses =
                   (item) => ({
                     plant_id:
                       item.plant_id,
+
                     quantity:
                       item.quantity,
                   }),
@@ -1615,12 +1685,6 @@ const userDiagnoses =
             "Supabase ไม่ได้ส่งข้อมูล Order กลับมา",
           );
         }
-
-        /**
-         * =================================================
-         * MAP SUPABASE ORDER
-         * =================================================
-         */
 
         const order: Order =
           {
@@ -1672,15 +1736,6 @@ const userDiagnoses =
             payment_method:
               data.payment_method,
           };
-
-        /**
-         * =================================================
-         * CREATE LOCAL MY PLANTS
-         * =================================================
-         *
-         * Ã Â¸â€šÃ Â¹â€°Ã Â¸Â­Ã Â¸Â¡Ã Â¸Â¹Ã Â¸Â¥Ã Â¸ÂªÃ Â¹Ë†Ã Â¸Â§Ã Â¸â„¢Ã Â¸â„¢Ã Â¸ÂµÃ Â¹â€°Ã Â¸Â¢Ã Â¸Â±Ã Â¸â€¡Ã Â¹â‚¬Ã Â¸â€ºÃ Â¹â€¡Ã Â¸â„¢ local state
-         * Ã Â¹â‚¬Ã Â¸Å¾Ã Â¸Â·Ã Â¹Ë†Ã Â¸Â­Ã Â¹â€žÃ Â¸Â¡Ã Â¹Ë†Ã Â¹Æ’Ã Â¸Â«Ã Â¹â€°Ã Â¸Â«Ã Â¸â„¢Ã Â¹â€°Ã Â¸Â² My Plants Ã Â¹â‚¬Ã Â¸â€Ã Â¸Â´Ã Â¸Â¡Ã Â¸Å¾Ã Â¸Â±Ã Â¸â€¡
-         */
 
         const now =
           new Date()
@@ -1734,12 +1789,6 @@ const userDiagnoses =
               };
             },
           );
-
-        /**
-         * =================================================
-         * SAVE MY PLANTS TO SUPABASE
-         * =================================================
-         */
 
         const {
           error:
@@ -1840,6 +1889,12 @@ const userDiagnoses =
         getPlantById,
       ],
     );
+
+  /**
+   * =======================================================
+   * UPDATE ORDER STATUS
+   * =======================================================
+   */
 
   const updateOrderStatus:
     StoreValue["updateOrderStatus"] =
@@ -1978,12 +2033,6 @@ const userDiagnoses =
               ),
           };
 
-          /**
-           * =================================================
-           * CHECK EXISTING PLANT
-           * =================================================
-           */
-
           const {
             data:
               existingPlant,
@@ -2009,12 +2058,6 @@ const userDiagnoses =
 
             throw checkError;
           }
-
-          /**
-           * =================================================
-           * INSERT / UPDATE PLANT
-           * =================================================
-           */
 
           if (
             existingPlant
@@ -2065,12 +2108,6 @@ const userDiagnoses =
               throw insertError;
             }
           }
-
-          /**
-           * =================================================
-           * SAVE CARE INFO
-           * =================================================
-           */
 
           const careData = {
             plant_id:
@@ -2127,12 +2164,6 @@ const userDiagnoses =
             throw careError;
           }
 
-          /**
-           * =================================================
-           * UPDATE LOCAL STORE
-           * =================================================
-           */
-
           patch((s) => {
             const exists =
               s.plants.some(
@@ -2184,12 +2215,6 @@ const userDiagnoses =
             };
           });
 
-          /**
-           * =================================================
-           * VERIFY FROM SUPABASE
-           * =================================================
-           */
-
           const {
             data:
               verifyData,
@@ -2217,6 +2242,12 @@ const userDiagnoses =
 
             throw verifyError;
           }
+
+          if (!verifyData) {
+            throw new Error(
+              "ไม่พบข้อมูลต้นไม้หลังจากบันทึก",
+            );
+          }
         } catch (error) {
           console.error(
             "SAVE PLANT FAILED:",
@@ -2228,6 +2259,12 @@ const userDiagnoses =
       },
       [patch],
     );
+
+  /**
+   * =======================================================
+   * GET ARCHIVED PLANTS
+   * =======================================================
+   */
 
   const getArchivedPlants =
     useCallback(
@@ -2706,12 +2743,6 @@ const userDiagnoses =
             wateringDays,
           );
 
-        /**
-         * =================================================
-         * UPDATE USER PLANT IN SUPABASE
-         * =================================================
-         */
-
         const {
           error:
             updateError,
@@ -2745,12 +2776,6 @@ const userDiagnoses =
 
           throw updateError;
         }
-
-        /**
-         * =================================================
-         * UPDATE LOCAL STORE
-         * =================================================
-         */
 
         patch((s) => ({
           ...s,
@@ -2823,12 +2848,6 @@ const userDiagnoses =
             30,
           );
 
-        /**
-         * =================================================
-         * UPDATE USER PLANT IN SUPABASE
-         * =================================================
-         */
-
         const {
           error:
             updateError,
@@ -2861,12 +2880,6 @@ const userDiagnoses =
 
           throw updateError;
         }
-
-        /**
-         * =================================================
-         * UPDATE LOCAL STORE
-         * =================================================
-         */
 
         patch((s) => ({
           ...s,
@@ -3037,63 +3050,292 @@ const userDiagnoses =
    */
 
   const saveDiagnosis:
-  StoreValue["saveDiagnosis"] =
-  useCallback(
-    async (d) => {
-      const {
-        data: { user: currentUser },
-        error: userError,
-      } = await supabase.auth.getUser();
+    StoreValue["saveDiagnosis"] =
+    useCallback(
+      async (d) => {
+        const {
+          data: {
+            user: currentUser,
+          },
+          error: userError,
+        } =
+          await supabase.auth.getUser();
 
-      if (userError || !currentUser) {
-        throw new Error(
-          "กรุณาเข้าสู่ระบบก่อนบันทึกผลการวิเคราะห์",
+        if (
+          userError ||
+          !currentUser
+        ) {
+          throw new Error(
+            "กรุณาเข้าสู่ระบบก่อนบันทึกผลการวิเคราะห์",
+          );
+        }
+
+        const {
+          data,
+          error,
+        } = await supabase
+          .from(
+            "plant_diagnoses",
+          )
+          .insert({
+            user_id:
+              currentUser.id,
+
+            image:
+              d.image,
+
+            detected_plant:
+              d.detected_plant,
+
+            health:
+              d.health,
+
+            problem:
+              d.problem,
+
+            cause:
+              d.cause,
+
+            recommendation:
+              d.recommendation,
+          })
+          .select(
+            "id, user_id, image, detected_plant, health, problem, cause, recommendation, created_at",
+          )
+          .single();
+
+        if (error) {
+          console.error(
+            "SAVE DIAGNOSIS ERROR:",
+            error,
+          );
+
+          throw error;
+        }
+
+        const savedDiagnosis:
+          PlantDiagnosis =
+          {
+            id:
+              data.id,
+
+            user_id:
+              data.user_id,
+
+            image:
+              data.image ?? "",
+
+            detected_plant:
+              data.detected_plant,
+
+            health:
+              data.health,
+
+            problem:
+              data.problem,
+
+            cause:
+              data.cause,
+
+            recommendation:
+              data.recommendation,
+
+            created_at:
+              data.created_at,
+          };
+
+        patch((s) => ({
+          ...s,
+
+          diagnoses: [
+            savedDiagnosis,
+            ...s.diagnoses,
+          ],
+        }));
+      },
+      [patch],
+    );
+
+  /**
+   * =======================================================
+   * SYSTEM SETTINGS
+   * =======================================================
+   */
+
+  const getSystemSettings =
+    useCallback(
+      async (): Promise<
+        AdminSettings | null
+      > => {
+        const {
+          data,
+          error,
+        } = await supabase
+          .from("system_settings")
+          .select("*")
+          .limit(1)
+          .maybeSingle();
+
+        if (error) {
+          console.error(
+            "SYSTEM SETTINGS LOAD ERROR:",
+            error,
+          );
+
+          throw error;
+        }
+
+        if (!data) {
+          return null;
+        }
+
+        return mapSystemSettings(
+          data as SupabaseSystemSettingsRow,
         );
-      }
+      },
+      [],
+    );
 
-      const { data, error } = await supabase
-        .from("plant_diagnoses")
-        .insert({
-          user_id: currentUser.id,
-          image: d.image,
-          detected_plant: d.detected_plant,
-          health: d.health,
-          problem: d.problem,
-          cause: d.cause,
-          recommendation: d.recommendation,
-        })
-        .select(
-          "id, user_id, image, detected_plant, health, problem, cause, recommendation, created_at",
-        )
-        .single();
+  const saveSystemSettings =
+    useCallback(
+      async (
+        settings: Omit<
+          AdminSettings,
+          "id" |
+            "createdAt" |
+            "updatedAt"
+        >,
+      ): Promise<AdminSettings> => {
+        const {
+          data: existing,
+          error: existingError,
+        } = await supabase
+          .from("system_settings")
+          .select("id")
+          .limit(1)
+          .maybeSingle();
 
-      if (error) {
-        console.error("SAVE DIAGNOSIS ERROR:", error);
-        throw error;
-      }
+        if (existingError) {
+          console.error(
+            "SYSTEM SETTINGS CHECK ERROR:",
+            existingError,
+          );
 
-      const savedDiagnosis: PlantDiagnosis = {
-        id: data.id,
-        user_id: data.user_id,
-        image: data.image ?? "",
-        detected_plant: data.detected_plant,
-        health: data.health,
-        problem: data.problem,
-        cause: data.cause,
-        recommendation: data.recommendation,
-        created_at: data.created_at,
-      };
+          throw existingError;
+        }
 
-      patch((s) => ({
-        ...s,
-        diagnoses: [
-          savedDiagnosis,
-          ...s.diagnoses,
-        ],
-      }));
-    },
-    [patch],
-  );
+        const payload = {
+          store_name:
+            settings.storeName,
+
+          store_location:
+            settings.storeLocation,
+
+          contact_phone:
+            settings.contactPhone,
+
+          contact_email:
+            settings.contactEmail,
+
+          pickup_enabled:
+            settings.pickupEnabled,
+
+          delivery_enabled:
+            settings.deliveryEnabled,
+
+          qr_enabled:
+            settings.qrEnabled,
+
+          auto_order_notification:
+            settings.autoOrderNotification,
+
+          maintenance_mode:
+            settings.maintenanceMode,
+
+          updated_at:
+            new Date().toISOString(),
+        };
+
+        /**
+         * UPDATE EXISTING SETTINGS
+         */
+
+        if (existing?.id) {
+          const {
+            data,
+            error,
+          } = await supabase
+            .from(
+              "system_settings",
+            )
+            .update(
+              payload,
+            )
+            .eq(
+              "id",
+              existing.id,
+            )
+            .select("*")
+            .single();
+
+          if (error) {
+            console.error(
+              "SYSTEM SETTINGS UPDATE ERROR:",
+              error,
+            );
+
+            throw error;
+          }
+
+          if (!data) {
+            throw new Error(
+              "Supabase ไม่ได้ส่งข้อมูล System Settings กลับมา",
+            );
+          }
+
+          return mapSystemSettings(
+            data as SupabaseSystemSettingsRow,
+          );
+        }
+
+        /**
+         * INSERT FIRST SETTINGS
+         */
+
+        const {
+          data,
+          error,
+        } = await supabase
+          .from(
+            "system_settings",
+          )
+          .insert(
+            payload,
+          )
+          .select("*")
+          .single();
+
+        if (error) {
+          console.error(
+            "SYSTEM SETTINGS INSERT ERROR:",
+            error,
+          );
+
+          throw error;
+        }
+
+        if (!data) {
+          throw new Error(
+            "Supabase ไม่ได้ส่งข้อมูล System Settings กลับมา",
+          );
+        }
+
+        return mapSystemSettings(
+          data as SupabaseSystemSettingsRow,
+        );
+      },
+      [],
+    );
 
   /**
    * =======================================================
@@ -3143,12 +3385,120 @@ const userDiagnoses =
 
         setState((s) => ({
           ...s,
+
           user: null,
+
           reviews: [],
+
           diagnoses: [],
+
+          orders: [],
+
+          userPlants: [],
         }));
       },
       [],
+    );
+
+  /**
+ * =======================================================
+ * UPDATE PROFILE
+ * =======================================================
+ */
+
+  const updateProfile:
+    StoreValue["updateProfile"] =
+    useCallback(
+      async (profile) => {
+        const userId =
+          state.user?.id;
+
+        if (!userId) {
+          throw new Error(
+            "กรุณาเข้าสู่ระบบก่อนแก้ไขโปรไฟล์",
+          );
+        }
+
+        const {
+          data,
+          error,
+        } = await supabase
+          .from("profiles")
+          .update({
+            name:
+              profile.name,
+
+            email:
+              profile.email,
+
+            phone:
+              profile.phone ?? "",
+
+            address:
+              profile.address ?? "",
+
+            avatar_url:
+              profile.avatar_url ?? "",
+          })
+          .eq(
+            "id",
+            userId,
+          )
+          .select(
+            "id, name, email, points, status, phone, address, avatar_url, created_at",
+          )
+          .single();
+
+        if (error) {
+          console.error(
+            "UPDATE PROFILE ERROR:",
+            error,
+          );
+
+          throw error;
+        }
+
+        if (!data) {
+          throw new Error(
+            "ไม่พบข้อมูลโปรไฟล์หลังจากบันทึก",
+          );
+        }
+
+        patch((s) => ({
+          ...s,
+
+          user:
+            s.user?.id === userId
+              ? {
+                  ...s.user,
+
+                  name:
+                    data.name ??
+                    profile.name,
+
+                  email:
+                    data.email ??
+                    profile.email,
+
+                  phone:
+                    data.phone ??
+                    "",
+
+                  address:
+                    data.address ??
+                    "",
+
+                  avatar_url:
+                    data.avatar_url ??
+                    "",
+                }
+              : s.user,
+        }));
+      },
+      [
+        patch,
+        state.user,
+      ],
     );
 
   /**
@@ -3303,6 +3653,12 @@ const userDiagnoses =
       markAllRead,
 
       signOut,
+
+      getSystemSettings,
+
+      saveSystemSettings,
+
+      updateProfile,
 
       saveUser,
 

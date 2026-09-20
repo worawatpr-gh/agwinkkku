@@ -38,6 +38,7 @@ import {
 
 import { supabase } from "@/lib/supabase";
 import { useStore } from "@/lib/store";
+import { uploadPlantImage } from "@/lib/supabase-data";
 import type {
   Difficulty,
   LightLevel,
@@ -920,6 +921,31 @@ function PlantForm({
     };
   });
 
+  const [
+    imageFile,
+    setImageFile,
+  ] = useState<File | null>(null);
+
+  const [
+    imagePreview,
+    setImagePreview,
+  ] = useState(plant?.image ?? "");
+
+  const [
+    isUploading,
+    setIsUploading,
+  ] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      if (imagePreview.startsWith("blob:")) {
+        URL.revokeObjectURL(
+          imagePreview,
+        );
+      }
+    };
+  }, [imagePreview]);
+
   const updateField = <
     K extends keyof Plant
   >(
@@ -953,6 +979,37 @@ function PlantForm({
     );
   };
 
+  const handleImageChange = (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const file = event.target.files?.[0];
+
+    if (!file) {
+      return;
+    }
+
+    if (!file.type.startsWith("image/")) {
+      toast.error(
+        "กรุณาเลือกไฟล์รูปภาพเท่านั้น",
+      );
+      event.target.value = "";
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error(
+        "ขนาดรูปภาพต้องไม่เกิน 5 MB",
+      );
+      event.target.value = "";
+      return;
+    }
+
+    setImageFile(file);
+    setImagePreview(
+      URL.createObjectURL(file),
+    );
+  };
+
   const submit = async (
     event: React.FormEvent,
   ) => {
@@ -972,6 +1029,32 @@ function PlantForm({
       return;
     }
 
+        let imageUrl = form.image.trim();
+
+    if (imageFile) {
+      setIsUploading(true);
+
+      try {
+        imageUrl = await uploadPlantImage(
+          imageFile,
+          form.id,
+        );
+      } catch (error) {
+        console.error(
+          "Upload plant image ไม่สำเร็จ:",
+          error,
+        );
+
+        toast.error(
+          "อัปโหลดรูปภาพไม่สำเร็จ",
+        );
+
+        return;
+      } finally {
+        setIsUploading(false);
+      }
+    }
+
     await onSave({
       ...form,
       name: form.name.trim(),
@@ -981,8 +1064,7 @@ function PlantForm({
         form.category.trim(),
       description:
         form.description.trim(),
-      image:
-        form.image.trim(),
+      image: imageUrl,
       watering_label:
         form.watering_label.trim(),
       size:
@@ -1119,22 +1201,41 @@ function PlantForm({
           </div>
         </div>
 
-        <div className="space-y-2">
-          <label className="text-sm font-medium">
-            URL รูปภาพ
-          </label>
+        <div className="space-y-3">
+  <label className="text-sm font-medium">
+    รูปต้นไม้
+  </label>
 
-          <Input
-            value={form.image}
-            onChange={(event) =>
-              updateField(
-                "image",
-                event.target.value,
-              )
-            }
-            placeholder="https://..."
-          />
-        </div>
+  {imagePreview ? (
+    <div className="overflow-hidden rounded-lg border bg-muted">
+      <img
+        src={imagePreview}
+        alt={
+          form.name ||
+          "ตัวอย่างรูปสินค้า"
+        }
+        className="h-48 w-full object-cover"
+      />
+    </div>
+  ) : (
+    <div className="flex h-48 items-center justify-center rounded-lg border bg-muted text-sm text-muted-foreground">
+      ยังไม่มีรูปต้นไม้
+    </div>
+  )}
+
+  <Input
+    type="file"
+    accept="image/jpeg,image/png,image/webp"
+    onChange={
+      handleImageChange
+    }
+    disabled={isUploading}
+  />
+
+  <p className="text-xs text-muted-foreground">
+    รองรับ JPG, PNG และ WebP ขนาดไม่เกิน 5 MB
+  </p>
+</div>
 
         <div className="space-y-2">
           <label className="text-sm font-medium">
@@ -1390,11 +1491,16 @@ function PlantForm({
           ยกเลิก
         </Button>
 
-        <Button type="submit">
-          {plant
-            ? "บันทึกการแก้ไข"
-            : "เพิ่มสินค้า"}
-        </Button>
+        <Button
+  type="submit"
+  disabled={isUploading}
+>
+  {isUploading
+    ? "กำลังอัปโหลดรูป..."
+    : plant
+      ? "บันทึกการแก้ไข"
+      : "เพิ่มสินค้า"}
+</Button>
       </div>
     </form>
   );

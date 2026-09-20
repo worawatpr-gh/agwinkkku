@@ -17,7 +17,11 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as OrdersRouteImport } from './routes/orders'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as RegisterRouteImport } from './routes/register'
+import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
 import { Route as AdminDashboardRouteImport } from './routes/admin.dashboard'
+import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
+import { Route as AdminStaffRouteImport } from './routes/admin.staff'
+import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as MyPlantsIndexRouteImport } from './routes/my-plants.index'
 import { Route as MyPlantsUserPlantIdRouteImport } from './routes/my-plants.$userPlantId'
 import { Route as OrderSuccessOrderIdRouteImport } from './routes/order-success.$orderId'
@@ -72,9 +76,29 @@ const RegisterRoute = RegisterRouteImport.update({
   path: '/register',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminAnalyticsRoute = AdminAnalyticsRouteImport.update({
+  id: '/admin/analytics',
+  path: '/admin/analytics',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminDashboardRoute = AdminDashboardRouteImport.update({
   id: '/admin/dashboard',
   path: '/admin/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminSettingsRoute = AdminSettingsRouteImport.update({
+  id: '/admin/settings',
+  path: '/admin/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminStaffRoute = AdminStaffRouteImport.update({
+  id: '/admin/staff',
+  path: '/admin/staff',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminUsersRoute = AdminUsersRouteImport.update({
+  id: '/admin/users',
+  path: '/admin/users',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MyPlantsIndexRoute = MyPlantsIndexRouteImport.update({
@@ -152,7 +176,11 @@ export interface FileRoutesByFullPath {
   '/orders': typeof OrdersRoute
   '/profile': typeof ProfileRoute
   '/register': typeof RegisterRoute
+  '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/dashboard': typeof AdminDashboardRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/staff': typeof AdminStaffRoute
+  '/admin/users': typeof AdminUsersRoute
   '/my-plants/$userPlantId': typeof MyPlantsUserPlantIdRoute
   '/order-success/$orderId': typeof OrderSuccessOrderIdRoute
   '/shop/$plantId': typeof ShopPlantIdRoute
@@ -176,7 +204,11 @@ export interface FileRoutesByTo {
   '/orders': typeof OrdersRoute
   '/profile': typeof ProfileRoute
   '/register': typeof RegisterRoute
+  '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/dashboard': typeof AdminDashboardRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/staff': typeof AdminStaffRoute
+  '/admin/users': typeof AdminUsersRoute
   '/my-plants/$userPlantId': typeof MyPlantsUserPlantIdRoute
   '/order-success/$orderId': typeof OrderSuccessOrderIdRoute
   '/shop/$plantId': typeof ShopPlantIdRoute
@@ -201,7 +233,11 @@ export interface FileRoutesById {
   '/orders': typeof OrdersRoute
   '/profile': typeof ProfileRoute
   '/register': typeof RegisterRoute
+  '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/dashboard': typeof AdminDashboardRoute
+  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/staff': typeof AdminStaffRoute
+  '/admin/users': typeof AdminUsersRoute
   '/my-plants/$userPlantId': typeof MyPlantsUserPlantIdRoute
   '/order-success/$orderId': typeof OrderSuccessOrderIdRoute
   '/shop/$plantId': typeof ShopPlantIdRoute
@@ -227,7 +263,11 @@ export interface FileRouteTypes {
     | '/orders'
     | '/profile'
     | '/register'
+    | '/admin/analytics'
     | '/admin/dashboard'
+    | '/admin/settings'
+    | '/admin/staff'
+    | '/admin/users'
     | '/my-plants/$userPlantId'
     | '/order-success/$orderId'
     | '/shop/$plantId'
@@ -251,7 +291,11 @@ export interface FileRouteTypes {
     | '/orders'
     | '/profile'
     | '/register'
+    | '/admin/analytics'
     | '/admin/dashboard'
+    | '/admin/settings'
+    | '/admin/staff'
+    | '/admin/users'
     | '/my-plants/$userPlantId'
     | '/order-success/$orderId'
     | '/shop/$plantId'
@@ -275,7 +319,11 @@ export interface FileRouteTypes {
     | '/orders'
     | '/profile'
     | '/register'
+    | '/admin/analytics'
     | '/admin/dashboard'
+    | '/admin/settings'
+    | '/admin/staff'
+    | '/admin/users'
     | '/my-plants/$userPlantId'
     | '/order-success/$orderId'
     | '/shop/$plantId'
@@ -300,7 +348,11 @@ export interface RootRouteChildren {
   OrdersRoute: typeof OrdersRoute
   ProfileRoute: typeof ProfileRoute
   RegisterRoute: typeof RegisterRoute
+  AdminAnalyticsRoute: typeof AdminAnalyticsRoute
   AdminDashboardRoute: typeof AdminDashboardRoute
+  AdminSettingsRoute: typeof AdminSettingsRoute
+  AdminStaffRoute: typeof AdminStaffRoute
+  AdminUsersRoute: typeof AdminUsersRoute
   MyPlantsUserPlantIdRoute: typeof MyPlantsUserPlantIdRoute
   OrderSuccessOrderIdRoute: typeof OrderSuccessOrderIdRoute
   ShopPlantIdRoute: typeof ShopPlantIdRoute
@@ -374,11 +426,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RegisterRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/analytics': {
+      id: '/admin/analytics'
+      path: '/admin/analytics'
+      fullPath: '/admin/analytics'
+      preLoaderRoute: typeof AdminAnalyticsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/dashboard': {
       id: '/admin/dashboard'
       path: '/admin/dashboard'
       fullPath: '/admin/dashboard'
       preLoaderRoute: typeof AdminDashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/settings': {
+      id: '/admin/settings'
+      path: '/admin/settings'
+      fullPath: '/admin/settings'
+      preLoaderRoute: typeof AdminSettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/staff': {
+      id: '/admin/staff'
+      path: '/admin/staff'
+      fullPath: '/admin/staff'
+      preLoaderRoute: typeof AdminStaffRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/users': {
+      id: '/admin/users'
+      path: '/admin/users'
+      fullPath: '/admin/users'
+      preLoaderRoute: typeof AdminUsersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/my-plants/': {
@@ -484,7 +564,11 @@ const rootRouteChildren: RootRouteChildren = {
   OrdersRoute: OrdersRoute,
   ProfileRoute: ProfileRoute,
   RegisterRoute: RegisterRoute,
+  AdminAnalyticsRoute: AdminAnalyticsRoute,
   AdminDashboardRoute: AdminDashboardRoute,
+  AdminSettingsRoute: AdminSettingsRoute,
+  AdminStaffRoute: AdminStaffRoute,
+  AdminUsersRoute: AdminUsersRoute,
   MyPlantsUserPlantIdRoute: MyPlantsUserPlantIdRoute,
   OrderSuccessOrderIdRoute: OrderSuccessOrderIdRoute,
   ShopPlantIdRoute: ShopPlantIdRoute,

@@ -44,14 +44,15 @@ function RegisterPage() {
     setLoading(true);
 
     const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: {
-          name,
-        },
-      },
-    });
+  email,
+  password,
+  options: {
+    data: {
+      name,
+    },
+    emailRedirectTo: `${window.location.origin}/login`,
+  },
+});
 
     setLoading(false);
 

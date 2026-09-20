@@ -1,7 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { PlantCard } from "@/components/PlantCard";
-import { States } from "@/components/States";
+import {
+  EmptyState,
+  ErrorState,
+  LoadingGrid,
+} from "@/components/States";
 import { loadActivePlants } from "@/lib/supabase-data";
 import type { Plant } from "@/lib/types";
 
@@ -45,11 +49,15 @@ function HomePage() {
       </section>
 
       {loading ? (
-        <States.Loading />
+        <LoadingGrid />
       ) : error ? (
-        <States.Error message={error} />
+        <ErrorState message={error} />
       ) : plants.length === 0 ? (
-        <States.Empty message="ยังไม่มีต้นไม้ที่เปิดขายในขณะนี้" />
+        <EmptyState
+          title="ยังไม่มีต้นไม้ที่เปิดขาย"
+          description="ขณะนี้ยังไม่มีต้นไม้ที่เปิดขายในระบบ"
+          icon={<span aria-hidden="true">🌱</span>}
+        />
       ) : (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {plants.map((plant) => (
