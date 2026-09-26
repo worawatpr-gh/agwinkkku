@@ -337,11 +337,23 @@ function PlantCarePage() {
         <Button
           type="button"
           className="w-full rounded-xl"
-          onClick={() => {
-            waterPlant(up.id);
-            toast.success(
-              "บันทึกการรดน้ำแล้ว 💧",
-            );
+          onClick={async () => {
+            try {
+              await waterPlant(up.id);
+
+              toast.success(
+                "บันทึกการรดน้ำแล้ว 💧",
+              );
+            } catch (error) {
+              console.error(
+                "WATER BUTTON ERROR:",
+                error,
+              );
+
+              toast.error(
+                "บันทึกการรดน้ำไม่สำเร็จ",
+              );
+            }
           }}
         >
           💧 รดน้ำแล้ว

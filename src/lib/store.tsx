@@ -781,6 +781,55 @@ async function getCurrentUserPlants(
 
 /**
  * =========================================================
+ * LOAD CURRENT USER CARE LOGS
+ * =========================================================
+ */
+
+async function getCurrentUserCareLogs(
+  userPlantIds: string[],
+): Promise<CareLog[]> {
+  if (userPlantIds.length === 0) {
+    return [];
+  }
+
+  const {
+    data: careRows,
+    error: careError,
+  } = await supabase
+    .from("care_logs")
+    .select(
+      "id, user_plant_id, type, created_at, note",
+    )
+    .in("user_plant_id", userPlantIds)
+    .order("created_at", {
+      ascending: false,
+    });
+
+  if (careError) {
+    console.error(
+      "CARE LOGS LOAD ERROR:",
+      careError,
+    );
+
+    return [];
+  }
+
+  return (careRows ?? []).map(
+    (row) => ({
+      id: row.id,
+      user_plant_id:
+        row.user_plant_id,
+      type: row.type,
+      created_at:
+        row.created_at,
+      note:
+        row.note ?? undefined,
+    }),
+  );
+}
+
+/**
+ * =========================================================
  * STORE PROVIDER
  * =========================================================
  */
@@ -985,6 +1034,13 @@ export function StoreProvider({
                 )
               : [];
 
+          const userCareLogs =
+            await getCurrentUserCareLogs(
+              userPlants.map(
+                (up) => up.id,
+              ),
+            );
+
           if (!mounted) {
             return;
           }
@@ -1001,6 +1057,8 @@ export function StoreProvider({
                 userReviews,
               diagnoses:
                 userDiagnoses,
+              careLogs:
+                userCareLogs,
             }),
           );
         } catch (error) {
@@ -1046,6 +1104,7 @@ export function StoreProvider({
                   diagnoses: [],
                   orders: [],
                   userPlants: [],
+                  careLogs: [],
                 }),
               );
             }
@@ -1105,6 +1164,13 @@ export function StoreProvider({
                           )
                         : [];
 
+                    const userCareLogs =
+                      await getCurrentUserCareLogs(
+                        userPlants.map(
+                          (up) => up.id,
+                        ),
+                      );
+
                     if (
                       !mounted
                     ) {
@@ -1124,6 +1190,8 @@ export function StoreProvider({
                           userReviews,
                         diagnoses:
                           userDiagnoses,
+                        careLogs:
+                          userCareLogs,
                       }),
                     );
                   },
@@ -2725,6 +2793,7 @@ return order;
 }
 
 const {
+  data: careLog,
   error: careLogError,
 } = await supabase
   .from("care_logs")
@@ -2734,7 +2803,11 @@ const {
     type: "รดน้ำ",
     created_at: new Date().toISOString(),
     note: "รดน้ำตามรอบ",
-  });
+  })
+  .select(
+    "id, user_plant_id, type, created_at, note",
+  )
+  .single();
 
 if (careLogError) {
   console.error(
@@ -2743,6 +2816,12 @@ if (careLogError) {
   );
 
   throw careLogError;
+}
+
+if (!careLog) {
+  throw new Error(
+    "ไม่สามารถโหลดประวัติการรดน้ำที่เพิ่งบันทึกได้",
+  );
 }
 
 patch((s) => ({
@@ -2766,19 +2845,27 @@ patch((s) => ({
 
           careLogs: [
             {
-              id: `cl-${Date.now()}`,
+              id: careLog.id,
 
               user_plant_id:
-                id,
+                careLog.user_plant_id,
 
               type:
-                "รดน้ำ",
+                careLog.type,
 
               created_at:
-                TODAY,
+                careLog.created_at,
+
+              note:
+                careLog.note ??
+                undefined,
             },
 
-            ...s.careLogs,
+            ...s.careLogs.filter(
+              (log) =>
+                log.id !==
+                careLog.id,
+            ),
           ],
         }));
       },
