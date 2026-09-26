@@ -1,18 +1,32 @@
 /**
- * QR Code — URL ของต้นไม้ต้องชี้ไปที่โดเมนของ Campus Green เท่านั้น
- * ตั้งค่า VITE_APP_URL (เช่น https://campusgreen.app) เพื่อเปลี่ยนโดเมนภายหลังได้ทันที
- * ถ้ายังไม่ตั้งค่า จะใช้โดเมนที่กำลังเปิดอยู่เป็นค่าชั่วคราว
+ * QR Code — URL ของต้นไม้รายต้น
+ *
+ * QR ต้องผูกกับ Plant Instance ผ่าน qr_token
+ * เช่น:
+ *   /p/PLANT-000001
+ *
+ * ตั้งค่า VITE_APP_URL เพื่อกำหนดโดเมนของแอป
+ * ถ้ายังไม่ตั้งค่า จะใช้โดเมนที่กำลังเปิดอยู่
  */
 
 const FALLBACK = "https://campusgreen.app";
 
 export function appUrl(): string {
   const fromEnv = import.meta.env["VITE_APP_URL"] as string | undefined;
-  if (fromEnv) return fromEnv.replace(/\/$/, "");
-  if (typeof window !== "undefined") return window.location.origin;
+
+  if (fromEnv) {
+    return fromEnv.replace(/\/$/, "");
+  }
+
+  if (typeof window !== "undefined") {
+    return window.location.origin;
+  }
+
   return FALLBACK;
 }
 
-export const isAppUrlConfigured = () => Boolean(import.meta.env["VITE_APP_URL"]);
+export const isAppUrlConfigured = () =>
+  Boolean(import.meta.env["VITE_APP_URL"]);
 
-export const plantQrUrl = (plantId: string) => `${appUrl()}/shop/${plantId}`;
+export const plantQrUrl = (qrToken: string) =>
+  `${appUrl()}/p/${qrToken}`;
