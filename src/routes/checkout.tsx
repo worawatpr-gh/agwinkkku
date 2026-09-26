@@ -143,7 +143,7 @@ action={ <Button asChild className="rounded-xl"> <Link to="/shop">ไปที�
 SUBMIT ORDER
 ============================================================= */
 
-const submit = (e: React.FormEvent) => {
+const submit = async (e: React.FormEvent) => {
 e.preventDefault();
 
 if (!name.trim() || !phone.trim() || !location.trim()) {
@@ -183,34 +183,32 @@ if (
 setError("");
 setSubmitting(true);
 
-setTimeout(async () => {
-  try {
-    const order = await placeOrder({
-      customer_name: name,
-      phone,
-      location,
-      delivery_method: delivery,
-      payment_method: payment,
-    });
+try {
+  const order = await placeOrder({
+    customer_name: name,
+    phone,
+    location,
+    delivery_method: delivery,
+    payment_method: payment,
+  });
 
-    toast.success("สั่งซื้อสำเร็จ 🎉");
+  toast.success("สั่งซื้อสำเร็จ 🎉");
 
-    navigate({
-      to: "/order-success/$orderId",
-      params: { orderId: order.id },
-    });
-  } catch (error) {
-    console.error(
-      "CHECKOUT ORDER ERROR:",
-      error,
-    );
+  navigate({
+    to: "/order-success/$orderId",
+    params: { orderId: order.id },
+  });
+} catch (error) {
+  console.error(
+    "CHECKOUT ORDER ERROR:",
+    error,
+  );
 
-    setSubmitting(false);
-    setError(
-      "ไม่สามารถสร้างคำสั่งซื้อได้ กรุณาลองใหม่อีกครั้ง",
-    );
-  }
-}, 700);
+  setSubmitting(false);
+  setError(
+    "ไม่สามารถสร้างคำสั่งซื้อได้ กรุณาลองใหม่อีกครั้ง",
+  );
+}
 
 };
 

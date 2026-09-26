@@ -25,6 +25,7 @@ import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as MyPlantsIndexRouteImport } from './routes/my-plants.index'
 import { Route as MyPlantsUserPlantIdRouteImport } from './routes/my-plants.$userPlantId'
 import { Route as OrderSuccessOrderIdRouteImport } from './routes/order-success.$orderId'
+import { Route as PQrTokenRouteImport } from './routes/p.$qrToken'
 import { Route as ShopIndexRouteImport } from './routes/shop.index'
 import { Route as ShopPlantIdRouteImport } from './routes/shop.$plantId'
 import { Route as StaffAnalyticsRouteImport } from './routes/staff.analytics'
@@ -116,6 +117,11 @@ const OrderSuccessOrderIdRoute = OrderSuccessOrderIdRouteImport.update({
   path: '/order-success/$orderId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PQrTokenRoute = PQrTokenRouteImport.update({
+  id: '/p/$qrToken',
+  path: '/p/$qrToken',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ShopIndexRoute = ShopIndexRouteImport.update({
   id: '/shop/',
   path: '/shop/',
@@ -183,6 +189,7 @@ export interface FileRoutesByFullPath {
   '/admin/users': typeof AdminUsersRoute
   '/my-plants/$userPlantId': typeof MyPlantsUserPlantIdRoute
   '/order-success/$orderId': typeof OrderSuccessOrderIdRoute
+  '/p/$qrToken': typeof PQrTokenRoute
   '/shop/$plantId': typeof ShopPlantIdRoute
   '/staff/analytics': typeof StaffAnalyticsRoute
   '/staff/customers': typeof StaffCustomersRoute
@@ -211,6 +218,7 @@ export interface FileRoutesByTo {
   '/admin/users': typeof AdminUsersRoute
   '/my-plants/$userPlantId': typeof MyPlantsUserPlantIdRoute
   '/order-success/$orderId': typeof OrderSuccessOrderIdRoute
+  '/p/$qrToken': typeof PQrTokenRoute
   '/shop/$plantId': typeof ShopPlantIdRoute
   '/staff/analytics': typeof StaffAnalyticsRoute
   '/staff/customers': typeof StaffCustomersRoute
@@ -240,6 +248,7 @@ export interface FileRoutesById {
   '/admin/users': typeof AdminUsersRoute
   '/my-plants/$userPlantId': typeof MyPlantsUserPlantIdRoute
   '/order-success/$orderId': typeof OrderSuccessOrderIdRoute
+  '/p/$qrToken': typeof PQrTokenRoute
   '/shop/$plantId': typeof ShopPlantIdRoute
   '/staff/analytics': typeof StaffAnalyticsRoute
   '/staff/customers': typeof StaffCustomersRoute
@@ -270,6 +279,7 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/my-plants/$userPlantId'
     | '/order-success/$orderId'
+    | '/p/$qrToken'
     | '/shop/$plantId'
     | '/staff/analytics'
     | '/staff/customers'
@@ -298,6 +308,7 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/my-plants/$userPlantId'
     | '/order-success/$orderId'
+    | '/p/$qrToken'
     | '/shop/$plantId'
     | '/staff/analytics'
     | '/staff/customers'
@@ -326,6 +337,7 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/my-plants/$userPlantId'
     | '/order-success/$orderId'
+    | '/p/$qrToken'
     | '/shop/$plantId'
     | '/staff/analytics'
     | '/staff/customers'
@@ -355,6 +367,7 @@ export interface RootRouteChildren {
   AdminUsersRoute: typeof AdminUsersRoute
   MyPlantsUserPlantIdRoute: typeof MyPlantsUserPlantIdRoute
   OrderSuccessOrderIdRoute: typeof OrderSuccessOrderIdRoute
+  PQrTokenRoute: typeof PQrTokenRoute
   ShopPlantIdRoute: typeof ShopPlantIdRoute
   StaffAnalyticsRoute: typeof StaffAnalyticsRoute
   StaffCustomersRoute: typeof StaffCustomersRoute
@@ -482,6 +495,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrderSuccessOrderIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/p/$qrToken': {
+      id: '/p/$qrToken'
+      path: '/p/$qrToken'
+      fullPath: '/p/$qrToken'
+      preLoaderRoute: typeof PQrTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/shop/': {
       id: '/shop/'
       path: '/shop'
@@ -571,6 +591,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminUsersRoute: AdminUsersRoute,
   MyPlantsUserPlantIdRoute: MyPlantsUserPlantIdRoute,
   OrderSuccessOrderIdRoute: OrderSuccessOrderIdRoute,
+  PQrTokenRoute: PQrTokenRoute,
   ShopPlantIdRoute: ShopPlantIdRoute,
   StaffAnalyticsRoute: StaffAnalyticsRoute,
   StaffCustomersRoute: StaffCustomersRoute,

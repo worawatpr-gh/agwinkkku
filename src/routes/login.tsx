@@ -19,51 +19,67 @@ function LoginPage() {
 
     setError("");
 
-    if (!email || !password) {
+    const normalizedEmail = email.trim().toLowerCase();
+
+    if (!normalizedEmail || !password) {
       setError("กรุณากรอกอีเมลและรหัสผ่าน");
       return;
     }
 
     setLoading(true);
 
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+    try {
+      const { data, error: loginError } =
+        await supabase.auth.signInWithPassword({
+          email: normalizedEmail,
+          password,
+        });
 
-    if (error || !data.user) {
+      if (loginError || !data.user) {
+        setError("อีเมลหรือรหัสผ่านไม่ถูกต้อง");
+        return;
+      }
+
+      // ตรวจสอบว่าอีเมลได้รับการยืนยันแล้วหรือยัง
+      if (!data.user.email_confirmed_at) {
+        await supabase.auth.signOut();
+        setError("กรุณายืนยันอีเมลก่อนเข้าสู่ระบบ");
+        return;
+      }
+
+      // ดึง role จาก Supabase
+      const { data: roleData, error: roleError } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", data.user.id)
+        .limit(1)
+        .maybeSingle();
+
+      if (roleError) {
+        await supabase.auth.signOut();
+        setError("ไม่สามารถตรวจสอบสิทธิ์ผู้ใช้ได้");
+        return;
+      }
+
+      const role = roleData?.role ?? "customer";
+
+      if (role === "admin") {
+        navigate({ to: "/admin/dashboard" });
+        return;
+      }
+
+      if (role === "staff") {
+        navigate({ to: "/staff/dashboard" });
+        return;
+      }
+
+      navigate({ to: "/" });
+    } catch (err) {
+      console.error("LOGIN ERROR:", err);
+      setError("เกิดข้อผิดพลาดในการเข้าสู่ระบบ");
+    } finally {
       setLoading(false);
-      setError("อีเมลหรือรหัสผ่านไม่ถูกต้อง");
-      return;
     }
-
-    const { data: roleData, error: roleError } = await supabase
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", data.user.id)
-      .limit(1)
-      .maybeSingle();
-
-    setLoading(false);
-
-    if (roleError) {
-      setError("ไม่สามารถตรวจสอบสิทธิ์ผู้ใช้ได้");
-      return;
-    }
-
-    const role = roleData?.role ?? "customer";
-
-    if (role === "admin") {
-  navigate({ to: "/admin/dashboard" });
-  return;
-}
-
-if (role === "staff") {
-  navigate({ to: "/staff/dashboard" });
-  return;
-}
-
-navigate({ to: "/" });
   };
 
   return (
@@ -74,11 +90,15 @@ navigate({ to: "/" });
             <h1 className="text-3xl font-bold text-primary">AG winkkku</h1>
           </Link>
 
-          <p className="mt-2 text-muted-foreground">ร้านต้นไม้สำหรับคนในมหาวิทยาลัย</p>
+          <p className="mt-2 text-muted-foreground">
+            ร้านต้นไม้สำหรับคนในมหาวิทยาลัย
+          </p>
         </div>
 
         <div className="rounded-2xl border bg-card p-6 shadow-sm">
-          <h2 className="text-2xl font-bold text-center">เข้าสู่ระบบ</h2>
+          <h2 className="text-2xl font-bold text-center">
+            เข้าสู่ระบบ
+          </h2>
 
           <p className="mt-2 text-center text-sm text-muted-foreground">
             เข้าสู่ระบบเพื่อจัดการต้นไม้และคำสั่งซื้อของคุณ
@@ -86,7 +106,9 @@ navigate({ to: "/" });
 
           <form onSubmit={handleLogin} className="mt-6 space-y-4">
             <div>
-              <label className="text-sm font-medium">อีเมล</label>
+              <label className="text-sm font-medium">
+                อีเมล
+              </label>
 
               <input
                 type="email"
@@ -99,7 +121,9 @@ navigate({ to: "/" });
             </div>
 
             <div>
-              <label className="text-sm font-medium">รหัสผ่าน</label>
+              <label className="text-sm font-medium">
+                รหัสผ่าน
+              </label>
 
               <input
                 type="password"
@@ -122,20 +146,28 @@ navigate({ to: "/" });
               disabled={loading}
               className="w-full rounded-lg bg-primary px-4 py-2.5 font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {loading ? "กำลังเข้าสู่ระบบ..." : "เข้าสู่ระบบ"}
+              {loading
+                ? "กำลังเข้าสู่ระบบ..."
+                : "เข้าสู่ระบบ"}
             </button>
           </form>
 
           <div className="mt-6 text-center text-sm text-muted-foreground">
             ยังไม่มีบัญชี?{" "}
-            <Link to="/register" className="font-medium text-primary hover:underline">
+            <Link
+              to="/register"
+              className="font-medium text-primary hover:underline"
+            >
               สมัครสมาชิก
             </Link>
           </div>
         </div>
 
         <div className="mt-6 text-center">
-          <Link to="/" className="text-sm text-muted-foreground hover:text-primary">
+          <Link
+            to="/"
+            className="text-sm text-muted-foreground hover:text-primary"
+          >
             ← กลับหน้าหลัก
           </Link>
         </div>

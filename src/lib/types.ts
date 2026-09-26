@@ -79,6 +79,7 @@ export interface UserPlant {
   id: string;
   user_id: string;
   plant_id: string;
+  plant_instance_id?: string | null;
   nickname: string;
   started_at: string;
   health: HealthStatus;
@@ -157,5 +158,39 @@ export interface QrCode {
   qr_url: string;
   is_active: boolean;
   created_at: string;
+  updated_at: string;
+}
+
+export type PlantInstanceStatus =
+  | "available"
+  | "reserved"
+  | "owned"
+  | "at_risk"
+  | "inactive"
+  | "deceased"
+  | "retired";
+
+export interface PlantInstance {
+  id: string;
+
+  // รหัสต้นไม้จริง เช่น PLANT-000001
+  plant_id: string;
+
+  // อ้างอิง product/ชนิดต้นไม้จากตาราง plants
+  product_id: string;
+
+  // Token ที่ใช้สร้าง URL ของ QR
+  qr_token: string;
+
+  status: PlantInstanceStatus;
+
+  owner_id?: string | null;
+
+  purchased_at?: string | null;
+
+  sold_at?: string | null;
+
+  created_at: string;
+
   updated_at: string;
 }

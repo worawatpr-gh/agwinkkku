@@ -24,7 +24,11 @@ export const Route = createFileRoute("/admin/users")({
 });
 
 function AdminUsersPage() {
-  const { user, setUserStatus } = useStore();
+  const {
+    user,
+    setUserRole,
+    setUserStatus,
+  } = useStore();
 
   const [users, setUsers] = useState<AppUser[]>([]);
   const [loading, setLoading] = useState(true);
@@ -70,10 +74,12 @@ function AdminUsersPage() {
         member.id.toLowerCase().includes(keyword);
 
       const matchesRole =
-        roleFilter === "ทั้งหมด" || member.role === roleFilter;
+        roleFilter === "ทั้งหมด" ||
+        member.role === roleFilter;
 
       const matchesStatus =
-        statusFilter === "ทั้งหมด" || member.status === statusFilter;
+        statusFilter === "ทั้งหมด" ||
+        member.status === statusFilter;
 
       return matchesSearch && matchesRole && matchesStatus;
     });
@@ -113,30 +119,96 @@ function AdminUsersPage() {
     admin: ShieldCheck,
   };
 
+  /**
+   * เปลี่ยน Role ของผู้ใช้
+   */
+  const handleRoleChange = async (
+    member: AppUser,
+    role: UserRole,
+  ) => {
+    if (member.id === user?.id) {
+      toast.error("ไม่สามารถเปลี่ยน Role ของตัวเองได้");
+      return;
+    }
+
+    if (member.role === role) {
+      return;
+    }
+
+    try {
+      await setUserRole(member.id, role);
+
+      setUsers((current) =>
+        current.map((item) =>
+          item.id === member.id
+            ? { ...item, role }
+            : item,
+        ),
+      );
+
+      toast.success(
+        `เปลี่ยน Role ของ ${member.name} เป็น ${roleLabel[role]} แล้ว`,
+      );
+    } catch (error) {
+      console.error(
+        "ADMIN USER ROLE CHANGE ERROR:",
+        error,
+      );
+
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "ไม่สามารถเปลี่ยน Role ได้",
+      );
+    }
+  };
+
+  /**
+   * เปลี่ยนสถานะผู้ใช้
+   */
   const handleStatusChange = async (
     member: AppUser,
     status: UserStatus,
   ) => {
     if (member.id === user?.id) {
-      toast.error("ไม่สามารถเปลี่ยนสถานะบัญชีของตัวเองได้");
+      toast.error(
+        "ไม่สามารถเปลี่ยนสถานะบัญชีของตัวเองได้",
+      );
       return;
     }
 
-    await setUserStatus(member.id, status);
+    if (member.status === status) {
+      return;
+    }
 
-    setUsers((current) =>
-      current.map((item) =>
-        item.id === member.id
-          ? { ...item, status }
-          : item,
-      ),
-    );
+    try {
+      await setUserStatus(member.id, status);
 
-    toast.success(
-      status === "ใช้งาน"
-        ? `เปิดใช้งาน ${member.name} แล้ว`
-        : `ระงับ ${member.name} แล้ว`,
-    );
+      setUsers((current) =>
+        current.map((item) =>
+          item.id === member.id
+            ? { ...item, status }
+            : item,
+        ),
+      );
+
+      toast.success(
+        status === "ใช้งาน"
+          ? `เปิดใช้งาน ${member.name} แล้ว`
+          : `ระงับ ${member.name} แล้ว`,
+      );
+    } catch (error) {
+      console.error(
+        "ADMIN USER STATUS CHANGE ERROR:",
+        error,
+      );
+
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "ไม่สามารถเปลี่ยนสถานะผู้ใช้ได้",
+      );
+    }
   };
 
   return (
@@ -151,9 +223,11 @@ function AdminUsersPage() {
             <p className="text-sm text-muted-foreground">
               ผู้ดูแลระบบ
             </p>
+
             <h1 className="text-2xl font-bold tracking-tight">
               ผู้ใช้ทั้งหมด
             </h1>
+
             <p className="mt-1 text-sm text-muted-foreground">
               จัดการและตรวจสอบบัญชีผู้ใช้ทุกประเภทในระบบ
             </p>
@@ -169,6 +243,7 @@ function AdminUsersPage() {
                 refreshing ? "animate-spin" : ""
               }`}
             />
+
             รีเฟรช
           </Button>
         </div>
@@ -216,6 +291,7 @@ function AdminUsersPage() {
                 <p className="text-sm text-muted-foreground">
                   บัญชีที่ใช้งาน
                 </p>
+
                 <p className="text-2xl font-bold">
                   {activeCount}
                 </p>
@@ -233,6 +309,7 @@ function AdminUsersPage() {
                 <p className="text-sm text-muted-foreground">
                   บัญชีที่ถูกระงับ
                 </p>
+
                 <p className="text-2xl font-bold">
                   {suspendedCount}
                 </p>
@@ -261,41 +338,68 @@ function AdminUsersPage() {
               value={roleFilter}
               onChange={(event) =>
                 setRoleFilter(
-                  event.target.value as "ทั้งหมด" | UserRole,
+                  event.target.value as
+                    | "ทั้งหมด"
+                    | UserRole,
                 )
               }
               className="h-10 rounded-md border bg-background px-3 text-sm"
             >
-              <option value="ทั้งหมด">ทุกบทบาท</option>
-              <option value="customer">ลูกค้า</option>
-              <option value="staff">พนักงาน</option>
-              <option value="admin">ผู้ดูแลระบบ</option>
+              <option value="ทั้งหมด">
+                ทุกบทบาท
+              </option>
+
+              <option value="customer">
+                ลูกค้า
+              </option>
+
+              <option value="staff">
+                พนักงาน
+              </option>
+
+              <option value="admin">
+                ผู้ดูแลระบบ
+              </option>
             </select>
 
             <select
               value={statusFilter}
               onChange={(event) =>
                 setStatusFilter(
-                  event.target.value as "ทั้งหมด" | UserStatus,
+                  event.target.value as
+                    | "ทั้งหมด"
+                    | UserStatus,
                 )
               }
               className="h-10 rounded-md border bg-background px-3 text-sm"
             >
-              <option value="ทั้งหมด">ทุกสถานะ</option>
-              <option value="ใช้งาน">ใช้งาน</option>
-              <option value="ระงับ">ระงับ</option>
+              <option value="ทั้งหมด">
+                ทุกสถานะ
+              </option>
+
+              <option value="ใช้งาน">
+                ใช้งาน
+              </option>
+
+              <option value="ระงับ">
+                ระงับ
+              </option>
             </select>
           </div>
 
           <div className="mt-4 text-sm text-muted-foreground">
-            แสดง {filteredUsers.length} จาก {users.length} ผู้ใช้
+            แสดง {filteredUsers.length} จาก{" "}
+            {users.length} ผู้ใช้
           </div>
         </div>
 
         {/* User list */}
         <div className="rounded-xl border bg-card shadow-sm">
           <div className="border-b px-5 py-4">
-            <h2 className="font-semibold">รายชื่อผู้ใช้</h2>
+            <h2 className="font-semibold">
+              รายชื่อผู้ใช้
+            </h2>
+
             <p className="text-sm text-muted-foreground">
               ผู้ใช้ทุกประเภทที่ลงทะเบียนในระบบ
             </p>
@@ -314,11 +418,15 @@ function AdminUsersPage() {
               {filteredUsers.map((member) => {
                 const Icon = roleIcon[member.role];
 
+                const isCurrentUser =
+                  member.id === user?.id;
+
                 return (
                   <div
                     key={member.id}
                     className="flex flex-col gap-4 px-5 py-5 lg:flex-row lg:items-center lg:justify-between"
                   >
+                    {/* User information */}
                     <div className="flex min-w-0 items-start gap-4">
                       <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-muted">
                         <Icon className="h-5 w-5" />
@@ -343,10 +451,17 @@ function AdminUsersPage() {
                           >
                             {member.status}
                           </span>
+
+                          {isCurrentUser && (
+                            <span className="rounded-full bg-blue-100 px-2.5 py-1 text-xs text-blue-700">
+                              บัญชีของคุณ
+                            </span>
+                          )}
                         </div>
 
                         <div className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
                           <Mail className="h-4 w-4" />
+
                           <span className="truncate">
                             {member.email}
                           </span>
@@ -358,12 +473,44 @@ function AdminUsersPage() {
                       </div>
                     </div>
 
-                    <div className="flex shrink-0 items-center gap-2">
+                    {/* Actions */}
+                    <div className="flex shrink-0 flex-wrap items-center gap-2">
+                      {/* Role */}
+                      <select
+                        value={member.role}
+                        disabled={isCurrentUser}
+                        onChange={(event) =>
+                          void handleRoleChange(
+                            member,
+                            event.target.value as UserRole,
+                          )
+                        }
+                        title={
+                          isCurrentUser
+                            ? "ไม่สามารถเปลี่ยน Role ของตัวเองได้"
+                            : "เปลี่ยน Role"
+                        }
+                        className="h-9 rounded-md border bg-background px-3 text-sm disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        <option value="customer">
+                          ลูกค้า
+                        </option>
+
+                        <option value="staff">
+                          พนักงาน
+                        </option>
+
+                        <option value="admin">
+                          ผู้ดูแลระบบ
+                        </option>
+                      </select>
+
+                      {/* Status */}
                       {member.status === "ใช้งาน" ? (
                         <Button
                           variant="outline"
                           size="sm"
-                          disabled={member.id === user?.id}
+                          disabled={isCurrentUser}
                           onClick={() =>
                             void handleStatusChange(
                               member,
@@ -378,6 +525,7 @@ function AdminUsersPage() {
                         <Button
                           variant="outline"
                           size="sm"
+                          disabled={isCurrentUser}
                           onClick={() =>
                             void handleStatusChange(
                               member,

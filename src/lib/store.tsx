@@ -191,14 +191,14 @@ interface StoreValue extends State {
   saveUser: (u: AppUser) => void;
 
   setUserRole: (
-    userId: string,
-    role: UserRole,
-  ) => void;
+  userId: string,
+  role: UserRole,
+) => Promise<void>;
 
   setUserStatus: (
-    userId: string,
-    status: AppUser["status"],
-  ) => void;
+  userId: string,
+  status: AppUser["status"],
+) => Promise<void>;
 }
 
 const StoreContext = createContext<StoreValue | null>(
@@ -1154,26 +1154,25 @@ export function StoreProvider({
    */
 
   useEffect(() => {
-    if (loading) {
-      return;
-    }
+  if (loading) {
+    return;
+  }
 
-    try {
-      const stateToSave = {
-        ...state,
-        user: null,
-      };
+  try {
+    const stateToSave = {
+      ...state,
+      user: null,
+      cart: state.cart,
+    };
 
-      localStorage.setItem(
-        KEY,
-        JSON.stringify(
-          stateToSave,
-        ),
-      );
-    } catch {
-      /* ignore */
-    }
-  }, [state, loading]);
+    localStorage.setItem(
+      KEY,
+      JSON.stringify(stateToSave),
+    );
+  } catch {
+    /* ignore */
+  }
+}, [state, loading]);
 
   /**
    * =======================================================
@@ -1737,172 +1736,120 @@ export function StoreProvider({
               data.payment_method,
           };
 
-        const now =
-          new Date()
-            .toISOString()
-            .slice(0, 10);
+        patch((s) => {
+  console.log("BEFORE CLEAR CART:", s.cart);
 
-        const newUserPlants:
-          UserPlant[] =
-          items.map(
-            (item, index) => {
-              const plant =
-                getPlantById(
-                  item.plant_id,
-                )!;
+  const nextState = {
+    ...s,
 
-              return {
-                id: `up-${Date.now()}-${index}`,
+    cart: [],
 
-                user_id:
-                  state.user!.id,
+    orders: [
+      order,
+      ...s.orders,
+    ],
 
-                plant_id:
-                  plant.id,
+    userPlants: s.userPlants,
 
-                nickname:
-                  plant.name,
+    plants: s.plants.map(
+      (plant) => {
+        const line = items.find(
+          (item) =>
+            item.plant_id === plant.id,
+        );
 
-                started_at:
-                  now,
-
-                health:
-                  "ดี" as UserPlant["health"],
-
-                last_watered_at:
-                  now,
-
-                next_water_at:
-                  addDays(
-                    now,
-                    plant.watering_frequency_days,
-                  ),
-
-                last_fertilized_at:
-                  now,
-
-                next_fertilize_at:
-                  addDays(
-                    now,
-                    30,
-                  ),
-              };
-            },
-          );
-
-        const {
-          error:
-            userPlantsError,
-        } =
-          await supabase
-            .from(
-              "user_plants",
-            )
-            .insert(
-              newUserPlants.map(
-                (
-                  userPlant,
-                ) => ({
-                  id: userPlant.id,
-                  user_id:
-                    userPlant.user_id,
-                  plant_id:
-                    userPlant.plant_id,
-                  nickname:
-                    userPlant.nickname,
-                  started_at:
-                    userPlant.started_at,
-                  health:
-                    userPlant.health,
-                  last_watered_at:
-                    userPlant.last_watered_at,
-                  next_water_at:
-                    userPlant.next_water_at,
-                  last_fertilized_at:
-                    userPlant.last_fertilized_at,
-                  next_fertilize_at:
-                    userPlant.next_fertilize_at,
-                }),
+        return line
+          ? {
+              ...plant,
+              stock: Math.max(
+                0,
+                plant.stock - line.quantity,
               ),
-            );
-
-        if (userPlantsError) {
-          console.error(
-            "USER PLANTS SAVE ERROR:",
-            userPlantsError,
-          );
-
-          throw userPlantsError;
-        }
-
-        patch((s) => ({
-          ...s,
-
-          cart: [],
-
-          orders: [
-            order,
-            ...s.orders,
-          ],
-
-          userPlants: [
-            ...newUserPlants,
-            ...s.userPlants,
-          ],
-
-          plants:
-            s.plants.map(
-              (plant) => {
-                const line =
-                  items.find(
-                    (item) =>
-                      item.plant_id ===
-                      plant.id,
-                  );
-
-                return line
-                  ? {
-                      ...plant,
-
-                      stock:
-                        Math.max(
-                          0,
-                          plant.stock -
-                            line.quantity,
-                        ),
-
-                      sold:
-                        plant.sold +
-                        line.quantity,
-                    }
-                  : plant;
-              },
-            ),
-        }));
-
-        return order;
+              sold:
+                plant.sold +
+                line.quantity,
+            }
+          : plant;
       },
-      [
-        patch,
-        state.cart,
-        state.user,
-        getPlantById,
-      ],
-    );
+    ),
+  };
 
+  localStorage.setItem(
+  KEY,
+  JSON.stringify({
+    ...nextState,
+    user: null,
+  }),
+);
+
+  console.log("AFTER CLEAR CART:", nextState.cart);
+
+  return nextState;
+});
+return order;
+      },
+      [patch, getPlantById, state.cart, state.user],
+      );
   /**
    * =======================================================
    * UPDATE ORDER STATUS
    * =======================================================
    */
 
-  const updateOrderStatus:
+    const updateOrderStatus:
     StoreValue["updateOrderStatus"] =
     useCallback(
       async (
         orderId,
         status,
       ) => {
+        if (status === "สำเร็จ") {
+          const {
+            data,
+            error,
+          } = await supabase.rpc(
+            "complete_order",
+            {
+              p_order_id:
+                orderId,
+            },
+          );
+
+          if (error) {
+            console.error(
+              "COMPLETE ORDER ERROR:",
+              error,
+            );
+
+            throw error;
+          }
+
+          if (!data) {
+            throw new Error(
+              "Supabase ไม่ได้ส่งข้อมูล Order กลับมา",
+            );
+          }
+
+          patch((s) => ({
+            ...s,
+
+            orders:
+              s.orders.map(
+                (o) =>
+                  o.id ===
+                  orderId
+                    ? {
+                        ...o,
+                        status:
+                          "สำเร็จ",
+                      }
+                    : o,
+              ),
+          }));
+
+          return;
+        }
+
         const {
           error,
         } = await supabase
@@ -2769,15 +2716,36 @@ export function StoreProvider({
             );
 
         if (updateError) {
-          console.error(
-            "WATER PLANT UPDATE ERROR:",
-            updateError,
-          );
+  console.error(
+    "WATER PLANT UPDATE ERROR:",
+    updateError,
+  );
 
-          throw updateError;
-        }
+  throw updateError;
+}
 
-        patch((s) => ({
+const {
+  error: careLogError,
+} = await supabase
+  .from("care_logs")
+  .insert({
+    id: `cl-${Date.now()}`,
+    user_plant_id: id,
+    type: "รดน้ำ",
+    created_at: new Date().toISOString(),
+    note: "รดน้ำตามรอบ",
+  });
+
+if (careLogError) {
+  console.error(
+    "WATER CARE LOG ERROR:",
+    careLogError,
+  );
+
+  throw careLogError;
+}
+
+patch((s) => ({
           ...s,
 
           userPlants:
@@ -2873,15 +2841,36 @@ export function StoreProvider({
             );
 
         if (updateError) {
-          console.error(
-            "FERTILIZE PLANT UPDATE ERROR:",
-            updateError,
-          );
+  console.error(
+    "FERTILIZE PLANT UPDATE ERROR:",
+    updateError,
+  );
 
-          throw updateError;
-        }
+  throw updateError;
+}
 
-        patch((s) => ({
+const {
+  error: careLogError,
+} = await supabase
+  .from("care_logs")
+  .insert({
+    id: `cl-${Date.now()}`,
+    user_plant_id: id,
+    type: "ใส่ปุ๋ย",
+    created_at: new Date().toISOString(),
+    note: "ใส่ปุ๋ยตามรอบ",
+  });
+
+if (careLogError) {
+  console.error(
+    "FERTILIZE CARE LOG ERROR:",
+    careLogError,
+  );
+
+  throw careLogError;
+}
+
+patch((s) => ({
           ...s,
 
           userPlants:
@@ -3540,63 +3529,255 @@ export function StoreProvider({
     );
 
   const setUserRole:
-    StoreValue["setUserRole"] =
-    useCallback(
-      (
-        userId,
-        role,
-      ) =>
-        patch((s) => ({
-          ...s,
+  StoreValue["setUserRole"] =
+  useCallback(
+    async (
+      userId,
+      role,
+    ) => {
+      // ตรวจสอบว่ามีผู้ใช้ที่กำลัง Login อยู่หรือไม่
+      const {
+        data: {
+          user: currentUser,
+        },
+        error: authError,
+      } =
+        await supabase.auth.getUser();
 
-          users:
-            s.users.map(
-              (u) =>
-                u.id ===
-                userId
-                  ? {
-                      ...u,
-                      role,
-                    }
-                  : u,
-            ),
+      if (
+        authError ||
+        !currentUser
+      ) {
+        throw new Error(
+          "กรุณาเข้าสู่ระบบก่อนเปลี่ยนสิทธิ์ผู้ใช้",
+        );
+      }
 
-          user:
-            s.user?.id ===
-            userId
-              ? {
-                  ...s.user,
-                  role,
-                }
-              : s.user,
-        })),
-      [patch],
-    );
+      // ป้องกันการเปลี่ยน Role ของตัวเอง
+      // เพราะ Admin ต้องยังคงมีสิทธิ์ Admin
+      if (
+        currentUser.id === userId
+      ) {
+        throw new Error(
+          "ไม่สามารถเปลี่ยน Role ของตัวเองได้",
+        );
+      }
+
+      // ตรวจสอบว่าเป็น Admin จริง
+      const {
+        data: adminRole,
+        error:
+          adminRoleError,
+      } =
+        await supabase
+          .from("user_roles")
+          .select("role")
+          .eq(
+            "user_id",
+            currentUser.id,
+          )
+          .eq(
+            "role",
+            "admin",
+          )
+          .maybeSingle();
+
+      if (
+        adminRoleError ||
+        !adminRole
+      ) {
+        throw new Error(
+          "คุณไม่มีสิทธิ์เปลี่ยน Role ผู้ใช้",
+        );
+      }
+
+      // ลบ Role เดิมของผู้ใช้
+      const {
+        error:
+          deleteError,
+      } =
+        await supabase
+          .from("user_roles")
+          .delete()
+          .eq(
+            "user_id",
+            userId,
+          );
+
+      if (deleteError) {
+        console.error(
+          "DELETE OLD ROLE ERROR:",
+          deleteError,
+        );
+
+        throw deleteError;
+      }
+
+      // เพิ่ม Role ใหม่
+      const {
+        error:
+          insertError,
+      } =
+        await supabase
+          .from("user_roles")
+          .insert({
+            user_id:
+              userId,
+            role,
+          });
+
+      if (insertError) {
+        console.error(
+          "INSERT NEW ROLE ERROR:",
+          insertError,
+        );
+
+        throw insertError;
+      }
+
+      // อัปเดต React state หลังจาก Supabase สำเร็จแล้วเท่านั้น
+      patch((s) => ({
+        ...s,
+
+        users:
+          s.users.map(
+            (u) =>
+              u.id ===
+              userId
+                ? {
+                    ...u,
+                    role,
+                  }
+                : u,
+          ),
+
+        user:
+          s.user?.id ===
+          userId
+            ? {
+                ...s.user,
+                role,
+              }
+            : s.user,
+      }));
+    },
+    [patch],
+  );
 
   const setUserStatus:
-    StoreValue["setUserStatus"] =
-    useCallback(
-      (
-        userId,
-        status,
-      ) =>
-        patch((s) => ({
-          ...s,
+  StoreValue["setUserStatus"] =
+  useCallback(
+    async (
+      userId,
+      status,
+    ) => {
+      // ตรวจสอบว่ามีผู้ใช้ที่กำลัง Login อยู่หรือไม่
+      const {
+        data: {
+          user: currentUser,
+        },
+        error: authError,
+      } =
+        await supabase.auth.getUser();
 
-          users:
-            s.users.map(
-              (u) =>
-                u.id ===
-                userId
-                  ? {
-                      ...u,
-                      status,
-                    }
-                  : u,
-            ),
-        })),
-      [patch],
-    );
+      if (
+        authError ||
+        !currentUser
+      ) {
+        throw new Error(
+          "กรุณาเข้าสู่ระบบก่อนเปลี่ยนสถานะผู้ใช้",
+        );
+      }
+
+      // ป้องกันไม่ให้เปลี่ยนสถานะของตัวเอง
+      if (
+        currentUser.id === userId
+      ) {
+        throw new Error(
+          "ไม่สามารถเปลี่ยนสถานะของตัวเองได้",
+        );
+      }
+
+      // ตรวจสอบว่าเป็น Admin จริง
+      const {
+        data: adminRole,
+        error:
+          adminRoleError,
+      } =
+        await supabase
+          .from("user_roles")
+          .select("role")
+          .eq(
+            "user_id",
+            currentUser.id,
+          )
+          .eq(
+            "role",
+            "admin",
+          )
+          .maybeSingle();
+
+      if (
+        adminRoleError ||
+        !adminRole
+      ) {
+        throw new Error(
+          "คุณไม่มีสิทธิ์เปลี่ยนสถานะผู้ใช้",
+        );
+      }
+
+      // บันทึกสถานะลง Supabase
+      const {
+        error:
+          updateError,
+      } =
+        await supabase
+          .from("profiles")
+          .update({
+            status,
+          })
+          .eq(
+            "id",
+            userId,
+          );
+
+      if (updateError) {
+        console.error(
+          "UPDATE USER STATUS ERROR:",
+          updateError,
+        );
+
+        throw updateError;
+      }
+
+      // อัปเดต React state หลังจาก Supabase สำเร็จแล้วเท่านั้น
+      patch((s) => ({
+        ...s,
+
+        users:
+          s.users.map(
+            (u) =>
+              u.id ===
+              userId
+                ? {
+                    ...u,
+                    status,
+                  }
+                : u,
+          ),
+
+        user:
+          s.user?.id ===
+          userId
+            ? {
+                ...s.user,
+                status,
+              }
+            : s.user,
+      }));
+    },
+    [patch],
+  );
 
   /**
    * =======================================================
