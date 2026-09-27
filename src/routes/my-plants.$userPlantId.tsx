@@ -18,7 +18,7 @@ import { dueLabel, thaiDate, shortDate } from "@/lib/format";
 export const Route = createFileRoute("/my-plants/$userPlantId")({
   head: () => ({
     meta: [
-      { title: "ดูแลต้นไม้ — Campus Green" },
+      { title: "ดูแลต้นไม้ — AG winkkku" },
       {
         name: "description",
         content:
@@ -26,7 +26,7 @@ export const Route = createFileRoute("/my-plants/$userPlantId")({
       },
       {
         property: "og:title",
-        content: "ดูแลต้นไม้ — Campus Green",
+        content: "ดูแลต้นไม้ — AG winkkku",
       },
       {
         property: "og:description",

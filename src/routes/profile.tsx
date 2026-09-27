@@ -24,15 +24,15 @@ import { useStore } from "@/lib/store";
 export const Route = createFileRoute("/profile")({
   head: () => ({
     meta: [
-      { title: "โปรไฟล์ — Campus Green" },
+      { title: "โปรไฟล์ — AG winkkku" },
       {
         name: "description",
-        content: "จัดการข้อมูลส่วนตัว บัญชี การแจ้งเตือน และข้อมูลการใช้งาน Campus Green",
+        content: "จัดการข้อมูลส่วนตัว บัญชี การแจ้งเตือน และข้อมูลการใช้งาน AG winkkku",
       },
-      { property: "og:title", content: "โปรไฟล์ — Campus Green" },
+      { property: "og:title", content: "โปรไฟล์ — AG winkkku" },
       {
         property: "og:description",
-        content: "จัดการข้อมูลส่วนตัวและบัญชีของคุณบน Campus Green",
+        content: "จัดการข้อมูลส่วนตัวและบัญชีของคุณบน AG winkkku",
       },
     ],
   }),
@@ -211,7 +211,7 @@ function ProfilePage() {
           <div>
             <h2 className="font-semibold">ข้อมูลส่วนตัว</h2>
             <p className="mt-0.5 text-xs text-muted-foreground">
-              ข้อมูลที่ใช้สำหรับบัญชี Campus Green
+              ข้อมูลที่ใช้สำหรับบัญชี AG winkkku
             </p>
           </div>
         </div>

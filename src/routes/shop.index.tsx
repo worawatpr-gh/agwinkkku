@@ -18,9 +18,9 @@ export const Route = createFileRoute("/shop/")({
     typeof s["q"] === "string" ? { q: s["q"] } : {},
   head: () => ({
     meta: [
-      { title: "ร้านต้นไม้ — Campus Green" },
+      { title: "ร้านต้นไม้ — AG winkkku" },
       { name: "description", content: "เลือกซื้อต้นไม้ในร่มสำหรับหอพักและโต๊ะเรียน กรองตามราคา แสง และความยากในการดูแล" },
-      { property: "og:title", content: "ร้านต้นไม้ — Campus Green" },
+      { property: "og:title", content: "ร้านต้นไม้ — AG winkkku" },
       { property: "og:description", content: "ต้นไม้ในร่มราคานักศึกษา พร้อมข้อมูลการดูแลครบถ้วน" },
     ],
   }),

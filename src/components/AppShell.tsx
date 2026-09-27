@@ -25,7 +25,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <span className="flex size-10 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
             <Leaf className="size-5" />
           </span>
-          <span className="text-lg font-bold tracking-tight">Campus Green</span>
+          <span className="text-lg font-bold tracking-tight">AG winkkku</span>
         </Link>
         <nav className="flex flex-1 flex-col gap-1">
           {NAV.filter(({ to }) => to !== "/my-plants" || !!user).map(

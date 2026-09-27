@@ -421,7 +421,7 @@ function AdminAnalyticsPage() {
     <RoleGuard allow={["admin"]}>
       <BackofficeShell
         title="วิเคราะห์เชิงลึก"
-        description="ภาพรวมข้อมูลธุรกิจและการดำเนินงานของ Campus Green"
+        description="ภาพรวมข้อมูลธุรกิจและการดำเนินงานของ AG winkkku"
       >
         <div className="space-y-6">
 

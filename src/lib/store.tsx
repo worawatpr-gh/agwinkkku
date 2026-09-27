@@ -378,7 +378,7 @@ function mapSystemSettings(
 
     storeName:
       row.store_name ??
-      "Campus Green",
+      "AG winkkku",
 
     storeLocation:
       row.store_location ??

@@ -13,7 +13,7 @@ import { supabase } from "@/lib/supabase";
 export const Route = createFileRoute("/my-plants/")({
   head: () => ({
     meta: [
-      { title: "ต้นไม้ของฉัน — Campus Green" },
+      { title: "ต้นไม้ของฉัน — AG winkkku" },
       {
         name: "description",
         content:
@@ -21,7 +21,7 @@ export const Route = createFileRoute("/my-plants/")({
       },
       {
         property: "og:title",
-        content: "ต้นไม้ของฉัน — Campus Green",
+        content: "ต้นไม้ของฉัน — AG winkkku",
       },
       {
         property: "og:description",

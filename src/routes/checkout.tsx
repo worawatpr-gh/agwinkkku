@@ -16,7 +16,7 @@ import { thb } from "@/lib/format";
 export const Route = createFileRoute("/checkout")({
 head: () => ({
 meta: [
-{ title: "ชำระเงิน — Campus Green" },
+{ title: "ชำระเงิน — AG winkkku" },
 {
 name: "description",
 content:
@@ -24,7 +24,7 @@ content:
 },
 {
 property: "og:title",
-content: "ชำระเงิน — Campus Green",
+content: "ชำระเงิน — AG winkkku",
 },
 {
 property: "og:description",

@@ -15,7 +15,7 @@ import { testAi } from "@/lib/ai";
 export const Route = createFileRoute("/ai")({
   head: () => ({
     meta: [
-      { title: "AI วิเคราะห์ต้นไม้ — Campus Green" },
+      { title: "AI วิเคราะห์ต้นไม้ — AG winkkku" },
       {
         name: "description",
         content:
@@ -23,7 +23,7 @@ export const Route = createFileRoute("/ai")({
       },
       {
         property: "og:title",
-        content: "AI วิเคราะห์ต้นไม้ — Campus Green",
+        content: "AI วิเคราะห์ต้นไม้ — AG winkkku",
       },
       {
         property: "og:description",
@@ -70,7 +70,7 @@ function AiPage() {
       const response = await testAi({
         data: {
           message: `
-วิเคราะห์รูปต้นไม้สำหรับระบบ Campus Green
+วิเคราะห์รูปต้นไม้สำหรับระบบ AG winkkku
 
 กรุณาตอบกลับเป็น JSON เท่านั้น โดยใช้โครงสร้าง:
 {

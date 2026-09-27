@@ -8,9 +8,9 @@ import { thb } from "@/lib/format";
 export const Route = createFileRoute("/order-success/$orderId")({
   head: () => ({
     meta: [
-      { title: "สั่งซื้อสำเร็จ — Campus Green" },
+      { title: "สั่งซื้อสำเร็จ — AG winkkku" },
       { name: "description", content: "ยืนยันคำสั่งซื้อต้นไม้ของคุณเรียบร้อยแล้ว พร้อมหมายเลขคำสั่งซื้อ" },
-      { property: "og:title", content: "สั่งซื้อสำเร็จ — Campus Green" },
+      { property: "og:title", content: "สั่งซื้อสำเร็จ — AG winkkku" },
       { property: "og:description", content: "ยืนยันคำสั่งซื้อต้นไม้ของคุณเรียบร้อยแล้ว" },
     ],
   }),
@@ -29,7 +29,7 @@ function OrderSuccessPage() {
       </span>
       <div>
         <h1 className="text-2xl font-bold tracking-tight">สั่งซื้อสำเร็จ 🎉</h1>
-        <p className="mt-1 text-sm text-muted-foreground">ขอบคุณที่อุดหนุนต้นไม้จาก Campus Green</p>
+        <p className="mt-1 text-sm text-muted-foreground">ขอบคุณที่อุดหนุนต้นไม้จาก AG winkkku</p>
       </div>
 
       <div className="card-soft space-y-2 border border-border/60 p-4 text-left">

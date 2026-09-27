@@ -22,9 +22,9 @@ import { thb } from "@/lib/format";
 export const Route = createFileRoute("/cart")({
   head: () => ({
     meta: [
-      { title: "ตะกร้าสินค้า — Campus Green" },
+      { title: "ตะกร้าสินค้า — AG winkkku" },
       { name: "description", content: "ตรวจสอบรายการต้นไม้ในตะกร้าก่อนดำเนินการชำระเงิน" },
-      { property: "og:title", content: "ตะกร้าสินค้า — Campus Green" },
+      { property: "og:title", content: "ตะกร้าสินค้า — AG winkkku" },
       { property: "og:description", content: "ตรวจสอบรายการต้นไม้ในตะกร้าก่อนดำเนินการชำระเงิน" },
     ],
   }),

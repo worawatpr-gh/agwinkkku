@@ -23,7 +23,7 @@ export const Route = createFileRoute("/orders")({
 head: () => ({
 meta: [
 {
-title: "คำสั่งซื้อของฉัน — Campus Green",
+title: "คำสั่งซื้อของฉัน — AG winkkku",
 },
 {
 name: "description",
@@ -33,7 +33,7 @@ content:
 {
 property: "og:title",
 content:
-"คำสั่งซื้อของฉัน — Campus Green",
+"คำสั่งซื้อของฉัน — AG winkkku",
 },
 {
 property: "og:description",
