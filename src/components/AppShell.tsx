@@ -65,7 +65,6 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Link>
           )}
         </nav>
-        <p className="text-xs text-muted-foreground">ร้านต้นไม้ในมหาวิทยาลัย 🌱</p>
       </aside>
 
       <div className="lg:pl-64">
