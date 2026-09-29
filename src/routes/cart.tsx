@@ -15,7 +15,6 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { EmptyState } from "@/components/States";
-import { getPlant } from "@/lib/mock-data";
 import { useStore } from "@/lib/store";
 import { thb } from "@/lib/format";
 
@@ -32,7 +31,7 @@ export const Route = createFileRoute("/cart")({
 });
 
 function CartPage() {
-  const { cart, setQty, removeFromCart, subtotal, user } = useStore();
+  const { cart, setQty, removeFromCart, subtotal, user, getPlantById } = useStore();
   const shipping = subtotal > 0 ? 20 : 0;
   if (!user) {
     return (
@@ -75,7 +74,7 @@ function CartPage() {
 
       <div className="space-y-3">
         {cart.map((item) => {
-          const plant = getPlant(item.plant_id);
+          const plant = getPlantById(item.plant_id);
           if (!plant) return null;
           return (
             <div key={item.plant_id} className="card-soft flex gap-3 border border-border/60 p-3">
