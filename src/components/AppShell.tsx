@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Home, ShoppingBag, Sprout, Sparkles, User, ShoppingCart, Leaf } from "lucide-react";
+import { Home, ShoppingBag, Sprout, User, ShoppingCart, Leaf } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/lib/store";
 import type { ReactNode } from "react";
@@ -8,7 +8,6 @@ const NAV = [
   { to: "/", label: "หน้าแรก", icon: Home },
   { to: "/shop", label: "ร้านต้นไม้", icon: ShoppingBag },
   { to: "/my-plants", label: "ต้นไม้ของฉัน", icon: Sprout },
-  { to: "/ai", label: "AI", icon: Sparkles },
   { to: "/profile", label: "โปรไฟล์", icon: User },
 ] as const;
 
