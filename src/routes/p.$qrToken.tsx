@@ -457,13 +457,22 @@ if (userPlantData) {
           )}
 
           <div className="mt-6">
-            <Link
-              to="/my-plants/$userPlantId"
-              params={{ userPlantId: userPlant.id }}
-              className="text-sm underline underline-offset-4"
-            >
-              กลับไปยังต้นไม้ของฉัน
-            </Link>
+            {userPlant ? (
+              <Link
+                to="/my-plants/$userPlantId"
+                params={{ userPlantId: userPlant.id }}
+                className="text-sm underline underline-offset-4"
+              >
+                กลับไปยังต้นไม้ของฉัน
+              </Link>
+            ) : (
+              <Link
+                to="/my-plants"
+                className="text-sm underline underline-offset-4"
+              >
+                กลับไปยังต้นไม้ของฉัน
+              </Link>
+            )}
           </div>
         </div>
       </div>
