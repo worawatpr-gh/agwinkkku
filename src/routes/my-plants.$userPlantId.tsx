@@ -1,4 +1,3 @@
-import { supabase } from "@/lib/supabase";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { supabase } from "@/lib/supabase";
 import { useEffect, useRef, useState } from "react";
