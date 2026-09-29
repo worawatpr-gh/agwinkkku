@@ -3160,6 +3160,9 @@ patch((s) => ({
             image:
               d.image,
 
+            user_plant_id:
+              d.user_plant_id ?? null,
+
             detected_plant:
               d.detected_plant,
 
@@ -3176,7 +3179,7 @@ patch((s) => ({
               d.recommendation,
           })
           .select(
-            "id, user_id, image, detected_plant, health, problem, cause, recommendation, created_at",
+            "id, user_id, user_plant_id, image, detected_plant, health, problem, cause, recommendation, created_at",
           )
           .single();
 
@@ -3197,6 +3200,9 @@ patch((s) => ({
 
             user_id:
               data.user_id,
+
+            user_plant_id:
+              data.user_plant_id ?? undefined,
 
             image:
               data.image ?? "",
