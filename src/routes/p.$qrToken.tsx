@@ -47,6 +47,13 @@ type Profile = {
   email: string;
 };
 
+type UserPlant = {
+  id: string;
+  nickname: string;
+  description: string | null;
+  image_url: string | null;
+};
+
 function PlantIdentityPage() {
   const { qrToken } = Route.useParams();
 
@@ -54,6 +61,7 @@ function PlantIdentityPage() {
     useState<PlantInstance | null>(null);
 
   const [plant, setPlant] = useState<Plant | null>(null);
+  const [userPlant, setUserPlant] = useState<UserPlant | null>(null);
 
   const [owner, setOwner] = useState<Profile | null>(null);
 
@@ -85,6 +93,7 @@ const [loading, setLoading] = useState(true);
         setError("ไม่สามารถโหลดข้อมูลต้นไม้ได้");
         setPlantInstance(null);
         setPlant(null);
+        setUserPlant(null);
         setOwner(null);
         setLoading(false);
         return;
@@ -130,12 +139,15 @@ const [loading, setLoading] = useState(true);
 
 const { data: userPlantData, error: userPlantError } = await supabase
   .from("user_plants")
-  .select("id")
+  .select("id, nickname, description, image_url")
   .eq("plant_instance_id", data.id)
   .maybeSingle();
 
 if (userPlantError) {
   console.error("Failed to load user plant:", userPlantError);
+  setUserPlant(null);
+} else {
+  setUserPlant(userPlantData as UserPlant | null);
 }
 
 if (userPlantData) {
@@ -287,26 +299,32 @@ if (userPlantData) {
 
               {plant && (
                 <div className="mt-6 overflow-hidden rounded-xl border">
-                  {plant.image && (
+                  {(userPlant?.image_url || plant.image) && (
                     <img
-                      src={plant.image}
-                      alt={plant.name}
+                      src={userPlant?.image_url || plant.image}
+                      alt={userPlant?.nickname || plant.name}
                       className="h-64 w-full object-cover"
                     />
                   )}
 
                   <div className="p-4">
                     <h2 className="text-xl font-bold">
-                      {plant.name}
+                      {userPlant?.nickname || plant.name}
                     </h2>
 
                     <p className="mt-1 text-sm italic text-muted-foreground">
                       {plant.scientific_name}
                     </p>
 
-                    <p className="mt-3 text-sm text-muted-foreground">
-                      {plant.description}
-                    </p>
+                    {userPlant?.description ? (
+                      <p className="mt-3 text-sm text-muted-foreground">
+                        {userPlant.description}
+                      </p>
+                    ) : (
+                      <p className="mt-3 text-sm text-muted-foreground">
+                        {plant.description}
+                      </p>
+                    )}
                   </div>
                 </div>
               )}
