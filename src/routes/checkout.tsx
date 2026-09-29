@@ -9,7 +9,6 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Separator } from "@/components/ui/separator";
 import { EmptyState } from "@/components/States";
 import { ShoppingCart } from "lucide-react";
-import { getPlant } from "@/lib/mock-data";
 import { useStore } from "@/lib/store";
 import { thb } from "@/lib/format";
 
@@ -51,6 +50,7 @@ subtotal,
 placeOrder,
 user,
 getSystemSettings,
+getPlantById,
 } = useStore();
 
 const [name, setName] = useState(user?.name ?? "");
@@ -334,7 +334,7 @@ return ( <form onSubmit={submit} className="space-y-5"> <h1 className="text-2xl 
     </h2>
 
     {cart.map((c) => {
-      const p = getPlant(c.plant_id);
+      const p = getPlantById(c.plant_id);
 
       if (!p) return null;
 
