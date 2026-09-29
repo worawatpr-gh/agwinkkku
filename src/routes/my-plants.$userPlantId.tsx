@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { supabase } from "@/lib/supabase";
+import { QRCodeSVG } from "qrcode.react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
@@ -679,17 +680,40 @@ ${careHistory || "ยังไม่มีประวัติการดู�
       </section>
 
       {qrToken && (
-        <Button
-          asChild
-          className="w-full rounded-xl"
-        >
-          <Link
-            to="/p/$qrToken"
-            params={{ qrToken }}
+        <section className="card-soft space-y-4 border border-border/60 p-4">
+          <div>
+            <h2 className="font-semibold">QR ของต้นไม้นี้</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              สแกนเพื่อเปิดข้อมูลและประวัติการดูแลของต้นนี้
+            </p>
+          </div>
+
+          <div className="flex justify-center rounded-2xl bg-white p-5">
+            <QRCodeSVG
+              value={plantQrUrl(qrToken)}
+              size={220}
+              level="M"
+              includeMargin
+              aria-label={`QR ของ ${up.nickname || p.name}`}
+            />
+          </div>
+
+          <p className="break-all text-center text-xs text-muted-foreground">
+            {plantQrUrl(qrToken)}
+          </p>
+
+          <Button
+            asChild
+            className="w-full rounded-xl"
           >
-            ดู QR ของต้นไม้นี้
-          </Link>
-        </Button>
+            <Link
+              to="/p/$qrToken"
+              params={{ qrToken }}
+            >
+              เปิดหน้าต้นไม้นี้
+            </Link>
+          </Button>
+        </section>
       )}
 
       <section className="card-soft space-y-3 border border-border/60 p-4">
