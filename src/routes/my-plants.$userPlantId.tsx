@@ -19,6 +19,7 @@ import { useStore } from "@/lib/store";
 import { testAi } from "@/lib/ai";
 import { getPlant } from "@/lib/mock-data";
 import { dueLabel, thaiDate, shortDate } from "@/lib/format";
+import { plantQrUrl } from "@/lib/qr";
 
 export const Route = createFileRoute("/my-plants/$userPlantId")({
   head: () => ({
