@@ -458,10 +458,10 @@ if (userPlantData) {
 
           <div className="mt-6">
             <Link
-              to="/shop"
+              to="/my-plants"
               className="text-sm underline underline-offset-4"
             >
-              กลับไปยังร้านค้า
+              กลับไปยังต้นไม้ของฉัน
             </Link>
           </div>
         </div>
