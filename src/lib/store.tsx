@@ -3998,6 +3998,8 @@ patch((s) => ({
 
       addUserPlant,
 
+      updateUserPlantProfile,
+
       waterPlant,
 
       fertilizePlant,
