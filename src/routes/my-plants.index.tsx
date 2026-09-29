@@ -391,8 +391,8 @@ function MyPlantsPage() {
                     >
                       {p && (
                         <img
-                          src={p.image}
-                          alt={p.name}
+                          src={up.image_url ?? p.image}
+                          alt={up.nickname || p.name}
                           loading="lazy"
                           className="size-24 rounded-2xl object-cover"
                         />
