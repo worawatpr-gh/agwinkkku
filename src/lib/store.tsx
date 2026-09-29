@@ -146,6 +146,15 @@ interface StoreValue extends State {
     nickname?: string,
   ) => Promise<UserPlant | null>;
 
+  updateUserPlantProfile: (
+    userPlantId: string,
+    profile: {
+      nickname: string;
+      description: string;
+      image_url?: string | null;
+    },
+  ) => Promise<void>;
+
   waterPlant: (
     userPlantId: string,
   ) => Promise<void>;
@@ -2645,6 +2654,10 @@ return order;
               nickname ||
               plant.name,
 
+            description: null,
+
+            image_url: null,
+
             started_at:
               TODAY,
 
@@ -2684,6 +2697,10 @@ return order;
                 up.plant_id,
               nickname:
                 up.nickname,
+              description:
+                up.description ?? null,
+              image_url:
+                up.image_url ?? null,
               started_at:
                 up.started_at,
               health:
@@ -2723,6 +2740,71 @@ return order;
         getPlantById,
         state.user,
       ],
+    );
+
+  const updateUserPlantProfile:
+    StoreValue["updateUserPlantProfile"] =
+    useCallback(
+      async (
+        userPlantId,
+        profile,
+      ) => {
+        const userId = state.user?.id;
+
+        if (!userId) {
+          throw new Error("กรุณาเข้าสู่ระบบก่อนแก้ไขข้อมูลต้นไม้");
+        }
+
+        const existing = state.userPlants.find(
+          (item) => item.id === userPlantId && item.user_id === userId,
+        );
+
+        if (!existing) {
+          throw new Error("ไม่พบต้นไม้ของคุณ");
+        }
+
+        const nickname = profile.nickname.trim();
+
+        if (!nickname) {
+          throw new Error("กรุณาระบุชื่อต้นไม้");
+        }
+
+        const { data, error } = await supabase
+          .from("user_plants")
+          .update({
+            nickname,
+            description: profile.description.trim() || null,
+            image_url: profile.image_url ?? existing.image_url ?? null,
+          })
+          .eq("id", userPlantId)
+          .eq("user_id", userId)
+          .select("*")
+          .maybeSingle();
+
+        if (error) {
+          console.error("UPDATE USER PLANT PROFILE ERROR:", error);
+          throw error;
+        }
+
+        if (!data) {
+          throw new Error("ไม่สามารถบันทึกข้อมูลต้นไม้ได้");
+        }
+
+        patch((s) => ({
+          ...s,
+          userPlants: s.userPlants.map((item) =>
+            item.id === userPlantId
+              ? {
+                  ...item,
+                  nickname: data.nickname,
+                  description: data.description ?? null,
+                  image_url: data.image_url ?? null,
+                }
+              : item,
+          ),
+        }));
+      },
+      [patch, state.user, state.userPlants],
     );
 
   /**
