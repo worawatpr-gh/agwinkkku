@@ -458,7 +458,8 @@ if (userPlantData) {
 
           <div className="mt-6">
             <Link
-              to="/my-plants"
+              to="/my-plants/$userPlantId"
+              params={{ userPlantId: userPlant.id }}
               className="text-sm underline underline-offset-4"
             >
               กลับไปยังต้นไม้ของฉัน
