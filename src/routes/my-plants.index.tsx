@@ -17,7 +17,7 @@ export const Route = createFileRoute("/my-plants/")({
       {
         name: "description",
         content:
-          "ติดตามสุขภาพต้นไม้ วันรดน้ำล่าสุด และวันรดน้ำครั้งถัดไปของต้นไม้ทุกต้นของคุณ",
+          "ดูแลและติดตามต้นไม้ที่คุณซื้อจาก AG winkkku พร้อมติดตามสุขภาพ การรดน้ำ และประวัติการดูแล",
       },
       {
         property: "og:title",
@@ -25,7 +25,7 @@ export const Route = createFileRoute("/my-plants/")({
       },
       {
         property: "og:description",
-        content: "ติดตามสุขภาพและตารางดูแลต้นไม้ของคุณ",
+        content: "ดูแลและติดตามต้นไม้ของคุณหลังการซื้อ",
       },
     ],
   }),
@@ -365,15 +365,15 @@ function MyPlantsPage() {
           {ownedUserPlants.length === 0 ? (
             <EmptyState
               icon={<Sprout className="size-6" />}
-              title="ยังไม่มีต้นไม้ในคอลเลกชัน"
-              description="เลือกซื้อต้นไม้สักต้น แล้วเราจะช่วยเตือนคุณดูแลมันเอง"
+              title="ยังไม่มีต้นไม้ของคุณ"
+              description="เลือกซื้อต้นไม้จาก AG winkkku แล้วเริ่มดูแลต้นไม้ของคุณได้ทันที"
               action={
                 <Button
                   asChild
                   className="rounded-xl"
                 >
                   <Link to="/shop">
-                    ไปที่ร้านต้นไม้
+                    เลือกซื้อต้นไม้
                   </Link>
                 </Button>
               }
