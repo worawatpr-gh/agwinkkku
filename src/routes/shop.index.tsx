@@ -19,9 +19,9 @@ export const Route = createFileRoute("/shop/")({
   head: () => ({
     meta: [
       { title: "ร้านต้นไม้ — AG winkkku" },
-      { name: "description", content: "เลือกซื้อต้นไม้ในร่มสำหรับหอพักและโต๊ะเรียน กรองตามราคา แสง และความยากในการดูแล" },
+      { name: "description", content: "เลือกซื้อต้นไม้ที่เหมาะกับพื้นที่และการดูแลของคุณ กรองตามราคา แสง และความยากในการดูแล" },
       { property: "og:title", content: "ร้านต้นไม้ — AG winkkku" },
-      { property: "og:description", content: "ต้นไม้ในร่มราคานักศึกษา พร้อมข้อมูลการดูแลครบถ้วน" },
+      { property: "og:description", content: "ต้นไม้พร้อมข้อมูลการดูแลครบถ้วน เพื่อช่วยให้คุณเลือกต้นไม้ที่เหมาะกับตัวเอง" },
     ],
   }),
   component: ShopPage,
