@@ -128,7 +128,7 @@ const [loading, setLoading] = useState(true);
             size
           `,
         )
-        .eq("id", data.product_id)
+        .eq("id", data.plant_id)
         .maybeSingle();
 
       if (plantError) {
@@ -137,18 +137,42 @@ const [loading, setLoading] = useState(true);
 
       setPlant(plantData);
 
-const { data: userPlantData, error: userPlantError } = await supabase
+let userPlantData: UserPlant | null = null;
+
+const {
+  data: linkedUserPlants,
+  error: userPlantError,
+} = await supabase
   .from("user_plants")
-  .select("id, nickname, description, image_url")
+  .select("id, nickname, description, image_url, created_at")
   .eq("plant_instance_id", data.id)
-  .maybeSingle();
+  .order("created_at", { ascending: false })
+  .limit(1);
 
 if (userPlantError) {
   console.error("Failed to load user plant:", userPlantError);
-  setUserPlant(null);
-} else {
-  setUserPlant(userPlantData as UserPlant | null);
+} else if (linkedUserPlants?.[0]) {
+  userPlantData = linkedUserPlants[0] as UserPlant;
+} else if (data.owner_id) {
+  const {
+    data: ownerPlants,
+    error: ownerPlantError,
+  } = await supabase
+    .from("user_plants")
+    .select("id, nickname, description, image_url, created_at")
+    .eq("user_id", data.owner_id)
+    .eq("plant_id", data.plant_id)
+    .order("created_at", { ascending: false })
+    .limit(1);
+
+  if (ownerPlantError) {
+    console.error("Failed to load owner plant:", ownerPlantError);
+  } else if (ownerPlants?.[0]) {
+    userPlantData = ownerPlants[0] as UserPlant;
+  }
 }
+
+setUserPlant(userPlantData);
 
 if (userPlantData) {
   const { data: careLogData, error: careLogError } = await supabase
