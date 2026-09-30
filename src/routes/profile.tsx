@@ -11,6 +11,7 @@ import {
   Phone,
   Save,
   Settings,
+  ShoppingCart,
   Sparkles,
   Sprout,
   User,
@@ -255,6 +256,12 @@ function ProfilePage() {
           />
 
           <Item
+            icon={<ShoppingCart className="size-4" />}
+            label="ตะกร้าสินค้า"
+            to="/cart"
+          />
+
+          <Item
             icon={<Sprout className="size-4" />}
             label="ต้นไม้ของฉัน"
             to="/my-plants"
@@ -447,7 +454,7 @@ function Item({
 }: {
   icon: React.ReactNode;
   label: string;
-  to?: "/orders" | "/my-plants" | "/ai";
+  to?: "/orders" | "/my-plants" | "/ai" | "/cart";
   onClick?: () => void;
 }) {
   const inner = (
