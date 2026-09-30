@@ -53,6 +53,27 @@ type UserPlant = {
   description: string | null;
   image_url: string | null;
   created_at: string;
+  started_at: string;
+  health: string;
+  last_watered_at: string | null;
+  next_water_at: string | null;
+  last_fertilized_at: string | null;
+  next_fertilize_at: string | null;
+};
+
+type CareLog = {
+  id: string;
+  type: string;
+  created_at: string;
+  note: string | null;
+};
+
+type PublicPlantIdentity = {
+  instance: PlantInstance;
+  plant: Plant;
+  user_plant: UserPlant | null;
+  owner: Profile | null;
+  care_logs: CareLog[];
 };
 
 function PlantIdentityPage() {
@@ -60,138 +81,59 @@ function PlantIdentityPage() {
 
   const [plantInstance, setPlantInstance] =
     useState<PlantInstance | null>(null);
-
   const [plant, setPlant] = useState<Plant | null>(null);
-
   const [owner, setOwner] = useState<Profile | null>(null);
-
   const [userPlant, setUserPlant] = useState<UserPlant | null>(null);
-
-  const [careLogs, setCareLogs] = useState<
-  {
-    id: string;
-    type: string;
-    created_at: string;
-    note: string | null;
-  }[]
->([]);
-
+  const [careLogs, setCareLogs] = useState<CareLog[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    async function loadPlantInstance() {
+    async function loadPlantIdentity() {
       setLoading(true);
       setError(null);
 
-      const { data, error } = await supabase
-        .from("plant_instances")
-        .select("*")
-        .eq("qr_token", qrToken)
-        .maybeSingle();
+      const { data, error: rpcError } = await supabase.rpc(
+        "get_public_plant_identity",
+        {
+          p_qr_token: qrToken,
+        },
+      );
 
-      if (error) {
-        console.error("Failed to load plant instance:", error);
+      if (rpcError) {
+        console.error("Failed to load public plant identity:", rpcError);
         setError("ไม่สามารถโหลดข้อมูลต้นไม้ได้");
         setPlantInstance(null);
         setPlant(null);
         setOwner(null);
+        setUserPlant(null);
+        setCareLogs([]);
         setLoading(false);
         return;
       }
 
-      if (!data) {
+      const identity = data as PublicPlantIdentity | null;
+
+      if (!identity?.instance) {
         setError("ไม่พบต้นไม้รายต้นนี้");
         setPlantInstance(null);
         setPlant(null);
         setOwner(null);
+        setUserPlant(null);
+        setCareLogs([]);
         setLoading(false);
         return;
       }
 
-      setPlantInstance(data);
-
-      const { data: plantData, error: plantError } = await supabase
-        .from("plants")
-        .select(
-          `
-            id,
-            name,
-            scientific_name,
-            price,
-            image,
-            category,
-            description,
-            light,
-            watering_frequency_days,
-            watering_label,
-            difficulty,
-            size
-          `,
-        )
-        .eq("id", data.plant_id)
-        .maybeSingle();
-
-      if (plantError) {
-        console.error("Failed to load plant product:", plantError);
-      }
-
-      setPlant(plantData);
-
-let userPlantData: UserPlant | null = null;
-
-      const { data: linkedUserPlants, error: userPlantError } = await supabase
-        .from("user_plants")
-        .select("id, nickname, description, image_url, created_at")
-        .eq("plant_instance_id", data.id)
-        .order("created_at", { ascending: false })
-        .limit(1);
-
-      if (userPlantError) {
-        console.error("Failed to load user plant:", userPlantError);
-      } else if (linkedUserPlants?.[0]) {
-        userPlantData = linkedUserPlants[0] as UserPlant;
-      }
-
-      setUserPlant(userPlantData);
-
-      if (userPlantData) {
-        const { data: careLogData, error: careLogError } = await supabase
-          .from("care_logs")
-          .select("id, type, created_at, note")
-          .eq("user_plant_id", userPlantData.id)
-          .order("created_at", { ascending: false });
-
-        if (careLogError) {
-          console.error("Failed to load care history:", careLogError);
-          setCareLogs([]);
-        } else {
-          setCareLogs(careLogData ?? []);
-        }
-      } else {
-        setCareLogs([]);
-      }
-
-      if (data.owner_id) {
-        const { data: ownerData, error: ownerError } = await supabase
-          .from("profiles")
-          .select("id, name, email")
-          .eq("id", data.owner_id)
-          .maybeSingle();
-
-        if (ownerError) {
-          console.error("Failed to load owner:", ownerError);
-        }
-
-        setOwner(ownerData);
-      } else {
-        setOwner(null);
-      }
-
+      setPlantInstance(identity.instance);
+      setPlant(identity.plant ?? null);
+      setOwner(identity.owner ?? null);
+      setUserPlant(identity.user_plant ?? null);
+      setCareLogs(identity.care_logs ?? []);
       setLoading(false);
     }
 
-    loadPlantInstance();
+    loadPlantIdentity();
   }, [qrToken]);
 
   const getStatusLabel = (status: PlantInstance["status"]) => {
@@ -241,66 +183,55 @@ let userPlantData: UserPlant | null = null;
 
           {!loading && error && (
             <div className="py-8 text-center">
-              <h1 className="text-xl font-bold">
-                ไม่พบข้อมูล
-              </h1>
-
-              <p className="mt-2 text-muted-foreground">
-                {error}
-              </p>
+              <h1 className="text-xl font-bold">ไม่พบข้อมูล</h1>
+              <p className="mt-2 text-muted-foreground">{error}</p>
             </div>
           )}
 
           {!loading && plantInstance && (
             <>
-              <h1 className="text-2xl font-bold">
-                ต้นไม้รายต้น
-              </h1>
+              <h1 className="text-2xl font-bold">ต้นไม้รายต้น</h1>
 
               <p className="mt-3 text-muted-foreground">
                 QR นี้เชื่อมกับต้นไม้รายต้นของ agwinkkku
               </p>
 
-{["owned", "inactive", "deceased"].includes(
-  plantInstance.status,
-) && (
-  <div className="mt-6 rounded-xl border p-4">
-    <h2 className="text-lg font-bold">
-      ประวัติการดูแล
-    </h2>
+              {["owned", "inactive", "deceased"].includes(
+                plantInstance.status,
+              ) && (
+                <div className="mt-6 rounded-xl border p-4">
+                  <h2 className="text-lg font-bold">ประวัติการดูแล</h2>
 
-    {careLogs.length === 0 ? (
-      <p className="mt-3 text-sm text-muted-foreground">
-        ยังไม่มีประวัติการดูแล
-      </p>
-    ) : (
-      <div className="mt-4 space-y-3">
-        {careLogs.map((log) => (
-          <div
-            key={log.id}
-            className="rounded-lg bg-muted p-3"
-          >
-            <div className="flex items-center justify-between gap-3">
-              <p className="font-medium">
-                {log.type}
-              </p>
+                  {careLogs.length === 0 ? (
+                    <p className="mt-3 text-sm text-muted-foreground">
+                      ยังไม่มีประวัติการดูแล
+                    </p>
+                  ) : (
+                    <div className="mt-4 space-y-3">
+                      {careLogs.map((log) => (
+                        <div
+                          key={log.id}
+                          className="rounded-lg bg-muted p-3"
+                        >
+                          <div className="flex items-center justify-between gap-3">
+                            <p className="font-medium">{log.type}</p>
 
-              <p className="text-xs text-muted-foreground">
-                {formatDate(log.created_at)}
-              </p>
-            </div>
+                            <p className="text-xs text-muted-foreground">
+                              {formatDate(log.created_at)}
+                            </p>
+                          </div>
 
-            {log.note && (
-              <p className="mt-1 text-sm text-muted-foreground">
-                {log.note}
-              </p>
-            )}
-          </div>
-        ))}
-      </div>
-    )}
-  </div>
-)}
+                          {log.note && (
+                            <p className="mt-1 text-sm text-muted-foreground">
+                              {log.note}
+                            </p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
 
               {plant && (
                 <div className="mt-6 overflow-hidden rounded-xl border">
@@ -329,30 +260,21 @@ let userPlantData: UserPlant | null = null;
               )}
 
               <div className="mt-6 rounded-xl bg-muted p-4">
-                <p className="text-sm font-medium">
-                  Plant ID
-                </p>
-
+                <p className="text-sm font-medium">Plant ID</p>
                 <p className="mt-1 font-mono text-lg">
                   {plantInstance.plant_id}
                 </p>
               </div>
 
               <div className="mt-4 rounded-xl bg-muted p-4">
-                <p className="text-sm font-medium">
-                  QR Token
-                </p>
-
+                <p className="text-sm font-medium">QR Token</p>
                 <p className="mt-1 break-all font-mono">
                   {plantInstance.qr_token}
                 </p>
               </div>
 
               <div className="mt-4 rounded-xl border p-4">
-                <p className="text-sm font-medium">
-                  สถานะ
-                </p>
-
+                <p className="text-sm font-medium">สถานะ</p>
                 <p className="mt-1 text-lg font-semibold">
                   {getStatusLabel(plantInstance.status)}
                 </p>
@@ -360,13 +282,9 @@ let userPlantData: UserPlant | null = null;
 
               {plantInstance.status === "owned" && owner && (
                 <div className="mt-4 rounded-xl border p-4">
-                  <p className="text-sm font-medium">
-                    เจ้าของปัจจุบัน
-                  </p>
+                  <p className="text-sm font-medium">เจ้าของปัจจุบัน</p>
 
-                  <p className="mt-1 text-lg font-semibold">
-                    {owner.name}
-                  </p>
+                  <p className="mt-1 text-lg font-semibold">{owner.name}</p>
 
                   <p className="mt-1 text-sm text-muted-foreground">
                     {owner.email}
@@ -387,43 +305,27 @@ let userPlantData: UserPlant | null = null;
               {plant && (
                 <div className="mt-4 grid grid-cols-2 gap-3">
                   <div className="rounded-xl border p-4">
-                    <p className="text-sm text-muted-foreground">
-                      แสง
-                    </p>
-
-                    <p className="mt-1 font-medium">
-                      {plant.light}
-                    </p>
+                    <p className="text-sm text-muted-foreground">แสง</p>
+                    <p className="mt-1 font-medium">{plant.light}</p>
                   </div>
 
                   <div className="rounded-xl border p-4">
                     <p className="text-sm text-muted-foreground">
                       การรดน้ำ
                     </p>
-
                     <p className="mt-1 font-medium">
                       {plant.watering_label}
                     </p>
                   </div>
 
                   <div className="rounded-xl border p-4">
-                    <p className="text-sm text-muted-foreground">
-                      ความยาก
-                    </p>
-
-                    <p className="mt-1 font-medium">
-                      {plant.difficulty}
-                    </p>
+                    <p className="text-sm text-muted-foreground">ความยาก</p>
+                    <p className="mt-1 font-medium">{plant.difficulty}</p>
                   </div>
 
                   <div className="rounded-xl border p-4">
-                    <p className="text-sm text-muted-foreground">
-                      ขนาด
-                    </p>
-
-                    <p className="mt-1 font-medium">
-                      {plant.size}
-                    </p>
+                    <p className="text-sm text-muted-foreground">ขนาด</p>
+                    <p className="mt-1 font-medium">{plant.size}</p>
                   </div>
                 </div>
               )}
