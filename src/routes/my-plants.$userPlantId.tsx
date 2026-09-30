@@ -54,6 +54,7 @@ function PlantCarePage() {
     waterPlant,
     fertilizePlant,
     getPlantById,
+    updateUserPlantProfile,
   } = useStore();
 
   const up = userPlants.find(
@@ -74,6 +75,20 @@ function PlantCarePage() {
 
   const [pendingTransferLoading, setPendingTransferLoading] =
     useState(true);
+
+  const [editingProfile, setEditingProfile] = useState(false);
+  const [profileNickname, setProfileNickname] = useState("");
+  const [profileDescription, setProfileDescription] = useState("");
+  const [profileFile, setProfileFile] = useState<File | null>(null);
+  const [profilePreview, setProfilePreview] = useState("");
+  const [profileSaving, setProfileSaving] = useState(false);
+
+  useEffect(() => {
+    if (!up) return;
+    setProfileNickname(up.nickname);
+    setProfileDescription(up.description ?? "");
+    setProfilePreview(up.image_url ?? "");
+  }, [up?.id, up?.nickname, up?.description, up?.image_url]);
 
   useEffect(() => {
     if (!up?.plant_instance_id) {
@@ -161,7 +176,57 @@ function PlantCarePage() {
     (l) => l.user_plant_id === up.id,
   );
 
-  const handleTransfer = async () => {
+  const onPickProfileImage = (file: File) => {
+    if (!file.type.startsWith("image/")) {
+      toast.error("กรุณาเลือกไฟล์รูปภาพ");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("รูปภาพต้องมีขนาดไม่เกิน 5 MB");
+      return;
+    }
+    setProfileFile(file);
+    setProfilePreview(URL.createObjectURL(file));
+  };
+
+  const savePlantProfile = async () => {
+    if (!profileNickname.trim()) {
+      toast.error("กรุณาระบุชื่อต้นไม้");
+      return;
+    }
+    try {
+      setProfileSaving(true);
+      let imageUrl = up.image_url ?? null;
+      if (profileFile) {
+        const extension = profileFile.name.split(".").pop()?.toLowerCase() || "jpg";
+        const path = "user-plants/" + up.id + "/" + Date.now() + "-" +
+          Math.random().toString(36).slice(2) + "." + extension;
+        const { error: uploadError } = await supabase.storage
+          .from("plant-images")
+          .upload(path, profileFile, { cacheControl: "3600", upsert: false,
+            ...(profileFile.type ? { contentType: profileFile.type } : {}) });
+        if (uploadError) throw uploadError;
+        const { data: publicData } = supabase.storage.from("plant-images").getPublicUrl(path);
+        if (!publicData.publicUrl) throw new Error("ไม่สามารถสร้าง URL รูปภาพได้");
+        imageUrl = publicData.publicUrl;
+      }
+      await updateUserPlantProfile(up.id, {
+        nickname: profileNickname,
+        description: profileDescription,
+        image_url: imageUrl,
+      });
+      setProfileFile(null);
+      setEditingProfile(false);
+      toast.success("บันทึกข้อมูลต้นไม้แล้ว");
+    } catch (error) {
+      console.error("SAVE PLANT PROFILE ERROR:", error);
+      toast.error(error instanceof Error ? error.message : "บันทึกข้อมูลต้นไม้ไม่สำเร็จ");
+    } finally {
+      setProfileSaving(false);
+    }
+  };
+
+  const handleTransfer = async {
     const email = transferEmail.trim().toLowerCase();
 
     if (!email) {
@@ -279,7 +344,60 @@ function PlantCarePage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center gap-3">
+      <section className="card-soft space-y-4 border border-border/60 p-4">
+        <div className="flex items-start gap-3">
+          <img src={up.image_url || plant?.image} alt={up.nickname}
+            className="size-24 shrink-0 rounded-2xl object-cover" />
+          <div className="min-w-0 flex-1">
+            <h1 className="text-2xl font-bold tracking-tight">{up.nickname}</h1>
+            <p className="text-sm text-muted-foreground">{plant?.name}</p>
+            <Badge variant="secondary" className="mt-1">สุขภาพ: {up.health}</Badge>
+          </div>
+        </div>
+        {up.description && <p className="text-sm text-muted-foreground">{up.description}</p>}
+        {!editingProfile ? (
+          <Button type="button" variant="outline" className="w-full rounded-xl"
+            onClick={() => {
+              setProfileNickname(up.nickname);
+              setProfileDescription(up.description ?? "");
+              setProfilePreview(up.image_url ?? "");
+              setProfileFile(null);
+              setEditingProfile(true);
+            }}>
+            แก้ไขข้อมูลต้นไม้
+          </Button>
+        ) : (
+          <div className="space-y-3 rounded-2xl border border-border/60 p-4">
+            <div>
+              <label className="text-sm font-medium">ชื่อต้นไม้</label>
+              <input value={profileNickname} onChange={(e) => setProfileNickname(e.target.value)}
+                className="mt-1 w-full rounded-xl border bg-background px-3 py-2 text-sm outline-none" maxLength={80} />
+            </div>
+            <div>
+              <label className="text-sm font-medium">คำอธิบายของต้นนี้</label>
+              <textarea value={profileDescription} onChange={(e) => setProfileDescription(e.target.value)}
+                className="mt-1 min-h-24 w-full resize-y rounded-xl border bg-background px-3 py-2 text-sm outline-none"
+                maxLength={500} placeholder="เช่น วางไว้ข้างหน้าต่าง ได้รับแสงช่วงเช้า" />
+            </div>
+            <div>
+              <label className="text-sm font-medium">รูปของต้นนี้</label>
+              <input type="file" accept="image/*" className="mt-2 block w-full text-sm"
+                onChange={(e) => { const file = e.target.files?.[0]; if (file) onPickProfileImage(file); e.currentTarget.value = ""; }} />
+              {profilePreview && <img src={profilePreview} alt="ตัวอย่างรูปต้นไม้" className="mt-3 h-48 w-full rounded-2xl object-cover" />}
+            </div>
+            <div className="flex gap-2">
+              <Button type="button" className="flex-1 rounded-xl" disabled={profileSaving}
+                onClick={() => void savePlantProfile()}>
+                {profileSaving ? "กำลังบันทึก..." : "บันทึก"}
+              </Button>
+              <Button type="button" variant="outline" className="rounded-xl" disabled={profileSaving}
+                onClick={() => { setEditingProfile(false); setProfileFile(null); setProfilePreview(up.image_url ?? ""); }}>
+                ยกเลิก
+              </Button>
+            </div>
+          </div>
+        )}
+      </section>
         {plant && (
           <img
             src={plant.image}
