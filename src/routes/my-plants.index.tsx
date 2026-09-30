@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState, LoadingGrid } from "@/components/States";
 import { useStore } from "@/lib/store";
-import { getPlant } from "@/lib/mock-data";
 import { dueLabel, thaiDate } from "@/lib/format";
 import { supabase } from "@/lib/supabase";
 
@@ -48,7 +47,7 @@ type PlantInstanceInfo = {
 };
 
 function MyPlantsPage() {
-  const { userPlants, loading } = useStore();
+  const { userPlants, loading, getPlantById } = useStore();
 
   const [transfers, setTransfers] = useState<PendingTransfer[]>([]);
   const [plantInstances, setPlantInstances] = useState<
@@ -382,7 +381,7 @@ function MyPlantsPage() {
             <div className="space-y-4">
               <div className="grid gap-3 sm:grid-cols-2">
                 {ownedUserPlants.map((up) => {
-                  const p = getPlant(up.plant_id);
+                  const p = getPlantById(up.plant_id);
 
                   return (
                     <div
