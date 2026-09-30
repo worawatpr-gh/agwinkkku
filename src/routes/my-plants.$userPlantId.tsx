@@ -226,7 +226,7 @@ function PlantCarePage() {
     }
   };
 
-  const handleTransfer = async {
+  const handleTransfer = async () => {
     const email = transferEmail.trim().toLowerCase();
 
     if (!email) {
