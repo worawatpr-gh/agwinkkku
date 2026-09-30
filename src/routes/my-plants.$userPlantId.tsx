@@ -12,7 +12,6 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/States";
 import { useStore } from "@/lib/store";
-import { getPlant } from "@/lib/mock-data";
 import { dueLabel, thaiDate, shortDate } from "@/lib/format";
 
 export const Route = createFileRoute("/my-plants/$userPlantId")({
@@ -54,6 +53,7 @@ function PlantCarePage() {
     careLogs,
     waterPlant,
     fertilizePlant,
+    getPlantById,
   } = useStore();
 
   const up = userPlants.find(
@@ -155,7 +155,7 @@ function PlantCarePage() {
     );
   }
 
-  const plant = getPlant(up.plant_id);
+  const plant = getPlantById(up.plant_id);
 
   const logs = careLogs.filter(
     (l) => l.user_plant_id === up.id,
