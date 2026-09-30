@@ -398,32 +398,6 @@ function PlantCarePage() {
           </div>
         )}
       </section>
-        {plant && (
-          <img
-            src={plant.image}
-            alt={plant.name}
-            className="size-20 rounded-2xl object-cover"
-          />
-        )}
-
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">
-            TEST-QR-PAGE-{up.nickname}
-          </h1>
-
-          <p className="text-sm text-muted-foreground">
-            {plant?.name}
-          </p>
-
-          <Badge
-            variant="secondary"
-            className="mt-1"
-          >
-            สุขภาพ: {up.health}
-          </Badge>
-        </div>
-      </div>
-
       {qrToken && (
         <Button
           asChild
