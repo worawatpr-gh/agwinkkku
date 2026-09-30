@@ -85,10 +85,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   { charSet: "utf-8" },
   { name: "viewport", content: "width=device-width, initial-scale=1" },
   { name: "robots", content: "noindex, nofollow" },
-  { title: "AG winkkku — ร้านต้นไม้ในมหาวิทยาลัย" },
+  { title: "AG winkkku — ร้านต้นไม้" },
       {
         name: "description",
-        content: "ร้านต้นไม้สำหรับนักศึกษา ซื้อต้นไม้ ดูแลต้นไม้ และวิเคราะห์ด้วย AI",
+        content: "เลือกซื้อต้นไม้ ดูแลต้นไม้ และวิเคราะห์ด้วย AI",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
