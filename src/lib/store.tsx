@@ -845,6 +845,112 @@ async function getCurrentUserCareLogs(
 
 /**
  * =========================================================
+ * LOAD / SYNC CURRENT USER CART
+ * =========================================================
+ */
+
+async function getCurrentUserCart(
+  userId: string,
+): Promise<CartItem[]> {
+  const {
+    data,
+    error,
+  } = await supabase
+    .from("cart_items")
+    .select("plant_id, quantity")
+    .eq("user_id", userId);
+
+  if (error) {
+    console.error(
+      "CART LOAD ERROR:",
+      error,
+    );
+    return [];
+  }
+
+  return (data ?? []).map(
+    (row) => ({
+      plant_id: row.plant_id,
+      quantity: Math.max(
+        1,
+        Number(row.quantity ?? 1),
+      ),
+    }),
+  );
+}
+
+async function upsertUserCartItem(
+  userId: string,
+  plantId: string,
+  quantity: number,
+): Promise<void> {
+  const {
+    error,
+  } = await supabase
+    .from("cart_items")
+    .upsert(
+      {
+        user_id: userId,
+        plant_id: plantId,
+        quantity: Math.max(1, quantity),
+      },
+      {
+        onConflict:
+          "user_id,plant_id",
+      },
+    );
+
+  if (error) {
+    console.error(
+      "CART SAVE ERROR:",
+      error,
+    );
+    throw error;
+  }
+}
+
+async function removeUserCartItem(
+  userId: string,
+  plantId: string,
+): Promise<void> {
+  const {
+    error,
+  } = await supabase
+    .from("cart_items")
+    .delete()
+    .eq("user_id", userId)
+    .eq("plant_id", plantId);
+
+  if (error) {
+    console.error(
+      "CART DELETE ERROR:",
+      error,
+    );
+    throw error;
+  }
+}
+
+async function clearUserCart(
+  userId: string,
+): Promise<void> {
+  const {
+    error,
+  } = await supabase
+    .from("cart_items")
+    .delete()
+    .eq("user_id", userId);
+
+  if (error) {
+    console.error(
+      "CART CLEAR ERROR:",
+      error,
+    );
+    throw error;
+  }
+}
+
+/**
+ * =========================================================
  * STORE PROVIDER
  * =========================================================
  */
@@ -1028,6 +1134,56 @@ export function StoreProvider({
                 )
               : [];
 
+          const serverCart =
+            appUser?.id
+              ? await getCurrentUserCart(
+                  appUser.id,
+                )
+              : [];
+
+          const localCart =
+            appUser?.id
+              ? normalize(
+                  JSON.parse(
+                    localStorage.getItem(KEY) || "{}",
+                  ) as Partial<State>,
+                ).cart
+              : [];
+
+          const mergedCart = [
+            ...serverCart,
+          ];
+
+          for (const localItem of localCart) {
+            const existing =
+              mergedCart.find(
+                (item) =>
+                  item.plant_id ===
+                  localItem.plant_id,
+              );
+
+            if (existing) {
+              existing.quantity +=
+                localItem.quantity;
+            } else {
+              mergedCart.push(
+                localItem,
+              );
+            }
+          }
+
+          if (appUser?.id && localCart.length > 0) {
+            await Promise.all(
+              mergedCart.map((item) =>
+                upsertUserCartItem(
+                  appUser.id,
+                  item.plant_id,
+                  item.quantity,
+                ),
+              ),
+            );
+          }
+
           const userDiagnoses =
             appUser?.id
               ? await getCurrentUserDiagnoses(
@@ -1071,6 +1227,8 @@ export function StoreProvider({
             (current) => ({
               ...current,
               user: appUser,
+              cart:
+                mergedCart,
               orders:
                 userOrders,
               userPlants:
@@ -1122,6 +1280,7 @@ export function StoreProvider({
                 (current) => ({
                   ...current,
                   user: null,
+                  cart: [],
                   reviews: [],
                   diagnoses: [],
                   orders: [],
@@ -1165,6 +1324,13 @@ export function StoreProvider({
                           )
                         : [];
 
+                    const serverCart =
+                      appUser?.id
+                        ? await getCurrentUserCart(
+                            appUser.id,
+                          )
+                        : [];
+
                     const userDiagnoses =
                       appUser?.id
                         ? await getCurrentUserDiagnoses(
@@ -1204,6 +1370,8 @@ export function StoreProvider({
                         ...current,
                         user:
                           appUser,
+                        cart:
+                          serverCart,
                         orders:
                           userOrders,
                         userPlants:
@@ -1537,43 +1705,60 @@ export function StoreProvider({
       (
         plantId,
         qty = 1,
-      ) =>
-        patch((s) => {
-          const existing =
-            s.cart.find(
-              (c) =>
-                c.plant_id ===
-                plantId,
+      ) => {
+        const userId =
+          state.user?.id;
+
+        const existing =
+          state.cart.find(
+            (c) =>
+              c.plant_id ===
+              plantId,
+          );
+
+        const nextQuantity =
+          (existing?.quantity ?? 0) +
+          qty;
+
+        patch((s) => ({
+          ...s,
+          cart: existing
+            ? s.cart.map(
+                (c) =>
+                  c.plant_id ===
+                  plantId
+                    ? {
+                        ...c,
+                        quantity:
+                          nextQuantity,
+                      }
+                    : c,
+              )
+            : [
+                ...s.cart,
+                {
+                  plant_id:
+                    plantId,
+                  quantity:
+                    qty,
+                },
+              ],
+        }));
+
+        if (userId) {
+          void upsertUserCartItem(
+            userId,
+            plantId,
+            nextQuantity,
+          ).catch((error) => {
+            console.error(
+              "ADD CART SYNC ERROR:",
+              error,
             );
-
-          return {
-            ...s,
-
-            cart: existing
-              ? s.cart.map(
-                  (c) =>
-                    c.plant_id ===
-                    plantId
-                      ? {
-                          ...c,
-                          quantity:
-                            c.quantity +
-                            qty,
-                        }
-                      : c,
-                )
-              : [
-                  ...s.cart,
-                  {
-                    plant_id:
-                      plantId,
-                    quantity:
-                      qty,
-                  },
-                ],
-          };
-        }),
-      [patch],
+          });
+        }
+      },
+      [patch, state.cart, state.user],
     );
 
   const setQty:
@@ -1582,37 +1767,51 @@ export function StoreProvider({
       (
         plantId,
         qty,
-      ) =>
+      ) => {
+        const userId =
+          state.user?.id;
+        const nextQuantity =
+          Math.max(1, qty);
+
         patch((s) => ({
           ...s,
 
-          cart: s.cart
-            .map(
-              (c) =>
-                c.plant_id ===
-                plantId
-                  ? {
-                      ...c,
-                      quantity:
-                        Math.max(
-                          1,
-                          qty,
-                        ),
-                    }
-                  : c,
-            )
-            .filter(
-              (c) =>
-                c.quantity > 0,
-            ),
-        })),
-      [patch],
+          cart: s.cart.map(
+            (c) =>
+              c.plant_id ===
+              plantId
+                ? {
+                    ...c,
+                    quantity:
+                      nextQuantity,
+                  }
+                : c,
+          ),
+        }));
+
+        if (userId) {
+          void upsertUserCartItem(
+            userId,
+            plantId,
+            nextQuantity,
+          ).catch((error) => {
+            console.error(
+              "SET CART SYNC ERROR:",
+              error,
+            );
+          });
+        }
+      },
+      [patch, state.user],
     );
 
   const removeFromCart:
     StoreValue["removeFromCart"] =
     useCallback(
-      (plantId) =>
+      (plantId) => {
+        const userId =
+          state.user?.id;
+
         patch((s) => ({
           ...s,
 
@@ -1621,18 +1820,46 @@ export function StoreProvider({
               c.plant_id !==
               plantId,
           ),
-        })),
-      [patch],
+        }));
+
+        if (userId) {
+          void removeUserCartItem(
+            userId,
+            plantId,
+          ).catch((error) => {
+            console.error(
+              "REMOVE CART SYNC ERROR:",
+              error,
+            );
+          });
+        }
+      },
+      [patch, state.user],
     );
 
   const clearCart =
     useCallback(
-      () =>
+      () => {
+        const userId =
+          state.user?.id;
+
         patch((s) => ({
           ...s,
           cart: [],
-        })),
-      [patch],
+        }));
+
+        if (userId) {
+          void clearUserCart(
+            userId,
+          ).catch((error) => {
+            console.error(
+              "CLEAR CART SYNC ERROR:",
+              error,
+            );
+          });
+        }
+      },
+      [patch, state.user],
     );
 
   const subtotal =
