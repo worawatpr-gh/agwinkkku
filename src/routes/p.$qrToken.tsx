@@ -287,17 +287,17 @@ if (userPlantData) {
 
               {plant && (
                 <div className="mt-6 overflow-hidden rounded-xl border">
-                  {plant.image && (
+                  {(userPlant?.image_url || plant.image) && (
                     <img
-                      src={plant.image}
-                      alt={plant.name}
+                      src={userPlant?.image_url || plant.image}
+                      alt={userPlant?.nickname || plant.name}
                       className="h-64 w-full object-cover"
                     />
                   )}
 
                   <div className="p-4">
                     <h2 className="text-xl font-bold">
-                      {plant.name}
+                      {userPlant?.nickname || plant.name}
                     </h2>
 
                     <p className="mt-1 text-sm italic text-muted-foreground">
@@ -305,7 +305,7 @@ if (userPlantData) {
                     </p>
 
                     <p className="mt-3 text-sm text-muted-foreground">
-                      {plant.description}
+                      {userPlant?.description || plant.description}
                     </p>
                   </div>
                 </div>
