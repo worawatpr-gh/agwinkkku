@@ -161,7 +161,8 @@ function LoginPage() {
             </Link>
           </div>
 
-          <div className="mt-6 text-center text-sm text-muted-foreground">\n            ยังไม่มีบัญชี?{" "}
+          <div className="mt-6 text-center text-sm text-muted-foreground">
+            ยังไม่มีบัญชี?{" "}
             <Link
               to="/register"
               className="font-medium text-primary hover:underline"
