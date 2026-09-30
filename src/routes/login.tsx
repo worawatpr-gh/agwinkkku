@@ -153,7 +153,15 @@ function LoginPage() {
           </form>
 
           <div className="mt-6 text-center text-sm text-muted-foreground">
-            <Link\n              to="/forgot-password"\n              className="font-medium text-primary hover:underline"\n            >\n              ลืมรหัสผ่าน?\n            </Link>\n          </div>\n\n          <div className="mt-6 text-center text-sm text-muted-foreground">\n            ยังไม่มีบัญชี?{" "}
+            <Link
+              to="/forgot-password"
+              className="font-medium text-primary hover:underline"
+            >
+              ลืมรหัสผ่าน?
+            </Link>
+          </div>
+
+          <div className="mt-6 text-center text-sm text-muted-foreground">\n            ยังไม่มีบัญชี?{" "}
             <Link
               to="/register"
               className="font-medium text-primary hover:underline"
