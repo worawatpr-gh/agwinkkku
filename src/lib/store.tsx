@@ -697,6 +697,31 @@ async function getCurrentUserReviews(
  * =========================================================
  */
 
+/**
+ * =========================================================
+ * LOAD CURRENT USER CARE LOGS
+ * =========================================================
+ */
+
+async function getCurrentUserCareLogs(
+  userPlantIds: string[],
+): Promise<CareLog[]> {
+  if (userPlantIds.length === 0) return [];
+
+  const { data, error } = await supabase
+    .from("care_logs")
+    .select("id, user_plant_id, type, created_at, note")
+    .in("user_plant_id", userPlantIds)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("CARE LOGS LOAD ERROR:", error);
+    return [];
+  }
+
+  return (data ?? []) as CareLog[];
+}
+
 async function getCurrentUserDiagnoses(
   userId: string,
 ): Promise<PlantDiagnosis[]> {
@@ -978,6 +1003,13 @@ export function StoreProvider({
                 )
               : [];
 
+          const careLogs =
+            userPlants.length > 0
+              ? await getCurrentUserCareLogs(
+                  userPlants.map((plant) => plant.id),
+                )
+              : [];
+
           const userReviews =
             appUser?.id
               ? await getCurrentUserReviews(
@@ -997,6 +1029,8 @@ export function StoreProvider({
                 userOrders,
               userPlants:
                 userPlants,
+              careLogs:
+                careLogs,
               reviews:
                 userReviews,
               diagnoses:
