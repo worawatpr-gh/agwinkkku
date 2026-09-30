@@ -151,20 +151,6 @@ let userPlantData: UserPlant | null = null;
         console.error("Failed to load user plant:", userPlantError);
       } else if (linkedUserPlants?.[0]) {
         userPlantData = linkedUserPlants[0] as UserPlant;
-      } else if (data.owner_id) {
-        const { data: ownerPlants, error: ownerPlantError } = await supabase
-          .from("user_plants")
-          .select("id, nickname, description, image_url, created_at")
-          .eq("user_id", data.owner_id)
-          .eq("plant_id", data.plant_id)
-          .order("created_at", { ascending: false })
-          .limit(1);
-
-        if (ownerPlantError) {
-          console.error("Failed to load owner plant:", ownerPlantError);
-        } else if (ownerPlants?.[0]) {
-          userPlantData = ownerPlants[0] as UserPlant;
-        }
       }
 
       setUserPlant(userPlantData);
