@@ -119,7 +119,7 @@ const [loading, setLoading] = useState(true);
             size
           `,
         )
-        .eq("id", data.product_id)
+        .eq("id", data.plant_id)
         .maybeSingle();
 
       if (plantError) {
@@ -128,32 +128,53 @@ const [loading, setLoading] = useState(true);
 
       setPlant(plantData);
 
-const { data: userPlantData, error: userPlantError } = await supabase
-  .from("user_plants")
-  .select("id")
-  .eq("plant_instance_id", data.id)
-  .maybeSingle();
+let userPlantData: UserPlant | null = null;
 
-if (userPlantError) {
-  console.error("Failed to load user plant:", userPlantError);
-}
+      const { data: linkedUserPlants, error: userPlantError } = await supabase
+        .from("user_plants")
+        .select("id, nickname, description, image_url, created_at")
+        .eq("plant_instance_id", data.id)
+        .order("created_at", { ascending: false })
+        .limit(1);
 
-if (userPlantData) {
-  const { data: careLogData, error: careLogError } = await supabase
-    .from("care_logs")
-    .select("id, type, created_at, note")
-    .eq("user_plant_id", userPlantData.id)
-    .order("created_at", { ascending: false });
+      if (userPlantError) {
+        console.error("Failed to load user plant:", userPlantError);
+      } else if (linkedUserPlants?.[0]) {
+        userPlantData = linkedUserPlants[0] as UserPlant;
+      } else if (data.owner_id) {
+        const { data: ownerPlants, error: ownerPlantError } = await supabase
+          .from("user_plants")
+          .select("id, nickname, description, image_url, created_at")
+          .eq("user_id", data.owner_id)
+          .eq("plant_id", data.plant_id)
+          .order("created_at", { ascending: false })
+          .limit(1);
 
-  if (careLogError) {
-    console.error("Failed to load care history:", careLogError);
-    setCareLogs([]);
-  } else {
-    setCareLogs(careLogData ?? []);
-  }
-} else {
-  setCareLogs([]);
-}
+        if (ownerPlantError) {
+          console.error("Failed to load owner plant:", ownerPlantError);
+        } else if (ownerPlants?.[0]) {
+          userPlantData = ownerPlants[0] as UserPlant;
+        }
+      }
+
+      setUserPlant(userPlantData);
+
+      if (userPlantData) {
+        const { data: careLogData, error: careLogError } = await supabase
+          .from("care_logs")
+          .select("id, type, created_at, note")
+          .eq("user_plant_id", userPlantData.id)
+          .order("created_at", { ascending: false });
+
+        if (careLogError) {
+          console.error("Failed to load care history:", careLogError);
+          setCareLogs([]);
+        } else {
+          setCareLogs(careLogData ?? []);
+        }
+      } else {
+        setCareLogs([]);
+      }
 
       if (data.owner_id) {
         const { data: ownerData, error: ownerError } = await supabase
