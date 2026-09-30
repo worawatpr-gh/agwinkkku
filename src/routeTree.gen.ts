@@ -322,6 +322,8 @@ export interface FileRouteTypes {
     | '/cart'
     | '/checkout'
     | '/login'
+    | '/forgot-password'
+    | '/reset-password'
     | '/orders'
     | '/profile'
     | '/register'
