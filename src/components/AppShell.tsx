@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Home, ShoppingBag, Sprout, Sparkles, User, ShoppingCart, Leaf } from "lucide-react";
+import { Home, ShoppingBag, Sprout, User, ShoppingCart, Leaf } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/lib/store";
 import type { ReactNode } from "react";
@@ -8,7 +8,6 @@ const NAV = [
   { to: "/", label: "หน้าแรก", icon: Home },
   { to: "/shop", label: "ร้านต้นไม้", icon: ShoppingBag },
   { to: "/my-plants", label: "ต้นไม้ของฉัน", icon: Sprout },
-  { to: "/ai", label: "AI", icon: Sparkles },
   { to: "/profile", label: "โปรไฟล์", icon: User },
 ] as const;
 
@@ -25,7 +24,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <span className="flex size-10 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
             <Leaf className="size-5" />
           </span>
-          <span className="text-lg font-bold tracking-tight">Campus Green</span>
+          <span className="text-lg font-bold tracking-tight">AG winkkku</span>
         </Link>
         <nav className="flex flex-1 flex-col gap-1">
           {NAV.filter(({ to }) => to !== "/my-plants" || !!user).map(
@@ -65,7 +64,6 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Link>
           )}
         </nav>
-        <p className="text-xs text-muted-foreground">ร้านต้นไม้ในมหาวิทยาลัย 🌱</p>
       </aside>
 
       <div className="lg:pl-64">

@@ -106,7 +106,7 @@ function StaffSettings() {
           <div className="mb-5">
             <h2 className="font-semibold">ข้อมูลระบบ</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              ข้อมูลพื้นฐานของระบบ Campus Green
+              ข้อมูลพื้นฐานของระบบ AG winkkku
             </p>
           </div>
 
@@ -114,7 +114,7 @@ function StaffSettings() {
             <InfoRow
               icon={Info}
               label="ชื่อระบบ"
-              value="Campus Green"
+              value="AG winkkku"
             />
 
             <InfoRow

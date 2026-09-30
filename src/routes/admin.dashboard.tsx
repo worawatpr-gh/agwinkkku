@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+﻿import { createFileRoute } from "@tanstack/react-router";
 import {
   Activity,
   ArrowDownRight,
@@ -472,7 +472,7 @@ function AdminDashboardPage() {
     <RoleGuard allow={["admin"]}>
       <BackofficeShell
         title="Admin Dashboard"
-        description="ศูนย์ควบคุมระบบ Campus Green"
+        description="ศูนย์ควบคุมระบบ AG winkkku"
         actions={
           <a
             href="/admin/users"
@@ -502,7 +502,7 @@ function AdminDashboardPage() {
 
                 <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
                   ภาพรวมธุรกิจ ผู้ใช้ สินค้า และกิจกรรมสำคัญ
-                  ของ Campus Green ในหน้าเดียว
+                  ของ AG winkkku ในหน้าเดียว
                 </p>
               </div>
 

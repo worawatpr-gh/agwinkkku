@@ -42,9 +42,9 @@ function HomePage() {
   return (
     <main className="mx-auto max-w-7xl px-4 py-8">
       <section className="mb-8">
-        <h1 className="text-3xl font-bold">ต้นไม้ของเรา</h1>
+        <h1 className="text-3xl font-bold">เลือกต้นไม้ที่เหมาะกับคุณ</h1>
         <p className="mt-2 text-muted-foreground">
-          เลือกต้นไม้ที่มีอยู่ในระบบของเรา
+          ค้นหาและเลือกต้นไม้ที่เหมาะกับพื้นที่และการดูแลของคุณ
         </p>
       </section>
 
@@ -54,9 +54,9 @@ function HomePage() {
         <ErrorState message={error} />
       ) : plants.length === 0 ? (
         <EmptyState
-          title="ยังไม่มีต้นไม้ที่เปิดขาย"
-          description="ขณะนี้ยังไม่มีต้นไม้ที่เปิดขายในระบบ"
-          icon={<span aria-hidden="true">🌱</span>}
+          title="ยังไม่มีต้นไม้ที่พร้อมให้เลือก"
+          description="ขณะนี้ยังไม่มีต้นไม้ที่พร้อมให้เลือกในระบบ"
+          icon={<span aria-hidden="true">ต้นไม้</span>}
         />
       ) : (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">

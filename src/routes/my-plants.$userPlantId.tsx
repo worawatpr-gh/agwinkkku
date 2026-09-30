@@ -43,6 +43,14 @@ export const Route = createFileRoute("/my-plants/$userPlantId")({
   component: PlantCarePage,
 });
 
+type AiResult = {
+  detected_plant: string;
+  health: string;
+  problem: string;
+  cause: string;
+  recommendation: string;
+};
+
 type PendingTransfer = {
   id: string;
   plant_instance_id: string;
@@ -97,6 +105,7 @@ function PlantCarePage() {
 
   useEffect(() => {
     if (!up) return;
+
     setProfileNickname(up.nickname);
     setProfileDescription(up.description ?? "");
     setProfilePreview(up.image_url ?? "");
@@ -270,10 +279,13 @@ ${careHistory || "ยังไม่มีประวัติการดู�
 
       const parsed = parseAiResult(response.message);
       setResult(parsed);
+
       toast.success("วิเคราะห์ต้นไม้ต้นนี้สำเร็จ");
     } catch (error) {
       console.error("PLANT AI ERROR:", error);
-      toast.error("ไม่สามารถวิเคราะห์ต้นไม้ได้ กรุณาลองใหม่อีกครั้ง");
+      toast.error(
+        "ไม่สามารถวิเคราะห์ต้นไม้ได้ กรุณาลองใหม่อีกครั้ง",
+      );
     } finally {
       setAnalyzing(false);
     }
@@ -302,11 +314,13 @@ ${careHistory || "ยังไม่มีประวัติการดู�
 
     try {
       setProfileSaving(true);
+
       let imageUrl = up.image_url ?? null;
 
       if (profileFile) {
         const extension =
           profileFile.name.split(".").pop()?.toLowerCase() || "jpg";
+
         const path =
           "user-plants/" +
           up.id +
@@ -317,24 +331,30 @@ ${careHistory || "ยังไม่มีประวัติการดู�
           "." +
           extension;
 
-        const { error: uploadError } = await supabase.storage
-          .from("plant-images")
-          .upload(path, profileFile, {
-            cacheControl: "3600",
-            upsert: false,
-            ...(profileFile.type
-              ? { contentType: profileFile.type }
-              : {}),
-          });
+        const { error: uploadError } =
+          await supabase.storage
+            .from("plant-images")
+            .upload(path, profileFile, {
+              cacheControl: "3600",
+              upsert: false,
+              ...(profileFile.type
+                ? { contentType: profileFile.type }
+                : {}),
+            });
 
-        if (uploadError) throw uploadError;
+        if (uploadError) {
+          throw uploadError;
+        }
 
-        const { data: publicData } = supabase.storage
-          .from("plant-images")
-          .getPublicUrl(path);
+        const { data: publicData } =
+          supabase.storage
+            .from("plant-images")
+            .getPublicUrl(path);
 
         if (!publicData.publicUrl) {
-          throw new Error("ไม่สามารถสร้าง URL รูปภาพได้");
+          throw new Error(
+            "ไม่สามารถสร้าง URL รูปภาพได้",
+          );
         }
 
         imageUrl = publicData.publicUrl;
@@ -348,9 +368,14 @@ ${careHistory || "ยังไม่มีประวัติการดู�
 
       setProfileFile(null);
       setEditingProfile(false);
+
       toast.success("บันทึกข้อมูลต้นไม้แล้ว");
     } catch (error) {
-      console.error("SAVE PLANT PROFILE ERROR:", error);
+      console.error(
+        "SAVE PLANT PROFILE ERROR:",
+        error,
+      );
+
       toast.error(
         error instanceof Error
           ? error.message
@@ -491,10 +516,15 @@ ${careHistory || "ยังไม่มีประวัติการดู�
             <h1 className="text-2xl font-bold tracking-tight">
               {up.nickname}
             </h1>
+
             <p className="text-sm text-muted-foreground">
               {plant?.name}
             </p>
-            <Badge variant="secondary" className="mt-1">
+
+            <Badge
+              variant="secondary"
+              className="mt-1"
+            >
               สุขภาพ: {up.health}
             </Badge>
           </div>
@@ -513,8 +543,12 @@ ${careHistory || "ยังไม่มีประวัติการดู�
             className="w-full rounded-xl"
             onClick={() => {
               setProfileNickname(up.nickname);
-              setProfileDescription(up.description ?? "");
-              setProfilePreview(up.image_url ?? "");
+              setProfileDescription(
+                up.description ?? "",
+              );
+              setProfilePreview(
+                up.image_url ?? "",
+              );
               setProfileFile(null);
               setEditingProfile(true);
             }}
@@ -524,20 +558,34 @@ ${careHistory || "ยังไม่มีประวัติการดู�
         ) : (
           <div className="space-y-3 rounded-2xl border border-border/60 p-4">
             <div>
-              <label className="text-sm font-medium">ชื่อต้นไม้</label>
+              <label className="text-sm font-medium">
+                ชื่อต้นไม้
+              </label>
+
               <input
                 value={profileNickname}
-                onChange={(event) => setProfileNickname(event.target.value)}
+                onChange={(event) =>
+                  setProfileNickname(
+                    event.target.value,
+                  )
+                }
                 className="mt-1 w-full rounded-xl border bg-background px-3 py-2 text-sm outline-none"
                 maxLength={80}
               />
             </div>
 
             <div>
-              <label className="text-sm font-medium">คำอธิบายของต้นนี้</label>
+              <label className="text-sm font-medium">
+                คำอธิบายของต้นนี้
+              </label>
+
               <textarea
                 value={profileDescription}
-                onChange={(event) => setProfileDescription(event.target.value)}
+                onChange={(event) =>
+                  setProfileDescription(
+                    event.target.value,
+                  )
+                }
                 className="mt-1 min-h-24 w-full resize-y rounded-xl border bg-background px-3 py-2 text-sm outline-none"
                 maxLength={500}
                 placeholder="เช่น วางไว้ข้างหน้าต่าง ได้รับแสงช่วงเช้า"
@@ -545,17 +593,26 @@ ${careHistory || "ยังไม่มีประวัติการดู�
             </div>
 
             <div>
-              <label className="text-sm font-medium">รูปของต้นนี้</label>
+              <label className="text-sm font-medium">
+                รูปของต้นนี้
+              </label>
+
               <input
                 type="file"
                 accept="image/*"
                 className="mt-2 block w-full text-sm"
                 onChange={(event) => {
-                  const file = event.target.files?.[0];
-                  if (file) onPickProfileImage(file);
+                  const file =
+                    event.target.files?.[0];
+
+                  if (file) {
+                    onPickProfileImage(file);
+                  }
+
                   event.currentTarget.value = "";
                 }}
               />
+
               {profilePreview && (
                 <img
                   src={profilePreview}
@@ -570,10 +627,15 @@ ${careHistory || "ยังไม่มีประวัติการดู�
                 type="button"
                 className="flex-1 rounded-xl"
                 disabled={profileSaving}
-                onClick={() => void savePlantProfile()}
+                onClick={() =>
+                  void savePlantProfile()
+                }
               >
-                {profileSaving ? "กำลังบันทึก..." : "บันทึก"}
+                {profileSaving
+                  ? "กำลังบันทึก..."
+                  : "บันทึก"}
               </Button>
+
               <Button
                 type="button"
                 variant="outline"
@@ -582,7 +644,9 @@ ${careHistory || "ยังไม่มีประวัติการดู�
                 onClick={() => {
                   setEditingProfile(false);
                   setProfileFile(null);
-                  setProfilePreview(up.image_url ?? "");
+                  setProfilePreview(
+                    up.image_url ?? "",
+                  );
                 }}
               >
                 ยกเลิก
@@ -597,8 +661,12 @@ ${careHistory || "ยังไม่มีประวัติการดู�
           <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
             <Sparkles className="size-5" />
           </span>
+
           <div>
-            <h2 className="font-semibold">AI วิเคราะห์ต้นนี้</h2>
+            <h2 className="font-semibold">
+              AI วิเคราะห์ต้นนี้
+            </h2>
+
             <p className="text-sm text-muted-foreground">
               AI จะใช้รูปภาพร่วมกับข้อมูลและประวัติการดูแลของต้นนี้โดยเฉพาะ
             </p>
@@ -620,10 +688,13 @@ ${careHistory || "ยังไม่มีประวัติการดู�
           capture="environment"
           className="hidden"
           onChange={(event) => {
-            const file = event.target.files?.[0];
+            const file =
+              event.target.files?.[0];
+
             if (file) {
               void onPickAiImage(file);
             }
+
             event.currentTarget.value = "";
           }}
         />
@@ -632,10 +703,15 @@ ${careHistory || "ยังไม่มีประวัติการดู�
           type="button"
           className="w-full rounded-xl"
           disabled={analyzing}
-          onClick={() => inputRef.current?.click()}
+          onClick={() =>
+            inputRef.current?.click()
+          }
         >
           <Camera className="size-4" />
-          {analyzing ? "กำลังวิเคราะห์ต้นนี้…" : "📷 ถ่ายรูปเพื่อวิเคราะห์"}
+
+          {analyzing
+            ? "กำลังวิเคราะห์ต้นนี้…"
+            : "📷 ถ่ายรูปเพื่อวิเคราะห์"}
         </Button>
 
         {analyzing && (
@@ -647,14 +723,34 @@ ${careHistory || "ยังไม่มีประวัติการดู�
         {result && (
           <div className="space-y-3 rounded-2xl border border-border/60 bg-background p-4">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="font-semibold">ผลการวิเคราะห์</h3>
-              <Badge variant="secondary">สุขภาพ: {result.health}</Badge>
+              <h3 className="font-semibold">
+                ผลการวิเคราะห์
+              </h3>
+
+              <Badge variant="secondary">
+                สุขภาพ: {result.health}
+              </Badge>
             </div>
 
-            <Row label="ต้นไม้ที่ตรวจพบ" value={result.detected_plant} />
-            <Row label="ปัญหาที่พบ" value={result.problem} />
-            <Row label="สาเหตุจากภาพและประวัติ" value={result.cause} />
-            <Row label="คำแนะนำสำหรับต้นนี้" value={result.recommendation} />
+            <Row
+              label="ต้นไม้ที่ตรวจพบ"
+              value={result.detected_plant}
+            />
+
+            <Row
+              label="ปัญหาที่พบ"
+              value={result.problem}
+            />
+
+            <Row
+              label="สาเหตุจากภาพและประวัติ"
+              value={result.cause}
+            />
+
+            <Row
+              label="คำแนะนำสำหรับต้นนี้"
+              value={result.recommendation}
+            />
 
             <Button
               type="button"
@@ -667,10 +763,19 @@ ${careHistory || "ยังไม่มีประวัติการดู�
                     image,
                     ...result,
                   });
-                  toast.success("บันทึกผลการวิเคราะห์ของต้นนี้แล้ว");
+
+                  toast.success(
+                    "บันทึกผลการวิเคราะห์ของต้นนี้แล้ว",
+                  );
                 } catch (error) {
-                  console.error("SAVE PLANT DIAGNOSIS ERROR:", error);
-                  toast.error("ไม่สามารถบันทึกผลการวิเคราะห์ได้");
+                  console.error(
+                    "SAVE PLANT DIAGNOSIS ERROR:",
+                    error,
+                  );
+
+                  toast.error(
+                    "ไม่สามารถบันทึกผลการวิเคราะห์ได้",
+                  );
                 }
               }}
             >
@@ -683,7 +788,10 @@ ${careHistory || "ยังไม่มีประวัติการดู�
       {qrToken && (
         <section className="card-soft space-y-4 border border-border/60 p-4">
           <div>
-            <h2 className="font-semibold">QR ของต้นไม้นี้</h2>
+            <h2 className="font-semibold">
+              QR ของต้นไม้นี้
+            </h2>
+
             <p className="mt-1 text-sm text-muted-foreground">
               สแกนเพื่อเปิดข้อมูลและประวัติการดูแลของต้นนี้
             </p>
@@ -695,7 +803,11 @@ ${careHistory || "ยังไม่มีประวัติการดู�
               size={220}
               level="M"
               includeMargin
-              aria-label={`QR ของ ${up.nickname || p.name}`}
+              aria-label={`QR ของ ${
+                up.nickname ||
+                plant?.name ||
+                "ต้นไม้"
+              }`}
             />
           </div>
 
@@ -838,7 +950,9 @@ ${careHistory || "ยังไม่มีประวัติการดู�
               type="email"
               value={transferEmail}
               onChange={(e) =>
-                setTransferEmail(e.target.value)
+                setTransferEmail(
+                  e.target.value,
+                )
               }
               placeholder="อีเมลของผู้รับโอน"
               disabled={transferLoading}
@@ -1041,7 +1155,9 @@ ${careHistory || "ยังไม่มีประวัติการดู�
       <section className="card-soft space-y-3 border border-border/60 p-4">
         <div className="flex items-center gap-2">
           <History className="size-4 text-primary" />
-          <h2 className="font-semibold">ประวัติ AI ของต้นนี้</h2>
+          <h2 className="font-semibold">
+            ประวัติ AI ของต้นนี้
+          </h2>
         </div>
 
         {plantDiagnoses.length === 0 ? (
@@ -1062,19 +1178,35 @@ ${careHistory || "ยังไม่มีประวัติการดู�
                     className="mb-3 max-h-48 w-full rounded-xl object-cover"
                   />
                 )}
+
                 <div className="flex items-start justify-between gap-2">
-                  <p className="font-medium">{diagnosis.detected_plant}</p>
-                  <Badge variant="secondary">{diagnosis.health}</Badge>
+                  <p className="font-medium">
+                    {diagnosis.detected_plant}
+                  </p>
+
+                  <Badge variant="secondary">
+                    {diagnosis.health}
+                  </Badge>
                 </div>
+
                 <p className="mt-2 text-sm">
-                  <span className="font-medium">ปัญหา:</span> {diagnosis.problem}
+                  <span className="font-medium">
+                    ปัญหา:
+                  </span>{" "}
+                  {diagnosis.problem}
                 </p>
+
                 <p className="mt-1 text-sm">
-                  <span className="font-medium">คำแนะนำ:</span>{" "}
+                  <span className="font-medium">
+                    คำแนะนำ:
+                  </span>{" "}
                   {diagnosis.recommendation}
                 </p>
+
                 <p className="mt-2 text-xs text-muted-foreground">
-                  {formatDate(diagnosis.created_at)}
+                  {formatDate(
+                    diagnosis.created_at,
+                  )}
                 </p>
               </article>
             ))}
@@ -1122,12 +1254,21 @@ function fileToDataUrl(file: File): Promise<string> {
       if (typeof reader.result === "string") {
         resolve(reader.result);
       } else {
-        reject(new Error("ไม่สามารถอ่านรูปภาพได้"));
+        reject(
+          new Error(
+            "ไม่สามารถอ่านรูปภาพได้",
+          ),
+        );
       }
     };
 
     reader.onerror = () => {
-      reject(reader.error ?? new Error("ไม่สามารถอ่านรูปภาพได้"));
+      reject(
+        reader.error ??
+          new Error(
+            "ไม่สามารถอ่านรูปภาพได้",
+          ),
+      );
     };
 
     reader.readAsDataURL(file);
@@ -1141,29 +1282,58 @@ function parseAiResult(message: string): AiResult {
     .replace(/\s*```$/i, "")
     .trim();
 
-  const parsed = JSON.parse(cleaned) as Partial<AiResult>;
+  const parsed =
+    JSON.parse(cleaned) as Partial<AiResult>;
 
   return {
-    detected_plant: parsed.detected_plant ?? "ไม่สามารถระบุได้",
-    health: parsed.health ?? "ไม่สามารถประเมินได้",
-    problem: parsed.problem ?? "ไม่สามารถประเมินได้",
-    cause: parsed.cause ?? "ไม่สามารถประเมินได้",
-    recommendation: parsed.recommendation ?? "ไม่สามารถให้คำแนะนำได้",
+    detected_plant:
+      parsed.detected_plant ??
+      "ไม่สามารถระบุได้",
+
+    health:
+      parsed.health ??
+      "ไม่สามารถประเมินได้",
+
+    problem:
+      parsed.problem ??
+      "ไม่สามารถประเมินได้",
+
+    cause:
+      parsed.cause ??
+      "ไม่สามารถประเมินได้",
+
+    recommendation:
+      parsed.recommendation ??
+      "ไม่สามารถให้คำแนะนำได้",
   };
 }
 
 function formatDate(value: string): string {
-  return new Intl.DateTimeFormat("th-TH", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(new Date(value));
+  return new Intl.DateTimeFormat(
+    "th-TH",
+    {
+      dateStyle: "medium",
+      timeStyle: "short",
+    },
+  ).format(new Date(value));
 }
 
-function Row({ label, value }: { label: string; value: string }) {
+function Row({
+  label,
+  value,
+}: {
+  label: string;
+  value: string;
+}) {
   return (
     <div className="space-y-0.5">
-      <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="text-sm">{value}</p>
+      <p className="text-xs text-muted-foreground">
+        {label}
+      </p>
+
+      <p className="text-sm">
+        {value}
+      </p>
     </div>
   );
 }

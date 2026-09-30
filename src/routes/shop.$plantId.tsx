@@ -28,8 +28,8 @@ export const Route = createFileRoute("/shop/$plantId")({
 }),
   head: () => ({
   meta: [
-    { title: "รายละเอียดต้นไม้ — Campus Green" },
-    { name: "description", content: "รายละเอียดและคู่มือการดูแลต้นไม้ — Campus Green" },
+    { title: "รายละเอียดต้นไม้ — AG winkkku" },
+    { name: "description", content: "รายละเอียดและคู่มือการดูแลต้นไม้ — AG winkkku" },
   ],
 }),
   errorComponent: () => <ErrorState message="โหลดข้อมูลต้นไม้ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง" />,

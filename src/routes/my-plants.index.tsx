@@ -12,19 +12,19 @@ import { supabase } from "@/lib/supabase";
 export const Route = createFileRoute("/my-plants/")({
   head: () => ({
     meta: [
-      { title: "ต้นไม้ของฉัน — Campus Green" },
+      { title: "ต้นไม้ของฉัน — AG winkkku" },
       {
         name: "description",
         content:
-          "ติดตามสุขภาพต้นไม้ วันรดน้ำล่าสุด และวันรดน้ำครั้งถัดไปของต้นไม้ทุกต้นของคุณ",
+          "ดูแลและติดตามต้นไม้ที่คุณซื้อจาก AG winkkku พร้อมติดตามสุขภาพ การรดน้ำ และประวัติการดูแล",
       },
       {
         property: "og:title",
-        content: "ต้นไม้ของฉัน — Campus Green",
+        content: "ต้นไม้ของฉัน — AG winkkku",
       },
       {
         property: "og:description",
-        content: "ติดตามสุขภาพและตารางดูแลต้นไม้ของคุณ",
+        content: "ดูแลและติดตามต้นไม้ของคุณหลังการซื้อ",
       },
     ],
   }),
@@ -272,7 +272,7 @@ function MyPlantsPage() {
                       );
 
                     const plant = instance
-                      ? getPlant(instance.plant_id)
+                      ? getPlantById(instance.plant_id)
                       : undefined;
 
                     const isProcessing =
@@ -364,15 +364,15 @@ function MyPlantsPage() {
           {ownedUserPlants.length === 0 ? (
             <EmptyState
               icon={<Sprout className="size-6" />}
-              title="ยังไม่มีต้นไม้ในคอลเลกชัน"
-              description="เลือกซื้อต้นไม้สักต้น แล้วเราจะช่วยเตือนคุณดูแลมันเอง"
+              title="ยังไม่มีต้นไม้ของคุณ"
+              description="เลือกซื้อต้นไม้จาก AG winkkku แล้วเริ่มดูแลต้นไม้ของคุณได้ทันที"
               action={
                 <Button
                   asChild
                   className="rounded-xl"
                 >
                   <Link to="/shop">
-                    ไปที่ร้านต้นไม้
+                    เลือกซื้อต้นไม้
                   </Link>
                 </Button>
               }
@@ -390,8 +390,8 @@ function MyPlantsPage() {
                     >
                       {p && (
                         <img
-                          src={p.image}
-                          alt={p.name}
+                          src={up.image_url ?? p.image}
+                          alt={up.nickname || p.name}
                           loading="lazy"
                           className="size-24 rounded-2xl object-cover"
                         />

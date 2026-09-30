@@ -387,7 +387,7 @@ function mapSystemSettings(
 
     storeName:
       row.store_name ??
-      "Campus Green",
+      "AG winkkku",
 
     storeLocation:
       row.store_location ??
@@ -712,25 +712,6 @@ async function getCurrentUserReviews(
  * =========================================================
  */
 
-async function getCurrentUserCareLogs(
-  userPlantIds: string[],
-): Promise<CareLog[]> {
-  if (userPlantIds.length === 0) return [];
-
-  const { data, error } = await supabase
-    .from("care_logs")
-    .select("id, user_plant_id, type, created_at, note")
-    .in("user_plant_id", userPlantIds)
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    console.error("CARE LOGS LOAD ERROR:", error);
-    return [];
-  }
-
-  return (data ?? []) as CareLog[];
-}
-
 async function getCurrentUserDiagnoses(
   userId: string,
 ): Promise<PlantDiagnosis[]> {
@@ -810,6 +791,55 @@ async function getCurrentUserPlants(
 
   return (
     (plantRows ?? []) as UserPlant[]
+  );
+}
+
+/**
+ * =========================================================
+ * LOAD CURRENT USER CARE LOGS
+ * =========================================================
+ */
+
+async function getCurrentUserCareLogs(
+  userPlantIds: string[],
+): Promise<CareLog[]> {
+  if (userPlantIds.length === 0) {
+    return [];
+  }
+
+  const {
+    data: careRows,
+    error: careError,
+  } = await supabase
+    .from("care_logs")
+    .select(
+      "id, user_plant_id, type, created_at, note",
+    )
+    .in("user_plant_id", userPlantIds)
+    .order("created_at", {
+      ascending: false,
+    });
+
+  if (careError) {
+    console.error(
+      "CARE LOGS LOAD ERROR:",
+      careError,
+    );
+
+    return [];
+  }
+
+  return (careRows ?? []).map(
+    (row) => ({
+      id: row.id,
+      user_plant_id:
+        row.user_plant_id,
+      type: row.type,
+      created_at:
+        row.created_at,
+      note:
+        row.note ?? undefined,
+    }),
   );
 }
 
@@ -1026,6 +1056,13 @@ export function StoreProvider({
                 )
               : [];
 
+          const userCareLogs =
+            await getCurrentUserCareLogs(
+              userPlants.map(
+                (up) => up.id,
+              ),
+            );
+
           if (!mounted) {
             return;
           }
@@ -1038,12 +1075,12 @@ export function StoreProvider({
                 userOrders,
               userPlants:
                 userPlants,
-              careLogs:
-                careLogs,
               reviews:
                 userReviews,
               diagnoses:
                 userDiagnoses,
+              careLogs:
+                userCareLogs,
             }),
           );
         } catch (error) {
@@ -1089,6 +1126,7 @@ export function StoreProvider({
                   diagnoses: [],
                   orders: [],
                   userPlants: [],
+                  careLogs: [],
                 }),
               );
             }
@@ -1148,6 +1186,13 @@ export function StoreProvider({
                           )
                         : [];
 
+                    const userCareLogs =
+                      await getCurrentUserCareLogs(
+                        userPlants.map(
+                          (up) => up.id,
+                        ),
+                      );
+
                     if (
                       !mounted
                     ) {
@@ -1167,6 +1212,8 @@ export function StoreProvider({
                           userReviews,
                         diagnoses:
                           userDiagnoses,
+                        careLogs:
+                          userCareLogs,
                       }),
                     );
                   },
@@ -2620,6 +2667,10 @@ return order;
               nickname ||
               plant.name,
 
+            description: null,
+
+            image_url: null,
+
             started_at:
               TODAY,
 
@@ -2659,6 +2710,10 @@ return order;
                 up.plant_id,
               nickname:
                 up.nickname,
+              description:
+                up.description ?? null,
+              image_url:
+                up.image_url ?? null,
               started_at:
                 up.started_at,
               health:
@@ -2700,26 +2755,32 @@ return order;
       ],
     );
 
-  /**
-   * =======================================================
-   * WATER
-   * =======================================================
-   */
-
   const updateUserPlantProfile:
     StoreValue["updateUserPlantProfile"] =
     useCallback(
-      async (userPlantId, profile) => {
+      async (
+        userPlantId,
+        profile,
+      ) => {
         const userId = state.user?.id;
-        if (!userId) throw new Error("กรุณาเข้าสู่ระบบก่อนแก้ไขข้อมูลต้นไม้");
+
+        if (!userId) {
+          throw new Error("กรุณาเข้าสู่ระบบก่อนแก้ไขข้อมูลต้นไม้");
+        }
 
         const existing = state.userPlants.find(
           (item) => item.id === userPlantId && item.user_id === userId,
         );
-        if (!existing) throw new Error("ไม่พบต้นไม้ของคุณ");
+
+        if (!existing) {
+          throw new Error("ไม่พบต้นไม้ของคุณ");
+        }
 
         const nickname = profile.nickname.trim();
-        if (!nickname) throw new Error("กรุณาระบุชื่อต้นไม้");
+
+        if (!nickname) {
+          throw new Error("กรุณาระบุชื่อต้นไม้");
+        }
 
         const { data, error } = await supabase
           .from("user_plants")
@@ -2733,12 +2794,18 @@ return order;
           .select("*")
           .maybeSingle();
 
-        if (error) throw error;
-        if (!data) throw new Error("ไม่สามารถบันทึกข้อมูลต้นไม้ได้");
+        if (error) {
+          console.error("UPDATE USER PLANT PROFILE ERROR:", error);
+          throw error;
+        }
 
-        patch((current) => ({
-          ...current,
-          userPlants: current.userPlants.map((item) =>
+        if (!data) {
+          throw new Error("ไม่สามารถบันทึกข้อมูลต้นไม้ได้");
+        }
+
+        patch((s) => ({
+          ...s,
+          userPlants: s.userPlants.map((item) =>
             item.id === userPlantId
               ? {
                   ...item,
@@ -2753,6 +2820,12 @@ return order;
       [patch, state.user, state.userPlants],
     );
 
+  /**
+   * =======================================================
+   * WATER
+   * =======================================================
+   */
+  
   const waterPlant:
     StoreValue["waterPlant"] =
     useCallback(
@@ -2815,6 +2888,7 @@ return order;
 }
 
 const {
+  data: careLog,
   error: careLogError,
 } = await supabase
   .from("care_logs")
@@ -2824,7 +2898,11 @@ const {
     type: "รดน้ำ",
     created_at: new Date().toISOString(),
     note: "รดน้ำตามรอบ",
-  });
+  })
+  .select(
+    "id, user_plant_id, type, created_at, note",
+  )
+  .single();
 
 if (careLogError) {
   console.error(
@@ -2833,6 +2911,12 @@ if (careLogError) {
   );
 
   throw careLogError;
+}
+
+if (!careLog) {
+  throw new Error(
+    "ไม่สามารถโหลดประวัติการรดน้ำที่เพิ่งบันทึกได้",
+  );
 }
 
 patch((s) => ({
@@ -2856,19 +2940,27 @@ patch((s) => ({
 
           careLogs: [
             {
-              id: `cl-${Date.now()}`,
+              id: careLog.id,
 
               user_plant_id:
-                id,
+                careLog.user_plant_id,
 
               type:
-                "รดน้ำ",
+                careLog.type,
 
               created_at:
-                TODAY,
+                careLog.created_at,
+
+              note:
+                careLog.note ??
+                undefined,
             },
 
-            ...s.careLogs,
+            ...s.careLogs.filter(
+              (log) =>
+                log.id !==
+                careLog.id,
+            ),
           ],
         }));
       },
@@ -3163,6 +3255,9 @@ patch((s) => ({
             image:
               d.image,
 
+            user_plant_id:
+              d.user_plant_id ?? null,
+
             detected_plant:
               d.detected_plant,
 
@@ -3179,7 +3274,7 @@ patch((s) => ({
               d.recommendation,
           })
           .select(
-            "id, user_id, image, detected_plant, health, problem, cause, recommendation, created_at",
+            "id, user_id, user_plant_id, image, detected_plant, health, problem, cause, recommendation, created_at",
           )
           .single();
 
@@ -3200,6 +3295,9 @@ patch((s) => ({
 
             user_id:
               data.user_id,
+
+            user_plant_id:
+              data.user_plant_id ?? undefined,
 
             image:
               data.image ?? "",

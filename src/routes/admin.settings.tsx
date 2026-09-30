@@ -39,7 +39,7 @@ type AdminSettings = {
 };
 
 const DEFAULT_SETTINGS: AdminSettings = {
-  storeName: "Campus Green",
+  storeName: "AG winkkku",
   storeLocation: "มหาวิทยาลัยขอนแก่น",
   contactPhone: "",
   contactEmail: "",
@@ -310,7 +310,7 @@ function AdminSettingsPage() {
     <RoleGuard allow={["admin"]}>
       <BackofficeShell
         title="ตั้งค่าระบบ"
-        description="กำหนดค่าการทำงานของ Campus Green ในระดับผู้ดูแลระบบ"
+        description="กำหนดค่าการทำงานของ AG winkkku ในระดับผู้ดูแลระบบ"
         actions={
           <Button
   size="sm"
@@ -369,7 +369,7 @@ function AdminSettingsPage() {
             <SectionHeader
               icon={Store}
               title="ข้อมูลร้าน"
-              description="ข้อมูลพื้นฐานที่ใช้แสดงในระบบ Campus Green"
+              description="ข้อมูลพื้นฐานที่ใช้แสดงในระบบ AG winkkku"
             />
 
             <div className="grid gap-4 md:grid-cols-2">

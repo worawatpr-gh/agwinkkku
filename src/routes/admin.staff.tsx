@@ -153,7 +153,7 @@ function AdminStaffPage() {
                 </h1>
 
                 <p className="mt-1 text-sm text-muted-foreground">
-                  จัดการบัญชีและสถานะของพนักงาน Campus Green
+                  จัดการบัญชีและสถานะของพนักงาน AG winkkku
                 </p>
               </div>
             </div>
