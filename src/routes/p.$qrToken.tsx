@@ -47,6 +47,14 @@ type Profile = {
   email: string;
 };
 
+type UserPlant = {
+  id: string;
+  nickname: string | null;
+  description: string | null;
+  image_url: string | null;
+  created_at: string;
+};
+
 function PlantIdentityPage() {
   const { qrToken } = Route.useParams();
 
@@ -57,7 +65,9 @@ function PlantIdentityPage() {
 
   const [owner, setOwner] = useState<Profile | null>(null);
 
-const [careLogs, setCareLogs] = useState<
+  const [userPlant, setUserPlant] = useState<UserPlant | null>(null);
+
+  const [careLogs, setCareLogs] = useState<
   {
     id: string;
     type: string;
@@ -66,7 +76,7 @@ const [careLogs, setCareLogs] = useState<
   }[]
 >([]);
 
-const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
