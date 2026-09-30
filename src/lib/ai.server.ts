@@ -74,7 +74,13 @@ export async function runPlantAi(
         throw error;
       }
 
-      await sleep(RETRY_DELAYS_MS[attempt]);
+      const delay = RETRY_DELAYS_MS[attempt];
+
+      if (delay === undefined) {
+        throw error;
+      }
+
+      await sleep(delay);
     }
   }
 }
