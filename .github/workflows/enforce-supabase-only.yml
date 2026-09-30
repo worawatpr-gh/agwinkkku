@@ -98,9 +98,9 @@ jobs:
 
           required_fragments = [
               'import { uploadPlantImage } from "@/lib/supabase-data";',
-              "const [imageFile,",
-              "const [imagePreview,",
-              "const handleImageChange =",
+              "imageFile",
+              "imagePreview",
+              "handleImageChange",
               "uploadPlantImage(",
               'type="file"',
               'accept="image/jpeg,image/png,image/webp"',

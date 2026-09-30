@@ -35,7 +35,7 @@
 | Tailwind CSS   | Styling                              |
 | shadcn/ui      | UI Components                        |
 | Supabase       | Database, Authentication และ Storage |
-| OpenAI         | AI วิเคราะห์รูปต้นไม้                |
+| Google Gemini         | AI วิเคราะห์รูปต้นไม้                |
 | GitHub         | Source Code และ Collaboration        |
 | Vercel         | Deployment                           |
 
@@ -81,7 +81,7 @@ https://agwinkku.vercel.app/
 
 ---
 
-## OpenAI
+## Google Gemini
 
 ใช้สำหรับระบบ AI วิเคราะห์รูปต้นไม้
 
@@ -149,7 +149,7 @@ npm install
 ```env
 VITE_SUPABASE_URL=...
 VITE_SUPABASE_PUBLISHABLE_KEY=...
-OPENAI_API_KEY=...
+GEMINI_API_KEY=...
 ```
 
 > ⚠️ ห้าม Commit ไฟล์ `.env` ขึ้น GitHub
@@ -336,7 +336,7 @@ Server Function
         ↓
 ai.server.ts
         ↓
-OpenAI
+Google Gemini
         ↓
 ผลการวิเคราะห์
         ↓
@@ -345,7 +345,7 @@ OpenAI
 
 ### ⚠️ เรื่องความปลอดภัย
 
-`OPENAI_API_KEY` ต้องอยู่ฝั่ง Server
+`GEMINI_API_KEY` ต้องอยู่ฝั่ง Server
 
 ห้ามเขียน API Key ลงใน React component หรือ Source Code
 
@@ -530,7 +530,7 @@ git push -u origin feature/plant-detail
 
 ```text
 .env
-OPENAI_API_KEY
+GEMINI_API_KEY
 Database password
 Service Role Key
 ```
@@ -669,6 +669,6 @@ src/routes/login.tsx
 * GitHub
 * Vercel
 * Supabase
-* OpenAI
+* Google Gemini
 
 กรุณารักษาโครงสร้างระบบและความปลอดภัยของข้อมูลก่อนการแก้ไขทุกครั้ง

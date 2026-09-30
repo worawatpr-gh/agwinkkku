@@ -1,34 +1,47 @@
-import OpenAI from "openai";
+import { GoogleGenAI } from "@google/genai";
 
 export async function runPlantAi(
   message: string,
   image: string,
 ) {
-  const openai = new OpenAI({
-    apiKey: process.env["OPENAI_API_KEY"],
+  const apiKey = process.env["GEMINI_API_KEY"];
+
+  if (!apiKey) {
+    throw new Error("GEMINI_API_KEY is not configured");
+  }
+
+  const ai = new GoogleGenAI({
+    apiKey,
   });
 
-  const response = await openai.responses.create({
-    model: "gpt-5.6-luna",
-    input: [
+  const imageResponse = await fetch(image);
+
+  if (!imageResponse.ok) {
+    throw new Error("Unable to fetch plant image");
+  }
+
+  const imageArrayBuffer = await imageResponse.arrayBuffer();
+  const base64Image = Buffer.from(imageArrayBuffer).toString("base64");
+
+  const mimeType =
+    imageResponse.headers.get("content-type") || "image/jpeg";
+
+  const response = await ai.models.generateContent({
+    model: "gemini-3.8-flash",
+    contents: [
       {
-        role: "user",
-        content: [
-          {
-            type: "input_text",
-            text: message,
-          },
-          {
-            type: "input_image",
-            image_url: image,
-            detail: "auto",
-          },
-        ],
+        inlineData: {
+          mimeType,
+          data: base64Image,
+        },
+      },
+      {
+        text: message,
       },
     ],
   });
 
   return {
-    message: response.output_text,
+    message: response.text ?? "",
   };
 }
