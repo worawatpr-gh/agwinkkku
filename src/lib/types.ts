@@ -81,6 +81,8 @@ export interface UserPlant {
   plant_id: string;
   plant_instance_id?: string | null;
   nickname: string;
+  description?: string | null;
+  image_url?: string | null;
   started_at: string;
   health: HealthStatus;
   last_watered_at: string;
