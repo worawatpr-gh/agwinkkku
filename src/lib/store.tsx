@@ -141,6 +141,15 @@ interface StoreValue extends State {
     active: boolean,
   ) => void;
 
+  updateUserPlantProfile: (
+    userPlantId: string,
+    profile: {
+      nickname: string;
+      description: string;
+      image_url?: string | null;
+    },
+  ) => Promise<void>;
+
   addUserPlant: (
     plantId: string,
     nickname?: string,
@@ -2697,6 +2706,53 @@ return order;
    * =======================================================
    */
 
+  const updateUserPlantProfile:
+    StoreValue["updateUserPlantProfile"] =
+    useCallback(
+      async (userPlantId, profile) => {
+        const userId = state.user?.id;
+        if (!userId) throw new Error("กรุณาเข้าสู่ระบบก่อนแก้ไขข้อมูลต้นไม้");
+
+        const existing = state.userPlants.find(
+          (item) => item.id === userPlantId && item.user_id === userId,
+        );
+        if (!existing) throw new Error("ไม่พบต้นไม้ของคุณ");
+
+        const nickname = profile.nickname.trim();
+        if (!nickname) throw new Error("กรุณาระบุชื่อต้นไม้");
+
+        const { data, error } = await supabase
+          .from("user_plants")
+          .update({
+            nickname,
+            description: profile.description.trim() || null,
+            image_url: profile.image_url ?? existing.image_url ?? null,
+          })
+          .eq("id", userPlantId)
+          .eq("user_id", userId)
+          .select("*")
+          .maybeSingle();
+
+        if (error) throw error;
+        if (!data) throw new Error("ไม่สามารถบันทึกข้อมูลต้นไม้ได้");
+
+        patch((current) => ({
+          ...current,
+          userPlants: current.userPlants.map((item) =>
+            item.id === userPlantId
+              ? {
+                  ...item,
+                  nickname: data.nickname,
+                  description: data.description ?? null,
+                  image_url: data.image_url ?? null,
+                }
+              : item,
+          ),
+        }));
+      },
+      [patch, state.user, state.userPlants],
+    );
+
   const waterPlant:
     StoreValue["waterPlant"] =
     useCallback(
@@ -3856,6 +3912,8 @@ patch((s) => ({
       setQrActive,
 
       addUserPlant,
+
+      updateUserPlantProfile,
 
       waterPlant,
 
