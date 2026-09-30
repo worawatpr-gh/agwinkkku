@@ -141,11 +141,6 @@ interface StoreValue extends State {
     active: boolean,
   ) => void;
 
-  addUserPlant: (
-    plantId: string,
-    nickname?: string,
-  ) => Promise<UserPlant | null>;
-
   updateUserPlantProfile: (
     userPlantId: string,
     profile: {
@@ -154,6 +149,11 @@ interface StoreValue extends State {
       image_url?: string | null;
     },
   ) => Promise<void>;
+
+  addUserPlant: (
+    plantId: string,
+    nickname?: string,
+  ) => Promise<UserPlant | null>;
 
   waterPlant: (
     userPlantId: string,
@@ -706,6 +706,12 @@ async function getCurrentUserReviews(
  * =========================================================
  */
 
+/**
+ * =========================================================
+ * LOAD CURRENT USER CARE LOGS
+ * =========================================================
+ */
+
 async function getCurrentUserDiagnoses(
   userId: string,
 ): Promise<PlantDiagnosis[]> {
@@ -1033,6 +1039,13 @@ export function StoreProvider({
             appUser?.id
               ? await getCurrentUserPlants(
                   appUser.id,
+                )
+              : [];
+
+          const careLogs =
+            userPlants.length > 0
+              ? await getCurrentUserCareLogs(
+                  userPlants.map((plant) => plant.id),
                 )
               : [];
 
@@ -2812,7 +2825,7 @@ return order;
    * WATER
    * =======================================================
    */
-
+  
   const waterPlant:
     StoreValue["waterPlant"] =
     useCallback(
