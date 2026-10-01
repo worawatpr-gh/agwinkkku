@@ -32,6 +32,7 @@ import type {
   Review,
   UserPlant,
   UserRole,
+  Shop,
 } from "./types";
 
 const KEY = "ag-winkkku-state-v3";
@@ -265,6 +266,7 @@ interface SupabasePlantRow {
   review_count: number;
   sold: number;
   archived: boolean;
+  shop_id: string | null;
 }
 
 interface SupabaseCareRow {
@@ -289,6 +291,40 @@ interface SupabaseSystemSettingsRow {
   maintenance_mode: boolean | null;
   created_at: string;
   updated_at: string;
+}
+
+async function getCurrentUserCart(userId: string): Promise<CartItem[]> {
+  const { data, error } = await supabase
+    .from("cart_items")
+    .select("plant_id,quantity")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: true });
+  if (error) {
+    console.error("CART LOAD ERROR:", error);
+    return [];
+  }
+  return (data ?? []).map((row) => ({
+    plant_id: String(row.plant_id),
+    quantity: Math.max(1, Number(row.quantity ?? 1)),
+  }));
+}
+
+async function upsertUserCartItem(userId: string, plantId: string, quantity: number): Promise<void> {
+  const { error } = await supabase.from("cart_items").upsert(
+    { user_id: userId, plant_id: plantId, quantity: Math.max(1, quantity), updated_at: new Date().toISOString() },
+    { onConflict: "user_id,plant_id" },
+  );
+  if (error) console.error("CART UPSERT ERROR:", error);
+}
+
+async function removeUserCartItem(userId: string, plantId: string): Promise<void> {
+  const { error } = await supabase.from("cart_items").delete().eq("user_id", userId).eq("plant_id", plantId);
+  if (error) console.error("CART REMOVE ERROR:", error);
+}
+
+async function clearUserCart(userId: string): Promise<void> {
+  const { error } = await supabase.from("cart_items").delete().eq("user_id", userId);
+  if (error) console.error("CART CLEAR ERROR:", error);
 }
 
 /**
@@ -351,6 +387,8 @@ function mapSupabasePlants(
       archived: Boolean(
         row.archived ?? false,
       ),
+
+      shop_id: row.shop_id ?? null,
 
       care: {
         plant_id: row.id,
