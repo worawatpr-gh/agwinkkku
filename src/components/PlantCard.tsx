@@ -25,7 +25,7 @@ export function DifficultyBadge({ level }: { level: Plant["difficulty"] }) {
 }
 
 export function PlantCard({ plant, compact = false }: { plant: Plant; compact?: boolean }) {
-  const { addToCart, user } = useStore();
+  const { addToCart } = useStore();
 
   return (
     <div className="group card-soft flex flex-col overflow-hidden border border-border/60 transition-transform duration-200 hover:-translate-y-0.5">
@@ -45,6 +45,11 @@ export function PlantCard({ plant, compact = false }: { plant: Plant; compact?: 
         <Link to="/shop/$plantId" params={{ plantId: plant.id }}>
           <h3 className="line-clamp-1 font-semibold">{plant.name}</h3>
         </Link>
+        {plant.shop_name && (
+          <p className="line-clamp-1 text-xs text-muted-foreground">
+            ร้าน {plant.shop_name}
+          </p>
+        )}
         {!compact && (
           <div className="flex items-center gap-1 text-xs text-muted-foreground">
             <Star className="size-3.5 fill-[var(--warning)] text-[var(--warning)]" />
@@ -60,11 +65,6 @@ export function PlantCard({ plant, compact = false }: { plant: Plant; compact?: 
             className="size-9 rounded-xl"
             aria-label={`เพิ่ม ${plant.name} ลงตะกร้า`}
             onClick={() => {
-              if (!user) {
-                window.location.href = "/login";
-                return;
-              }
-
               addToCart(plant.id);
               toast.success(`เพิ่ม ${plant.name} ลงตะกร้าแล้ว`);
             }}
