@@ -86,6 +86,11 @@ if (!plant) {
           <div>
             <h1 className="text-2xl font-bold tracking-tight">{plant.name}</h1>
             <p className="text-sm italic text-muted-foreground">{plant.scientific_name}</p>
+            {plant.shop_name && (
+              <p className="mt-1 text-sm font-medium text-muted-foreground">
+                ร้าน {plant.shop_name}
+              </p>
+            )}
           </div>
           <span className="text-2xl font-bold text-primary">{thb(plant.price)}</span>
         </div>
