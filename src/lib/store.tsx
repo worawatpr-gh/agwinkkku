@@ -968,7 +968,8 @@ export function StoreProvider({
               rating,
               review_count,
               sold,
-              archived
+              archived,
+              shop_id
             `,
           )
           .eq("archived", false)
@@ -1891,6 +1892,9 @@ export function StoreProvider({
 
             payment_method:
               data.payment_method,
+
+            shop_id:
+              data.shop_id ?? shopIds[0] ?? null,
           };
 
         patch((s) => {
