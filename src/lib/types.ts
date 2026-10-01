@@ -114,6 +114,17 @@ export interface Review {
   author: string;
 }
 
+export interface PlantSubscription {
+  id: string;
+  user_id: string;
+  plan: "free" | "premium";
+  status: "active" | "cancelled" | "expired";
+  started_at: string;
+  expires_at?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface PlantDiagnosis {
   id: string;
   user_id: string;
