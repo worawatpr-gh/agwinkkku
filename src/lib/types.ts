@@ -34,6 +34,7 @@ export interface Plant {
   sold: number;
   archived: boolean;
   shop_id: string | null;
+  shop_name?: string | null;
   care: PlantCareInfo;
 }
 
