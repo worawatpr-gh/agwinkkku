@@ -19,7 +19,7 @@ type PlantInstance = {
 };
 
 function StaffQR() {
-  const { plants } = useStore();
+  const { plants, user, getMyShop } = useStore();\n  const [ownShopId, setOwnShopId] = useState<string | null>(null);
 
   const [plantInstances, setPlantInstances] = useState<PlantInstance[]>([]);
   const [search, setSearch] = useState("");
@@ -56,11 +56,11 @@ function StaffQR() {
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [getMyShop, user?.role]);
 
   const activePlants = useMemo(
-    () => plants.filter((plant) => !plant.archived),
-    [plants],
+    () => plants.filter((plant) => !plant.archived && (user?.role !== "staff" || plant.shop_id === ownShopId)),
+    [plants, ownShopId, user?.role],
   );
 
   const plantMap = useMemo(
