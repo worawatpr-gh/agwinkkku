@@ -434,7 +434,7 @@ function MyPlantPlusPage() {
             ].map(([title, description, Icon, to]) => (
               <Link
                 key={title as string}
-                to={to as string}
+                to={to as "/my-plant-plus/smart-reminder" | "/my-plant-plus/care-plan" | "/my-plant-plus/care-history"}
                 className="relative overflow-hidden rounded-2xl border bg-card p-4 transition hover:border-primary/40 hover:bg-primary/5"
               >
                 <Icon className="size-5 text-primary" />
