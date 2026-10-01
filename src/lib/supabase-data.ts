@@ -19,6 +19,7 @@ interface SupabasePlantRow {
   review_count: number | null;
   sold: number | null;
   archived: boolean | null;
+  shop_id: string | null;
 }
 
 interface SupabaseCareRow {
@@ -51,7 +52,7 @@ export async function uploadPlantImage(file: File, plantId: string): Promise<str
 export async function loadActivePlants(): Promise<Plant[]> {
   const { data, error } = await supabase
     .from("plants")
-    .select("id,name,scientific_name,price,image,category,description,light,watering_frequency_days,watering_label,difficulty,size,stock,rating,review_count,sold,archived")
+    .select("id,name,scientific_name,price,image,category,description,light,watering_frequency_days,watering_label,difficulty,size,stock,rating,review_count,sold,archived,shop_id")
     .eq("archived", false)
     .order("created_at", { ascending: true });
   if (error) throw error;
@@ -86,6 +87,7 @@ export async function loadActivePlants(): Promise<Plant[]> {
       review_count: Number(row.review_count ?? 0),
       sold: Number(row.sold ?? 0),
       archived: Boolean(row.archived),
+      shop_id: row.shop_id ?? null,
       care: {
         plant_id: row.id,
         watering: care?.watering ?? "",
