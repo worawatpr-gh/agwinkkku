@@ -32,6 +32,7 @@ import type {
   Review,
   UserPlant,
   UserRole,
+  Shop,
 } from "./types";
 
 const KEY = "ag-winkkku-state-v3";
@@ -208,6 +209,13 @@ interface StoreValue extends State {
   userId: string,
   status: AppUser["status"],
 ) => Promise<void>;
+
+  getMyShop: () => Promise<Shop | null>;
+  applyForShop: (input: {
+    name: string;
+    description?: string;
+    logo_url?: string;
+  }) => Promise<Shop>;
 }
 
 const StoreContext = createContext<StoreValue | null>(
@@ -262,6 +270,8 @@ interface SupabasePlantRow {
   review_count: number;
   sold: number;
   archived: boolean;
+  shop_id: string | null;
+  shop_name?: string | null;
 }
 
 interface SupabaseCareRow {
@@ -348,6 +358,9 @@ function mapSupabasePlants(
       archived: Boolean(
         row.archived ?? false,
       ),
+
+      shop_id: row.shop_id ?? null,
+      shop_name: row.shop_name ?? null,
 
       care: {
         plant_id: row.id,
@@ -1025,7 +1038,8 @@ export function StoreProvider({
               rating,
               review_count,
               sold,
-              archived
+              archived,
+              shop_id
             `,
           )
           .eq("archived", false)
@@ -1051,6 +1065,37 @@ export function StoreProvider({
             (plant) =>
               plant.id,
           );
+
+        const shopIds = Array.from(
+          new Set(
+            plantsData
+              .map((plant) => plant.shop_id)
+              .filter((id): id is string => Boolean(id)),
+          ),
+        );
+
+        const { data: shopData, error: shopError } = shopIds.length
+          ? await supabase
+              .from("shops")
+              .select("id,name")
+              .in("id", shopIds)
+              .eq("status", "approved")
+          : { data: [], error: null };
+
+        if (shopError) {
+          console.error("PLANT SHOPS LOAD ERROR:", shopError);
+        }
+
+        const shopNameById = new Map(
+          (shopData ?? []).map((shop) => [shop.id, shop.name]),
+        );
+
+        const plantsWithShopNames = plantsData.map((plant) => ({
+          ...plant,
+          shop_name: plant.shop_id
+            ? shopNameById.get(plant.shop_id) ?? null
+            : null,
+        }));
 
         const {
           data: careData,
@@ -1083,7 +1128,7 @@ export function StoreProvider({
 
         const mappedPlants =
           mapSupabasePlants(
-            plantsData as SupabasePlantRow[],
+            plantsWithShopNames as SupabasePlantRow[],
             (careData ??
               []) as SupabaseCareRow[],
           );
@@ -1949,6 +1994,22 @@ export function StoreProvider({
           );
         }
 
+        const shopIds = Array.from(
+          new Set(
+            items.map((item) => getPlantById(item.plant_id)?.shop_id),
+          ),
+        );
+
+        if (
+          shopIds.length !== 1 ||
+          shopIds[0] == null ||
+          items.some((item) => getPlantById(item.plant_id)?.shop_id == null)
+        ) {
+          throw new Error(
+            "ตะกร้าต้องมีสินค้าจากร้านเดียวกันก่อนสั่งซื้อ",
+          );
+        }
+
         const {
           data,
           error,
@@ -2051,6 +2112,9 @@ export function StoreProvider({
 
             payment_method:
               data.payment_method,
+
+            shop_id:
+              data.shop_id ?? shopIds[0] ?? null,
           };
 
         patch((s) => {
@@ -2218,6 +2282,20 @@ return order;
     useCallback(
       async (plant) => {
         try {
+          const { data: sessionData } = await supabase.auth.getUser();
+          const currentUserId = sessionData.user?.id;
+          let shopId: string | null = null;
+
+          if (currentUserId) {
+            const { data: ownShop } = await supabase
+              .from("shops")
+              .select("id,status")
+              .eq("owner_id", currentUserId)
+              .eq("status", "approved")
+              .maybeSingle();
+            shopId = ownShop?.id ?? null;
+          }
+
           const plantData = {
             id: plant.id,
 
@@ -2295,6 +2373,7 @@ return order;
                 plant.archived ??
                   false,
               ),
+            ...(shopId ? { shop_id: shopId } : {}),
           };
 
           const {
@@ -4194,6 +4273,64 @@ patch((s) => ({
     [patch],
   );
 
+  const getMyShop = useCallback(async () => {
+    const { data: authData, error: authError } = await supabase.auth.getUser();
+    if (authError || !authData.user) return null;
+    const { data, error } = await supabase
+      .from("shops")
+      .select("id,owner_id,name,description,logo_url,status,created_at,updated_at")
+      .eq("owner_id", authData.user.id)
+      .maybeSingle();
+    if (error) throw error;
+    return (data ?? null) as import("./types").Shop | null;
+  }, []);
+
+  const applyForShop = useCallback(async (input: { name: string; description?: string; logo_url?: string }) => {
+    const { data: authData, error: authError } = await supabase.auth.getUser();
+    if (authError || !authData.user) throw new Error("กรุณาเข้าสู่ระบบก่อนสมัครเปิดร้าน");
+    const { data: existing } = await supabase
+      .from("shops")
+      .select("id,status")
+      .eq("owner_id", authData.user.id)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (existing?.status === "pending") {
+      throw new Error("คำขอเปิดร้านของคุณกำลังรอการอนุมัติ");
+    }
+    if (existing?.status === "approved") {
+      throw new Error("บัญชีนี้มีร้านที่อนุมัติแล้ว");
+    }
+
+    if (existing?.status === "rejected") {
+      const { data, error } = await supabase
+        .from("shops")
+        .update({
+          name: input.name.trim(),
+          description: input.description?.trim() ?? "",
+          logo_url: input.logo_url?.trim() ?? "",
+          status: "pending",
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", existing.id)
+        .eq("owner_id", authData.user.id)
+        .select("id,owner_id,name,description,logo_url,status,created_at,updated_at")
+        .single();
+      if (error) throw error;
+      return data as import("./types").Shop;
+    }
+
+    const { data, error } = await supabase
+      .from("shops")
+      .insert({ owner_id: authData.user.id, name: input.name.trim(), description: input.description?.trim() ?? "", logo_url: input.logo_url?.trim() ?? "", status: "pending" })
+      .select("id,owner_id,name,description,logo_url,status,created_at,updated_at")
+      .single();
+    if (error) throw error;
+    return data as import("./types").Shop;
+  }, []);
+
+
   /**
    * =======================================================
    * STORE VALUE
@@ -4263,6 +4400,8 @@ patch((s) => ({
       setUserRole,
 
       setUserStatus,
+      getMyShop,
+      applyForShop,
     };
 
   return (
