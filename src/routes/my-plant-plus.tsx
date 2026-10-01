@@ -33,6 +33,7 @@ function MyPlantPlusPage() {
     subscription,
     isPremium,
     activateMyPlantPlus,
+    cancelMyPlantPlus,
     loading,
     userPlants,
     careLogs,
@@ -40,6 +41,7 @@ function MyPlantPlusPage() {
     getPlantById,
   } = useStore();
   const [upgrading, setUpgrading] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
   const now = new Date();
@@ -123,6 +125,22 @@ function MyPlantPlusPage() {
     }
   };
 
+  const cancelDemoPremium = async () => {
+    setCancelling(true);
+    setErrorMessage("");
+
+    try {
+      await cancelMyPlantPlus();
+    } catch (error) {
+      console.error("MY PLANT+ CANCEL ERROR:", error);
+      setErrorMessage(
+        error instanceof Error ? error.message : "ไม่สามารถยกเลิก My Plant+ ได้",
+      );
+    } finally {
+      setCancelling(false);
+    }
+  };
+
   return (
     <RoleGuard allow={["customer"]}>
       <div className="mx-auto max-w-4xl space-y-6">
@@ -158,6 +176,23 @@ function MyPlantPlusPage() {
                       ใช้งานได้ถึง {new Date(subscription.expires_at).toLocaleDateString("th-TH")}
                     </p>
                   )}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="rounded-xl"
+                    disabled={cancelling}
+                    onClick={() => {
+                      const confirmed = window.confirm(
+                        "ยืนยันการยกเลิก My Plant+?\n\nหลังยกเลิก คุณจะกลับไปใช้ My Plants แบบฟรีได้ตามปกติ",
+                      );
+
+                      if (confirmed) {
+                        void cancelDemoPremium();
+                      }
+                    }}
+                  >
+                    {cancelling ? "กำลังยกเลิก..." : "ยกเลิก My Plant+"}
+                  </Button>
                 </div>
               ) : (
                 <Button
