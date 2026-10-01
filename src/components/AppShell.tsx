@@ -87,7 +87,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               >
                 <span
                   className={cn(
-                    "flex size-9 items-center justify-center rounded-xl transition-all",
+                    "relative flex size-9 items-center justify-center rounded-xl transition-all",
                     isActive(to) && "bg-secondary scale-105",
                   )}
                 >
@@ -96,6 +96,30 @@ export function AppShell({ children }: { children: ReactNode }) {
                 {label}
               </Link>
             ),
+          )}
+          {user && (
+            <Link
+              to="/cart"
+              className={cn(
+                "flex flex-1 flex-col items-center gap-1 rounded-xl px-1 py-1.5 text-[11px] font-medium transition-all",
+                isActive("/cart") ? "text-primary" : "text-muted-foreground",
+              )}
+            >
+              <span
+                className={cn(
+                  "relative flex size-9 items-center justify-center rounded-xl transition-all",
+                  isActive("/cart") && "bg-secondary scale-105",
+                )}
+              >
+                <ShoppingCart className="size-5" />
+                {cartCount > 0 && (
+                  <span className="absolute -right-0.5 -top-0.5 min-w-4 rounded-full bg-primary px-1 text-center text-[9px] leading-4 text-primary-foreground">
+                    {cartCount > 99 ? "99+" : cartCount}
+                  </span>
+                )}
+              </span>
+              ตะกร้า
+            </Link>
           )}
         </div>
       </nav>
