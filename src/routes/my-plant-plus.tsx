@@ -465,30 +465,7 @@ function MyPlantPlusPage() {
             </div>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-3">
-            {[
-              ["Smart Reminder", "ปรับเตือนตามพฤติกรรมการดูแล", Bell],
-              ["Personalized Care Plan", "วางแผนดูแลแยกตามต้น", Sprout],
-              ["Detailed Care History", "ดูประวัติและแนวโน้มย้อนหลัง", FileText],
-            ].map(([title, description, Icon]) => (
-              <div
-                key={title as string}
-                className="relative overflow-hidden rounded-2xl border bg-card p-4"
-              >
-                <Icon className="size-5 text-primary" />
-                <h3 className="mt-3 text-sm font-semibold">{title as string}</h3>
-                <p className="mt-1 text-xs text-muted-foreground">{description as string}</p>
-                <span className="mt-3 inline-block text-xs font-medium text-muted-foreground">
-                  {isPremium ? "รวมอยู่ใน My Plant+" : "ฟีเจอร์ Premium"}
-                </span>
-                {!isPremium && (
-                  <div className="absolute inset-0 flex items-center justify-center bg-background/70 backdrop-blur-[2px]">
-                    <Badge variant="secondary" className="rounded-full">🔒 My Plant+</Badge>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
+
         </section>
 
         <section className="rounded-2xl border p-5">
