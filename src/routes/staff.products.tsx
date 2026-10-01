@@ -57,7 +57,11 @@ function StaffProductsPage() {
   const {
     plants,
     savePlant,
+    getMyShop,
+    user,
   } = useStore();
+
+  const [ownShopId, setOwnShopId] = useState<string | null>(null);
 
   const [
     archivedPlants,
@@ -84,6 +88,20 @@ function StaffProductsPage() {
     setIsDialogOpen,
   ] = useState(false);
 
+  useEffect(() => {
+    const loadShop = async () => {
+      try {
+        const shop = await getMyShop();
+        setOwnShopId(shop?.status === "approved" ? shop.id : null);
+      } catch (error) {
+        console.error("LOAD STAFF SHOP ERROR:", error);
+        setOwnShopId(null);
+      }
+    };
+
+    void loadShop();
+  }, [getMyShop]);
+
   /**
    * =======================================================
    * LOAD ARCHIVED PLANTS
@@ -92,6 +110,11 @@ function StaffProductsPage() {
 
   const loadArchivedPlants =
     async () => {
+      if (!ownShopId) {
+        setArchivedPlants([]);
+        return;
+      }
+
       try {
         const {
           data,
@@ -99,7 +122,8 @@ function StaffProductsPage() {
         } = await supabase
           .from("plants")
           .select("*")
-          .eq("archived", true)\n          .eq("shop_id", ownShopId)
+          .eq("archived", true)
+          .eq("shop_id", ownShopId)
           .order("created_at", {
             ascending: true,
           });
@@ -293,6 +317,8 @@ function StaffProductsPage() {
       archivedPlants,
       showArchived,
       search,
+      ownShopId,
+      user?.role,
     ]);
 
   /**
@@ -474,22 +500,21 @@ function StaffProductsPage() {
    * =======================================================
    */
 
-  const activeCount =
-    plants.filter(
-      (plant) =>
-        !plant.archived,
-    ).length;
-
-  const archivedCount =
-    archivedPlants.length;
-
-  const totalStock =
-    plants
-      .filter(
+  const staffPlants = useMemo(
+    () =>
+      plants.filter(
         (plant) =>
-          !plant.archived,
-      )
-      .reduce(
+          !plant.archived &&
+          (user?.role !== "staff" || plant.shop_id === ownShopId),
+      ),
+    [plants, ownShopId, user?.role],
+  );
+
+  const activeCount = staffPlants.length;
+
+  const archivedCount = archivedPlants.length;
+
+  const totalStock = staffPlants.reduce(
         (sum, plant) =>
           sum + plant.stock,
         0,
