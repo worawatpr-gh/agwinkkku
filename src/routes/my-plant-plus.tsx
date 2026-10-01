@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Activity, Bell, Check, Crown, Droplets, FileText, ShieldCheck, Sparkles, Sprout } from "lucide-react";
+import { Activity, Bell, Check, Crown, Droplets, FileText, LockKeyhole, ShieldCheck, Sparkles, Sprout } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { RoleGuard } from "@/components/RoleGuard";
@@ -20,12 +20,12 @@ export const Route = createFileRoute("/my-plant-plus")({
 });
 
 const features = [
-  ["AI วิเคราะห์สุขภาพต้นไม้", "อัปโหลดรูปและรับคำแนะนำเบื้องต้น"],
-  ["Plant Health Report", "สรุปสุขภาพต้นไม้รายสัปดาห์/เดือน"],
-  ["Care Analytics", "วิเคราะห์ความสม่ำเสมอในการดูแล"],
-  ["Smart Reminder", "ปรับการแจ้งเตือนให้เหมาะกับแต่ละต้น"],
-  ["Personalized Care Plan", "แนะนำตารางดูแลเฉพาะต้น"],
-  ["ประวัติการดูแลแบบละเอียด", "ดูข้อมูลและแนวโน้มย้อนหลัง"],
+  ["AI วิเคราะห์สุขภาพต้นไม้", "อัปโหลดรูปและรับคำแนะนำเบื้องต้น", false],
+  ["Plant Health Report", "สรุปสุขภาพต้นไม้รายสัปดาห์/เดือน", true],
+  ["Care Analytics", "วิเคราะห์ความสม่ำเสมอในการดูแล", true],
+  ["Smart Reminder", "ปรับการแจ้งเตือนให้เหมาะกับแต่ละต้น", true],
+  ["Personalized Care Plan", "แนะนำตารางดูแลเฉพาะต้น", true],
+  ["ประวัติการดูแลแบบละเอียด", "ดูข้อมูลและแนวโน้มย้อนหลัง", true],
 ] as const;
 
 function MyPlantPlusPage() {
@@ -214,17 +214,34 @@ function MyPlantPlusPage() {
         </section>
 
         <section className="grid gap-3 sm:grid-cols-2">
-          {features.map(([title, description]) => (
-            <div key={title} className="rounded-2xl border bg-card p-5">
+          {features.map(([title, description, premium]) => (
+            <div
+              key={title}
+              className="relative overflow-hidden rounded-2xl border bg-card p-5"
+            >
               <div className="flex items-start gap-3">
                 <div className="rounded-xl bg-primary/10 p-2 text-primary">
-                  <Check className="size-4" />
+                  {premium && !isPremium ? (
+                    <LockKeyhole className="size-4" />
+                  ) : (
+                    <Check className="size-4" />
+                  )}
                 </div>
                 <div>
-                  <h2 className="font-semibold">{title}</h2>
+                  <div className="flex items-center gap-2">
+                    <h2 className="font-semibold">{title}</h2>
+                    {premium && !isPremium && (
+                      <Badge variant="secondary" className="rounded-full text-[10px]">
+                        Premium
+                      </Badge>
+                    )}
+                  </div>
                   <p className="mt-1 text-sm text-muted-foreground">{description}</p>
                 </div>
               </div>
+              {premium && !isPremium && (
+                <div className="absolute inset-0 bg-background/35 backdrop-blur-[1px]" />
+              )}
             </div>
           ))}
         </section>
@@ -255,20 +272,30 @@ function MyPlantPlusPage() {
               <p className="mt-3 text-2xl font-bold">{wateringCount}</p>
               <p className="text-xs text-muted-foreground">รดน้ำใน 30 วัน</p>
             </div>
-            <div className="rounded-2xl border bg-card p-4">
+            <div className="relative overflow-hidden rounded-2xl border bg-card p-4">
               <Activity className="size-5 text-primary" />
-              <p className="mt-3 text-2xl font-bold">{wateringConsistency}%</p>
+              <p className="mt-3 text-2xl font-bold">{isPremium ? `${wateringConsistency}%` : "🔒"}</p>
               <p className="text-xs text-muted-foreground">ความสม่ำเสมอการรดน้ำ</p>
+              {!isPremium && (
+                <div className="absolute inset-0 flex items-center justify-center bg-background/70 backdrop-blur-[2px]">
+                  <Badge variant="secondary" className="rounded-full">My Plant+</Badge>
+                </div>
+              )}
             </div>
-            <div className="rounded-2xl border bg-card p-4">
+            <div className="relative overflow-hidden rounded-2xl border bg-card p-4">
               <ShieldCheck className="size-5 text-primary" />
-              <p className="mt-3 text-2xl font-bold">{healthyCount}</p>
+              <p className="mt-3 text-2xl font-bold">{isPremium ? healthyCount : "🔒"}</p>
               <p className="text-xs text-muted-foreground">ต้นที่สุขภาพดี</p>
+              {!isPremium && (
+                <div className="absolute inset-0 flex items-center justify-center bg-background/70 backdrop-blur-[2px]">
+                  <Badge variant="secondary" className="rounded-full">My Plant+</Badge>
+                </div>
+              )}
             </div>
           </div>
 
           <div className="grid gap-4 lg:grid-cols-2">
-            <div className="rounded-2xl border bg-card p-5">
+            <div className="relative overflow-hidden rounded-2xl border bg-card p-5">
               <div className="flex items-center gap-2">
                 <Activity className="size-5 text-primary" />
                 <h3 className="font-semibold">Care Analytics</h3>
@@ -277,55 +304,63 @@ function MyPlantPlusPage() {
                 <div>
                   <div className="flex justify-between text-sm">
                     <span>ความสม่ำเสมอการรดน้ำ</span>
-                    <span className="font-semibold">{wateringConsistency}%</span>
+                    <span className="font-semibold">{isPremium ? `${wateringConsistency}%` : "🔒"}</span>
                   </div>
                   <div className="mt-2 h-2 rounded-full bg-muted">
                     <div
                       className="h-2 rounded-full bg-primary transition-all"
-                      style={{ width: `${wateringConsistency}%` }}
+                      style={{ width: isPremium ? `${wateringConsistency}%` : "0%" }}
                     />
                   </div>
                 </div>
                 <div className="grid grid-cols-3 gap-2 text-center text-sm">
                   <div className="rounded-xl bg-muted/50 p-3">
-                    <p className="font-semibold">{wateringCount}</p>
+                    <p className="font-semibold">{isPremium ? wateringCount : "🔒"}</p>
                     <p className="text-xs text-muted-foreground">รดน้ำ</p>
                   </div>
                   <div className="rounded-xl bg-muted/50 p-3">
-                    <p className="font-semibold">{fertilizingCount}</p>
+                    <p className="font-semibold">{isPremium ? fertilizingCount : "🔒"}</p>
                     <p className="text-xs text-muted-foreground">ใส่ปุ๋ย</p>
                   </div>
                   <div className="rounded-xl bg-muted/50 p-3">
-                    <p className="font-semibold">{activeCareDays}</p>
+                    <p className="font-semibold">{isPremium ? activeCareDays : "🔒"}</p>
                     <p className="text-xs text-muted-foreground">วันที่ดูแล</p>
                   </div>
                 </div>
               </div>
+              {!isPremium && (
+                <div className="absolute inset-0 flex items-center justify-center bg-background/70 backdrop-blur-[2px]">
+                  <div className="text-center">
+                    <Badge variant="secondary" className="rounded-full">🔒 My Plant+</Badge>
+                    <p className="mt-2 text-xs text-muted-foreground">อัปเกรดเพื่อดูการวิเคราะห์การดูแล</p>
+                  </div>
+                </div>
+              )}
             </div>
 
-            <div className="rounded-2xl border bg-card p-5">
+            <div className="relative overflow-hidden rounded-2xl border bg-card p-5">
               <div className="flex items-center gap-2">
                 <FileText className="size-5 text-primary" />
                 <h3 className="font-semibold">Plant Health Report</h3>
               </div>
               <div className="mt-4 grid grid-cols-3 gap-2 text-center text-sm">
                 <div className="rounded-xl bg-muted/50 p-3">
-                  <p className="font-semibold">{healthyCount}</p>
+                  <p className="font-semibold">{isPremium ? healthyCount : "🔒"}</p>
                   <p className="text-xs text-muted-foreground">สุขภาพดี</p>
                 </div>
                 <div className="rounded-xl bg-muted/50 p-3">
-                  <p className="font-semibold">{needsCareCount}</p>
+                  <p className="font-semibold">{isPremium ? needsCareCount : "🔒"}</p>
                   <p className="text-xs text-muted-foreground">ต้องดูแล</p>
                 </div>
                 <div className="rounded-xl bg-muted/50 p-3">
-                  <p className="font-semibold">{poorCount}</p>
+                  <p className="font-semibold">{isPremium ? poorCount : "🔒"}</p>
                   <p className="text-xs text-muted-foreground">แย่</p>
                 </div>
               </div>
               <p className="mt-4 text-sm text-muted-foreground">
                 วิเคราะห์จากสถานะต้นไม้และประวัติ AI ในช่วง 30 วันที่ผ่านมา
               </p>
-              {recentDiagnoses.length > 0 ? (
+              {isPremium && recentDiagnoses.length > 0 && (
                 <div className="mt-4 space-y-2">
                   {recentDiagnoses.map((diagnosis) => (
                     <div key={diagnosis.id} className="rounded-xl border p-3">
@@ -339,10 +374,14 @@ function MyPlantPlusPage() {
                     </div>
                   ))}
                 </div>
-              ) : (
-                <p className="mt-4 rounded-xl bg-muted/50 p-3 text-xs text-muted-foreground">
-                  ยังไม่มีผลวิเคราะห์ AI ในช่วง 30 วันที่ผ่านมา
-                </p>
+              )}
+              {!isPremium && (
+                <div className="absolute inset-0 flex items-center justify-center bg-background/70 backdrop-blur-[2px]">
+                  <div className="text-center">
+                    <Badge variant="secondary" className="rounded-full">🔒 My Plant+</Badge>
+                    <p className="mt-2 text-xs text-muted-foreground">อัปเกรดเพื่อดูรายงานสุขภาพแบบละเอียด</p>
+                  </div>
+                </div>
               )}
             </div>
           </div>
