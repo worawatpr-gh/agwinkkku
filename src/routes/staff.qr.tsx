@@ -19,7 +19,8 @@ type PlantInstance = {
 };
 
 function StaffQR() {
-  const { plants, user, getMyShop } = useStore();\n  const [ownShopId, setOwnShopId] = useState<string | null>(null);
+  const { plants, user, getMyShop } = useStore();
+  const [ownShopId, setOwnShopId] = useState<string | null>(null);
 
   const [plantInstances, setPlantInstances] = useState<PlantInstance[]>([]);
   const [search, setSearch] = useState("");
@@ -34,21 +35,53 @@ function StaffQR() {
     const loadPlantInstances = async () => {
       setLoading(true);
 
-      const { data, error } = await supabase
-        .from("plant_instances")
-        .select("id, plant_id, qr_token, status")
-        .order("created_at", { ascending: false });
+      try {
+        const shop = await getMyShop();
 
-      if (!mounted) return;
+        if (!mounted) return;
 
-      if (error) {
-        console.error("Failed to load plant instances:", error);
-        setPlantInstances([]);
-      } else {
-        setPlantInstances(data ?? []);
+        if (!shop || shop.status !== "approved") {
+          setOwnShopId(null);
+          setPlantInstances([]);
+          return;
+        }
+
+        setOwnShopId(shop.id);
+
+        const ownPlantIds = plants
+          .filter((plant) => !plant.archived && plant.shop_id === shop.id)
+          .map((plant) => plant.id);
+
+        if (ownPlantIds.length === 0) {
+          setPlantInstances([]);
+          return;
+        }
+
+        const { data, error } = await supabase
+          .from("plant_instances")
+          .select("id, plant_id, qr_token, status")
+          .in("plant_id", ownPlantIds)
+          .order("created_at", { ascending: false });
+
+        if (!mounted) return;
+
+        if (error) {
+          console.error("Failed to load plant instances:", error);
+          setPlantInstances([]);
+        } else {
+          setPlantInstances(data ?? []);
+        }
+      } catch (error) {
+        console.error("Failed to load staff QR data:", error);
+        if (mounted) {
+          setOwnShopId(null);
+          setPlantInstances([]);
+        }
+      } finally {
+        if (mounted) {
+          setLoading(false);
+        }
       }
-
-      setLoading(false);
     };
 
     void loadPlantInstances();
@@ -56,7 +89,7 @@ function StaffQR() {
     return () => {
       mounted = false;
     };
-  }, [getMyShop, user?.role]);
+  }, [getMyShop, plants, user?.role]);
 
   const activePlants = useMemo(
     () => plants.filter((plant) => !plant.archived && (user?.role !== "staff" || plant.shop_id === ownShopId)),
