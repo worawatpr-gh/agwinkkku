@@ -19,7 +19,7 @@ meta: [
 {
 name: "description",
 content:
-"กรอกข้อมูลผู้ซื้อ เลือกวิธีรับสินค้าและชำระเงินภายในมหาวิทยาลัย",
+"กรอกที่อยู่จัดส่ง เลือกวิธีชำระเงิน และยืนยันคำสั่งซื้อ",
 },
 {
 property: "og:title",
@@ -28,7 +28,7 @@ content: "ชำระเงิน — AG winkkku",
 {
 property: "og:description",
 content:
-"กรอกข้อมูลผู้ซื้อ เลือกวิธีรับสินค้าและชำระเงินภายในมหาวิทยาลัย",
+"กรอกที่อยู่จัดส่ง เลือกวิธีชำระเงิน และยืนยันคำสั่งซื้อ",
 },
 ],
 }),
@@ -72,57 +72,7 @@ useState<"QR Payment" | "เงินสด">("QR Payment");
 const [submitting, setSubmitting] = useState(false);
 const [error, setError] = useState("");
 
-/* =============================================================
-LOAD ORDER SETTINGS
-============================================================= */
-
-useEffect(() => {
-let mounted = true;
-
-const loadSettings = async () => {
-  try {
-    const settings = await getSystemSettings();
-
-    if (!mounted) return;
-
-    if (settings) {
-      setPickupEnabled(settings.pickupEnabled);
-      setDeliveryEnabled(settings.deliveryEnabled);
-
-      /*
-       * เลือกวิธีรับสินค้าเริ่มต้นตามที่ Admin เปิดใช้งาน
-       */
-      if (
-        settings.pickupEnabled &&
-        !settings.deliveryEnabled
-      ) {
-        setDelivery("รับที่ร้าน");
-      } else if (
-        !settings.pickupEnabled &&
-        settings.deliveryEnabled
-      ) {
-        setDelivery("ส่งภายในมหาวิทยาลัย");
-      }
-    }
-  } catch (error) {
-    console.error(
-      "CHECKOUT SETTINGS LOAD ERROR:",
-      error,
-    );
-  } finally {
-    if (mounted) {
-      setSettingsLoading(false);
-    }
-  }
-};
-
-void loadSettings();
-
-return () => {
-  mounted = false;
-};
-
-}, []);
+/* การจัดส่งเป็นแบบจัดส่งถึงที่อยู่ผู้รับเท่านั้น */
 
 const shipping =
 delivery === "ส่งภายในมหาวิทยาลัย" ? 20 : 0;
@@ -147,36 +97,7 @@ const submit = async (e: React.FormEvent) => {
 e.preventDefault();
 
 if (!name.trim() || !phone.trim() || !location.trim()) {
-  setError(
-    "กรุณากรอกชื่อ เบอร์โทร และสถานที่รับสินค้าให้ครบถ้วน",
-  );
-  return;
-}
-
-if (!pickupEnabled && !deliveryEnabled) {
-  setError(
-    "ขณะนี้ร้านยังไม่เปิดช่องทางรับสินค้า กรุณาติดต่อผู้ดูแลระบบ",
-  );
-  return;
-}
-
-if (
-  delivery === "รับที่ร้าน" &&
-  !pickupEnabled
-) {
-  setError(
-    "ขณะนี้ร้านไม่เปิดให้รับสินค้าที่ร้าน",
-  );
-  return;
-}
-
-if (
-  delivery === "ส่งภายในมหาวิทยาลัย" &&
-  !deliveryEnabled
-) {
-  setError(
-    "ขณะนี้ร้านไม่เปิดให้จัดส่งภายในมหาวิทยาลัย",
-  );
+  setError("กรุณากรอกชื่อ เบอร์โทร และที่อยู่จัดส่งให้ครบถ้วน");
   return;
 }
 
@@ -247,49 +168,17 @@ return ( <form onSubmit={submit} className="space-y-5"> <h1 className="text-2xl 
   </section>
 
   {/* =========================================================
-      DELIVERY METHOD
+      DELIVERY
   ========================================================== */}
 
   <section className="card-soft space-y-3 border border-border/60 p-4">
-    <h2 className="font-semibold">
-      วิธีรับสินค้า
-    </h2>
-
-    {settingsLoading ? (
-      <div className="rounded-xl bg-muted px-4 py-3 text-sm text-muted-foreground">
-        กำลังตรวจสอบช่องทางรับสินค้า...
+    <h2 className="font-semibold">วิธีจัดส่ง</h2>
+    <div className="rounded-xl border border-primary/20 bg-primary/5 p-3 text-sm">
+      🚚 จัดส่งถึงที่อยู่ผู้รับ
+      <div className="mt-1 text-xs text-muted-foreground">
+        ค่าจัดส่ง {thb(20)}
       </div>
-    ) : !pickupEnabled && !deliveryEnabled ? (
-      <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
-        ขณะนี้ร้านยังไม่เปิดช่องทางรับสินค้า
-      </div>
-    ) : (
-      <RadioGroup
-        value={delivery}
-        onValueChange={(v) =>
-          setDelivery(
-            v as typeof delivery,
-          )
-        }
-        className="gap-2"
-      >
-        {pickupEnabled && (
-          <Option
-            value="รับที่ร้าน"
-            label="รับที่ร้าน"
-            hint="ฟรี"
-          />
-        )}
-
-        {deliveryEnabled && (
-          <Option
-            value="ส่งภายในมหาวิทยาลัย"
-            label="ส่งภายในมหาวิทยาลัย"
-            hint="+20 ฿"
-          />
-        )}
-      </RadioGroup>
-    )}
+    </div>
   </section>
 
   {/* =========================================================
@@ -304,22 +193,19 @@ return ( <form onSubmit={submit} className="space-y-5"> <h1 className="text-2xl 
     <RadioGroup
       value={payment}
       onValueChange={(v) =>
-        setPayment(
-          v as typeof payment,
-        )
+        setPayment(v as typeof payment)
       }
       className="gap-2"
     >
       <Option
-        value="QR Payment"
-        label="QR Payment"
-        hint="สแกนจ่ายทันที"
+        value="เก็บเงินปลายทาง"
+        label="เก็บเงินปลายทาง"
+        hint="ชำระเมื่อได้รับสินค้า"
       />
-
       <Option
-        value="เงินสด"
-        label="เงินสด"
-        hint="ชำระตอนรับสินค้า"
+        value="โอนเงิน / QR Payment"
+        label="โอนเงิน / QR Payment"
+        hint="ชำระล่วงหน้า"
       />
     </RadioGroup>
   </section>
@@ -393,11 +279,7 @@ return ( <form onSubmit={submit} className="space-y-5"> <h1 className="text-2xl 
 
   <Button
     type="submit"
-    disabled={
-      submitting ||
-      settingsLoading ||
-      (!pickupEnabled && !deliveryEnabled)
-    }
+    disabled={submitting}
     className="h-12 w-full rounded-xl text-base"
   >
     {submitting
