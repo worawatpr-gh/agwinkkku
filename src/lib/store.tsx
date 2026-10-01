@@ -208,6 +208,9 @@ interface StoreValue extends State {
   userId: string,
   status: AppUser["status"],
 ) => Promise<void>;
+
+  getMyShop: () => Promise<import("./types").Shop | null>;
+  applyForShop: (input: { name: string; description?: string; logo_url?: string }) => Promise<import("./types").Shop>;
 }
 
 const StoreContext = createContext<StoreValue | null>(
@@ -1056,6 +1059,10 @@ export function StoreProvider({
                 )
               : [];
 
+          const userCart = appUser?.id
+            ? await getCurrentUserCart(appUser.id)
+            : [];
+
           const userCareLogs =
             await getCurrentUserCareLogs(
               userPlants.map(
@@ -1081,6 +1088,7 @@ export function StoreProvider({
                 userDiagnoses,
               careLogs:
                 userCareLogs,
+              cart: userCart,
             }),
           );
         } catch (error) {
@@ -1991,6 +1999,20 @@ return order;
     useCallback(
       async (plant) => {
         try {
+          const { data: sessionData } = await supabase.auth.getUser();
+          const currentUserId = sessionData.user?.id;
+          let shopId: string | null = null;
+
+          if (currentUserId) {
+            const { data: ownShop } = await supabase
+              .from("shops")
+              .select("id,status")
+              .eq("owner_id", currentUserId)
+              .eq("status", "approved")
+              .maybeSingle();
+            shopId = ownShop?.id ?? null;
+          }
+
           const plantData = {
             id: plant.id,
 
@@ -2068,6 +2090,7 @@ return order;
                 plant.archived ??
                   false,
               ),
+            ...(shopId ? { shop_id: shopId } : {}),
           };
 
           const {
@@ -3967,6 +3990,40 @@ patch((s) => ({
     [patch],
   );
 
+  const getMyShop = useCallback(async () => {
+    const { data: authData, error: authError } = await supabase.auth.getUser();
+    if (authError || !authData.user) return null;
+    const { data, error } = await supabase
+      .from("shops")
+      .select("id,owner_id,name,description,logo_url,status,created_at,updated_at")
+      .eq("owner_id", authData.user.id)
+      .maybeSingle();
+    if (error) throw error;
+    return (data ?? null) as import("./types").Shop | null;
+  }, []);
+
+  const applyForShop = useCallback(async (input: { name: string; description?: string; logo_url?: string }) => {
+    const { data: authData, error: authError } = await supabase.auth.getUser();
+    if (authError || !authData.user) throw new Error("กรุณาเข้าสู่ระบบก่อนสมัครเปิดร้าน");
+    const { data: existing } = await supabase
+      .from("shops")
+      .select("id,status")
+      .eq("owner_id", authData.user.id)
+      .maybeSingle();
+    if (existing) {
+      if (existing.status === "pending") throw new Error("คำขอเปิดร้านของคุณกำลังรอการอนุมัติ");
+      if (existing.status === "approved") throw new Error("บัญชีนี้มีร้านที่อนุมัติแล้ว");
+      throw new Error("บัญชีนี้มีประวัติการสมัครร้านอยู่แล้ว กรุณาติดต่อผู้ดูแลระบบ");
+    }
+    const { data, error } = await supabase
+      .from("shops")
+      .insert({ owner_id: authData.user.id, name: input.name.trim(), description: input.description?.trim() ?? "", logo_url: input.logo_url?.trim() ?? "", status: "pending" })
+      .select("id,owner_id,name,description,logo_url,status,created_at,updated_at")
+      .single();
+    if (error) throw error;
+    return data as import("./types").Shop;
+  }, []);
+
   /**
    * =======================================================
    * STORE VALUE
@@ -4036,6 +4093,8 @@ patch((s) => ({
       setUserRole,
 
       setUserStatus,
+      getMyShop,
+      applyForShop,
     };
 
   return (
