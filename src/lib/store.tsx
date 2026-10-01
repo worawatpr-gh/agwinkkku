@@ -1194,6 +1194,10 @@ export function StoreProvider({
                           )
                         : [];
 
+                    const userCart = appUser?.id
+                      ? await getCurrentUserCart(appUser.id)
+                      : [];
+
                     const userCareLogs =
                       await getCurrentUserCareLogs(
                         userPlants.map(
@@ -1222,6 +1226,8 @@ export function StoreProvider({
                           userDiagnoses,
                         careLogs:
                           userCareLogs,
+                        cart:
+                          userCart,
                       }),
                     );
                   },
