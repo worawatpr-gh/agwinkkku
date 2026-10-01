@@ -1195,29 +1195,23 @@ export function StoreProvider({
                 ).cart
               : [];
 
-          const mergedCart = [
-            ...serverCart,
-          ];
+          // Supabase is the source of truth for an authenticated user's cart.
+          // The previous implementation added localStorage quantities to the
+          // server quantities on every refresh. Because normal cart updates
+          // are already persisted to Supabase, that caused 2 -> 4 -> 8 growth.
+          // Only migrate a legacy local cart when the server cart is empty.
+          let mergedCart = serverCart;
 
-          for (const localItem of localCart) {
-            const existing =
-              mergedCart.find(
-                (item) =>
-                  item.plant_id ===
-                  localItem.plant_id,
-              );
+          if (
+            appUser?.id &&
+            serverCart.length === 0 &&
+            localCart.length > 0
+          ) {
+            mergedCart = localCart.map((item) => ({
+              ...item,
+              quantity: Math.max(1, item.quantity),
+            }));
 
-            if (existing) {
-              existing.quantity +=
-                localItem.quantity;
-            } else {
-              mergedCart.push(
-                localItem,
-              );
-            }
-          }
-
-          if (appUser?.id && localCart.length > 0) {
             await Promise.all(
               mergedCart.map((item) =>
                 upsertUserCartItem(
