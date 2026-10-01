@@ -15,6 +15,7 @@ import {
   Sprout,
   User,
   X,
+  ShoppingCart,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -47,6 +48,8 @@ function ProfilePage() {
     notifications,
     signOut,
     updateProfile,
+    getMyShop,
+    applyForShop,
   } = useStore();
 
   const [editing, setEditing] = useState(false);
