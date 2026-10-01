@@ -301,9 +301,28 @@ ${careHistory || "ยังไม่มีประวัติการดู�
       toast.success("วิเคราะห์ต้นไม้ต้นนี้สำเร็จ");
     } catch (error) {
       console.error("PLANT AI ERROR:", error);
-      toast.error(
-        "ไม่สามารถวิเคราะห์ต้นไม้ได้ กรุณาลองใหม่อีกครั้ง",
-      );
+
+      const errorMessage =
+        error instanceof Error
+          ? error.message
+          : String(error);
+
+      if (errorMessage.includes("GEMINI_QUOTA_EXCEEDED")) {
+        toast.error(
+          "AI ใช้งานครบโควตาชั่วคราวแล้ว กรุณาลองใหม่ภายหลัง",
+        );
+      } else if (
+        errorMessage.includes("503") ||
+        errorMessage.includes("UNAVAILABLE")
+      ) {
+        toast.error(
+          "AI กำลังมีผู้ใช้งานจำนวนมาก กรุณาลองใหม่อีกครั้งภายหลัง",
+        );
+      } else {
+        toast.error(
+          "ไม่สามารถวิเคราะห์ต้นไม้ได้ กรุณาลองใหม่อีกครั้ง",
+        );
+      }
     } finally {
       setAnalyzing(false);
     }
