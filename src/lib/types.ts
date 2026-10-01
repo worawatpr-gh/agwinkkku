@@ -137,6 +137,19 @@ export type UserRole = "customer" | "staff" | "admin";
 
 export type UserStatus = "ใช้งาน" | "ระงับ";
 
+export type ShopStatus = "pending" | "approved" | "rejected" | "suspended";
+
+export interface Shop {
+  id: string;
+  owner_id: string;
+  name: string;
+  description: string;
+  logo_url: string;
+  status: ShopStatus;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface AppUser {
   id: string;
   name: string;
