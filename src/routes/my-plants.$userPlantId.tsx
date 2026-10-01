@@ -71,6 +71,7 @@ function PlantCarePage() {
     fertilizePlant,
     saveDiagnosis,
     updateUserPlantProfile,
+    isPremium,
     getPlantById,
   } = useStore();
 
@@ -201,7 +202,24 @@ function PlantCarePage() {
     (diagnosis) => diagnosis.user_plant_id === up.id,
   );
 
+  const monthStart = new Date();
+  monthStart.setDate(1);
+  monthStart.setHours(0, 0, 0, 0);
+
+  const aiAnalysesThisMonth = diagnoses.filter(
+    (diagnosis) =>
+      new Date(diagnosis.created_at).getTime() >= monthStart.getTime(),
+  ).length;
+
+  const freeAiLimit = 2;
+  const aiRemaining = Math.max(0, freeAiLimit - aiAnalysesThisMonth);
+
   const onPickAiImage = async (file: File) => {
+    if (!isPremium && aiAnalysesThisMonth >= freeAiLimit) {
+      toast.error("สิทธิ์ AI ฟรีเดือนนี้ครบ 2 ครั้งแล้ว — อัปเกรด My Plant+ เพื่อวิเคราะห์ต่อได้");
+      return;
+    }
+
     setResult(null);
     setAnalyzing(true);
 
@@ -670,6 +688,27 @@ ${careHistory || "ยังไม่มีประวัติการดู�
             <p className="text-sm text-muted-foreground">
               AI จะใช้รูปภาพร่วมกับข้อมูลและประวัติการดูแลของต้นนี้โดยเฉพาะ
             </p>
+
+            {isPremium ? (
+              <Badge className="w-fit rounded-full">
+                ✨ My Plant+ — วิเคราะห์เชิงลึกได้ไม่จำกัด
+              </Badge>
+            ) : (
+              <div className="rounded-xl border border-border/60 bg-background p-3 text-sm">
+                <p className="font-medium">AI ฟรี {aiAnalysesThisMonth}/{freeAiLimit} ครั้งในเดือนนี้</p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  เหลืออีก {aiRemaining} ครั้ง · My Plant+ ช่วยวิเคราะห์เชิงลึกและติดตามแนวโน้มได้
+                </p>
+                {aiRemaining === 0 && (
+                  <Link
+                    to="/my-plant-plus"
+                    className="mt-2 inline-block text-sm font-medium text-primary hover:underline"
+                  >
+                    ดู My Plant+ →
+                  </Link>
+                )}
+              </div>
+            )}
           </div>
         </div>
 
@@ -702,10 +741,14 @@ ${careHistory || "ยังไม่มีประวัติการดู�
         <Button
           type="button"
           className="w-full rounded-xl"
-          disabled={analyzing}
-          onClick={() =>
-            inputRef.current?.click()
-          }
+          disabled={analyzing || (!isPremium && aiRemaining === 0)}
+          onClick={() => {
+            if (!isPremium && aiRemaining === 0) {
+              toast.error("AI ฟรีเดือนนี้ครบ 2 ครั้งแล้ว");
+              return;
+            }
+            inputRef.current?.click();
+          }}
         >
           <Camera className="size-4" />
 
