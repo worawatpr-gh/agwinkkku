@@ -1,6 +1,6 @@
 import { RoleGuard } from "@/components/RoleGuard";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRightLeft, Sprout } from "lucide-react";
+import { ArrowRightLeft, Sprout, Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -360,6 +360,24 @@ function MyPlantsPage() {
                 </div>
               </section>
             )}
+
+          <section className="rounded-2xl border border-primary/20 bg-primary/5 p-5">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <div className="flex items-center gap-2">
+                  <Sparkles className="size-5 text-primary" />
+                  <h2 className="font-semibold">My Plant+</h2>
+                  <Badge variant="secondary">29 บาท/เดือน</Badge>
+                </div>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  ผู้ช่วยดูแลต้นไม้แบบฉลาดขึ้น ด้วย AI และข้อมูลเชิงลึกเฉพาะต้น
+                </p>
+              </div>
+              <Button asChild className="rounded-xl">
+                <Link to="/my-plant-plus">ดู My Plant+</Link>
+              </Button>
+            </div>
+          </section>
 
           {ownedUserPlants.length === 0 ? (
             <EmptyState
