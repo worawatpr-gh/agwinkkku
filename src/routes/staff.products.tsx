@@ -204,6 +204,7 @@ function StaffProductsPage() {
                 Boolean(
                   row.archived,
                 ),
+              shop_id: row.shop_id ?? null,
               care: {
                 plant_id: row.id,
                 watering:
@@ -910,6 +911,7 @@ function PlantForm({
       review_count: 0,
       sold: 0,
       archived: false,
+      shop_id: null,
       care: {
         plant_id: "",
         watering: "",
