@@ -80,7 +80,7 @@ export async function loadActivePlants(): Promise<Plant[]> {
   if (careError) console.error("PLANT CARE LOAD ERROR:", careError);
   const careRows = (careData ?? []) as SupabaseCareRow[];
 
-  return rows.map((row) => {
+  return rowsWithShopNames.map((row) => {
     const care = careRows.find((item) => item.plant_id === row.id);
     return {
       id: row.id,
@@ -100,6 +100,8 @@ export async function loadActivePlants(): Promise<Plant[]> {
       review_count: Number(row.review_count ?? 0),
       sold: Number(row.sold ?? 0),
       archived: Boolean(row.archived),
+      shop_id: row.shop_id ?? null,
+      shop_name: row.shop_name ?? null,
       care: {
         plant_id: row.id,
         watering: care?.watering ?? "",
