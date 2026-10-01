@@ -16,6 +16,45 @@ CREATE UNIQUE INDEX IF NOT EXISTS shops_one_approved_per_owner_idx
   ON public.shops (owner_id)
   WHERE status = 'approved';
 
+-- Public marketplace read access: customers/guests can see approved shops and their active products.
+ALTER TABLE public.shops ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS anyone_can_view_approved_shops ON public.shops;
+CREATE POLICY anyone_can_view_approved_shops
+ON public.shops
+FOR SELECT
+TO anon, authenticated
+USING (status = 'approved');
+
+ALTER TABLE public.plants ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS anyone_can_view_approved_shop_plants ON public.plants;
+CREATE POLICY anyone_can_view_approved_shop_plants
+ON public.plants
+FOR SELECT
+TO anon, authenticated
+USING (
+  archived = false
+  AND shop_id IN (
+    SELECT s.id
+    FROM public.shops s
+    WHERE s.status = 'approved'
+  )
+);
+
+DROP POLICY IF EXISTS staff_can_view_own_shop_plants ON public.plants;
+CREATE POLICY staff_can_view_own_shop_plants
+ON public.plants
+FOR SELECT
+TO authenticated
+USING (
+  public.has_role(auth.uid(), 'admin')
+  OR shop_id IN (
+    SELECT s.id
+    FROM public.shops s
+    WHERE s.owner_id = auth.uid()
+      AND s.status = 'approved'
+  )
+);
+
 -- 2) Cart is per-user and per-product. Deduplicate legacy rows before enforcing uniqueness.
 WITH ranked AS (
   SELECT ctid,
