@@ -99,7 +99,7 @@ function StaffProductsPage() {
         } = await supabase
           .from("plants")
           .select("*")
-          .eq("archived", true)
+          .eq("archived", true)\n          .eq("shop_id", ownShopId)
           .order("created_at", {
             ascending: true,
           });
@@ -264,7 +264,7 @@ function StaffProductsPage() {
           ? archivedPlants
           : plants.filter(
               (plant) =>
-                !plant.archived,
+                !plant.archived && (user?.role !== "staff" || plant.shop_id === ownShopId),
             );
 
       const keyword =
