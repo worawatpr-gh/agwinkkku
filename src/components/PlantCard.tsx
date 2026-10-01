@@ -45,6 +45,11 @@ export function PlantCard({ plant, compact = false }: { plant: Plant; compact?: 
         <Link to="/shop/$plantId" params={{ plantId: plant.id }}>
           <h3 className="line-clamp-1 font-semibold">{plant.name}</h3>
         </Link>
+        {plant.shop_name && (
+          <p className="line-clamp-1 text-xs text-muted-foreground">
+            ร้าน {plant.shop_name}
+          </p>
+        )}
         {!compact && (
           <div className="flex items-center gap-1 text-xs text-muted-foreground">
             <Star className="size-3.5 fill-[var(--warning)] text-[var(--warning)]" />

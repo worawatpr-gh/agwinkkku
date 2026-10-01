@@ -33,6 +33,8 @@ export interface Plant {
   review_count: number;
   sold: number;
   archived: boolean;
+  shop_id: string | null;
+  shop_name?: string | null;
   care: PlantCareInfo;
 }
 
@@ -71,6 +73,7 @@ export interface Order {
   location: string;
   delivery_method: "รับที่ร้าน" | "ส่งภายในมหาวิทยาลัย";
   payment_method: "QR Payment" | "เงินสด";
+  shop_id?: string | null;
 }
 
 export type HealthStatus = "ดี" | "ต้องดูแล" | "แย่";
@@ -136,6 +139,19 @@ export interface AppNotification {
 export type UserRole = "customer" | "staff" | "admin";
 
 export type UserStatus = "ใช้งาน" | "ระงับ";
+
+export type ShopStatus = "pending" | "approved" | "rejected" | "suspended";
+
+export interface Shop {
+  id: string;
+  owner_id: string;
+  name: string;
+  description: string;
+  logo_url: string;
+  status: ShopStatus;
+  created_at: string;
+  updated_at: string;
+}
 
 export interface AppUser {
   id: string;

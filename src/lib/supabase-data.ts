@@ -51,12 +51,26 @@ export async function uploadPlantImage(file: File, plantId: string): Promise<str
 export async function loadActivePlants(): Promise<Plant[]> {
   const { data, error } = await supabase
     .from("plants")
-    .select("id,name,scientific_name,price,image,category,description,light,watering_frequency_days,watering_label,difficulty,size,stock,rating,review_count,sold,archived")
+    .select("id,name,scientific_name,price,image,category,description,light,watering_frequency_days,watering_label,difficulty,size,stock,rating,review_count,sold,archived,shop_id")
     .eq("archived", false)
     .order("created_at", { ascending: true });
   if (error) throw error;
   const rows = (data ?? []) as SupabasePlantRow[];
   if (rows.length === 0) return [];
+
+  const shopIds = Array.from(
+    new Set(rows.map((row) => row.shop_id).filter((id): id is string => Boolean(id))),
+  );
+  const { data: shopRows, error: shopError } = shopIds.length
+    ? await supabase.from("shops").select("id,name").in("id", shopIds).eq("status", "approved")
+    : { data: [], error: null };
+  if (shopError) console.error("SHOP LOAD ERROR:", shopError);
+  const shopNameById = new Map((shopRows ?? []).map((shop) => [shop.id, shop.name]));
+
+  const rowsWithShopNames = rows.map((row) => ({
+    ...row,
+    shop_name: row.shop_id ? shopNameById.get(row.shop_id) ?? null : null,
+  }));
 
   const ids = rows.map((row) => row.id);
   const { data: careData, error: careError } = await supabase
@@ -66,7 +80,7 @@ export async function loadActivePlants(): Promise<Plant[]> {
   if (careError) console.error("PLANT CARE LOAD ERROR:", careError);
   const careRows = (careData ?? []) as SupabaseCareRow[];
 
-  return rows.map((row) => {
+  return rowsWithShopNames.map((row) => {
     const care = careRows.find((item) => item.plant_id === row.id);
     return {
       id: row.id,
@@ -86,6 +100,8 @@ export async function loadActivePlants(): Promise<Plant[]> {
       review_count: Number(row.review_count ?? 0),
       sold: Number(row.sold ?? 0),
       archived: Boolean(row.archived),
+      shop_id: row.shop_id ?? null,
+      shop_name: row.shop_name ?? null,
       care: {
         plant_id: row.id,
         watering: care?.watering ?? "",

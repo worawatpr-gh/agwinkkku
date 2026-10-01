@@ -11,11 +11,11 @@ import {
   Phone,
   Save,
   Settings,
-  ShoppingCart,
   Sparkles,
   Sprout,
   User,
   X,
+  ShoppingCart,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -48,6 +48,8 @@ function ProfilePage() {
     notifications,
     signOut,
     updateProfile,
+    getMyShop,
+    applyForShop,
   } = useStore();
 
   const [editing, setEditing] = useState(false);
@@ -58,11 +60,19 @@ function ProfilePage() {
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
+  const [shop, setShop] = useState<import("@/lib/types").Shop | null>(null);
+  const [shopLoading, setShopLoading] = useState(false);
+  const [shopName, setShopName] = useState("");
+  const [shopDescription, setShopDescription] = useState("");
 
   const unread = notifications.filter((notification) => !notification.read).length;
 
   useEffect(() => {
     if (!user) return;
+
+    void getMyShop().then(setShop).catch((error) => {
+      console.error("SHOP LOAD ERROR:", error);
+    });
 
     setName(user.name ?? "");
     setEmail(user.email ?? "");
@@ -91,6 +101,25 @@ function ProfilePage() {
   }
 
   const isCustomer = user.role === "customer";
+
+  const handleApplyForShop = async () => {
+    if (!shopName.trim()) {
+      toast.error("กรุณากรอกชื่อร้าน");
+      return;
+    }
+    try {
+      setShopLoading(true);
+      const created = await applyForShop({ name: shopName, description: shopDescription });
+      setShop(created);
+      toast.success("ส่งคำขอเปิดร้านแล้ว รอ Admin อนุมัติ");
+      setShopName("");
+      setShopDescription("");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "ไม่สามารถสมัครเปิดร้านได้");
+    } finally {
+      setShopLoading(false);
+    }
+  };
 
   const roleLabel =
     user.role === "admin"
@@ -275,6 +304,35 @@ function ProfilePage() {
         </section>
       )}
 
+      {isCustomer && (
+        <section className="card-soft border border-border/60 p-4">
+          <div className="flex items-start gap-3">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <ShoppingCart className="size-5" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <h2 className="font-semibold">เปิดร้านของคุณ</h2>
+              {shop ? (
+                <div className="mt-2 rounded-xl bg-muted/50 p-3 text-sm">
+                  <p className="font-medium">{shop.name}</p>
+                  <p className="mt-1 text-muted-foreground">
+                    สถานะ: {shop.status === "pending" ? "รอ Admin อนุมัติ" : shop.status === "approved" ? "อนุมัติแล้ว" : shop.status === "rejected" ? "ไม่อนุมัติ" : "ถูกระงับ"}
+                  </p>
+                </div>
+              ) : (
+                <div className="mt-3 space-y-3">
+                  <input className="w-full rounded-xl border bg-background px-3 py-2 text-sm" value={shopName} onChange={(e) => setShopName(e.target.value)} placeholder="ชื่อร้าน" />
+                  <textarea className="min-h-20 w-full rounded-xl border bg-background px-3 py-2 text-sm" value={shopDescription} onChange={(e) => setShopDescription(e.target.value)} placeholder="คำอธิบายร้าน (ไม่บังคับ)" />
+                  <Button className="w-full rounded-xl" onClick={handleApplyForShop} disabled={shopLoading}>
+                    {shopLoading ? "กำลังส่งคำขอ..." : "สมัครเปิดร้าน"}
+                  </Button>
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Common account menu */}
       <section className="card-soft divide-y divide-border border border-border/60">
         <Item
@@ -454,7 +512,7 @@ function Item({
 }: {
   icon: React.ReactNode;
   label: string;
-  to?: "/orders" | "/my-plants" | "/ai" | "/cart";
+  to?: "/orders" | "/my-plants" | "/ai";
   onClick?: () => void;
 }) {
   const inner = (
