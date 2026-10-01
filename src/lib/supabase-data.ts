@@ -58,6 +58,20 @@ export async function loadActivePlants(): Promise<Plant[]> {
   const rows = (data ?? []) as SupabasePlantRow[];
   if (rows.length === 0) return [];
 
+  const shopIds = Array.from(
+    new Set(rows.map((row) => row.shop_id).filter((id): id is string => Boolean(id))),
+  );
+  const { data: shopRows, error: shopError } = shopIds.length
+    ? await supabase.from("shops").select("id,name").in("id", shopIds).eq("status", "approved")
+    : { data: [], error: null };
+  if (shopError) console.error("SHOP LOAD ERROR:", shopError);
+  const shopNameById = new Map((shopRows ?? []).map((shop) => [shop.id, shop.name]));
+
+  const rowsWithShopNames = rows.map((row) => ({
+    ...row,
+    shop_name: row.shop_id ? shopNameById.get(row.shop_id) ?? null : null,
+  }));
+
   const ids = rows.map((row) => row.id);
   const { data: careData, error: careError } = await supabase
     .from("plant_care_info")
