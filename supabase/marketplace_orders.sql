@@ -182,6 +182,22 @@ USING (
   )
 );
 
+DROP POLICY IF EXISTS customers_can_view_own_order_items
+ON public.order_items;
+
+CREATE POLICY customers_can_view_own_order_items
+ON public.order_items
+FOR SELECT
+TO authenticated
+USING (
+  EXISTS (
+    SELECT 1
+    FROM public.orders o
+    WHERE o.id = order_items.order_id
+      AND o.user_id = auth.uid()
+  )
+);
+
 -- 8) The existing SECURITY DEFINER completion function must not allow one
 --    shop to complete another shop's order.
 ALTER FUNCTION public.complete_order(text)
