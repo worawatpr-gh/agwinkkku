@@ -285,6 +285,12 @@ function ProfilePage() {
           />
 
           <Item
+            icon={<ShoppingCart className="size-4" />}
+            label="ตะกร้าสินค้า"
+            to="/cart"
+          />
+
+          <Item
             icon={<Sprout className="size-4" />}
             label="ต้นไม้ของฉัน"
             to="/my-plants"
