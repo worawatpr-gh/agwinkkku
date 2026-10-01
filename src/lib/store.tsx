@@ -1496,11 +1496,54 @@ export function StoreProvider({
     useCallback(
       async (): Promise<Order[]> => {
         const {
+          data: { user },
+          error: userError,
+        } = await supabase.auth.getUser();
+
+        if (userError) {
+          console.error(
+            "STAFF USER LOAD ERROR:",
+            userError,
+          );
+          return [];
+        }
+
+        if (!user) {
+          return [];
+        }
+
+        // Staff should only see orders belonging to their own shop.
+        // Resolve the shop from the authenticated staff account first,
+        // then scope the order query by that shop_id.
+        const {
+          data: shop,
+          error: shopError,
+        } = await supabase
+          .from("shops")
+          .select("id")
+          .eq("owner_id", user.id)
+          .eq("status", "approved")
+          .maybeSingle();
+
+        if (shopError) {
+          console.error(
+            "STAFF SHOP LOAD ERROR:",
+            shopError,
+          );
+          throw shopError;
+        }
+
+        if (!shop) {
+          return [];
+        }
+
+        const {
           data: orderRows,
           error: orderError,
         } = await supabase
           .from("orders")
           .select("*")
+          .eq("shop_id", shop.id)
           .order("created_at", {
             ascending: false,
           });
