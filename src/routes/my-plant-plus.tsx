@@ -73,6 +73,40 @@ function MyPlantPlusPage() {
     .filter((diagnosis) => new Date(diagnosis.created_at).getTime() >= last30Days.getTime())
     .slice(0, 3);
 
+  const carePlan = userPlants.map((userPlant) => {
+    const plant = getPlantById(userPlant.plant_id);
+    const wateringInterval = Math.max(1, plant?.watering_frequency_days ?? 7);
+    const lastWatered = new Date(userPlant.last_watered_at);
+    const daysSinceWatering = Math.max(
+      0,
+      Math.floor((now.getTime() - lastWatered.getTime()) / 86_400_000),
+    );
+    const wateringStatus =
+      daysSinceWatering >= wateringInterval
+        ? "ถึงเวลารดน้ำ"
+        : daysSinceWatering >= Math.max(1, wateringInterval - 1)
+          ? "ใกล้ถึงเวลารดน้ำ"
+          : "ยังไม่ถึงกำหนด";
+
+    const plantLogs = recentCareLogs.filter((log) => log.user_plant_id === userPlant.id);
+    const plantWateringCount = plantLogs.filter((log) => log.type === "รดน้ำ").length;
+
+    return {
+      id: userPlant.id,
+      name: userPlant.nickname || plant?.name || "ต้นไม้ของฉัน",
+      interval: wateringInterval,
+      daysSinceWatering,
+      wateringStatus,
+      plantWateringCount,
+      nextWaterAt: userPlant.next_water_at,
+      health: userPlant.health,
+    };
+  });
+
+  const reminderItems = carePlan
+    .filter((item) => item.wateringStatus !== "ยังไม่ถึงกำหนด")
+    .sort((a, b) => b.daysSinceWatering - a.daysSinceWatering);
+
   const activateDemoPremium = async () => {
     setUpgrading(true);
     setErrorMessage("");
@@ -273,6 +307,85 @@ function MyPlantPlusPage() {
               ) : (
                 <p className="mt-4 rounded-xl bg-muted/50 p-3 text-xs text-muted-foreground">
                   ยังไม่มีผลวิเคราะห์ AI ในช่วง 30 วันที่ผ่านมา
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div className="grid gap-4 lg:grid-cols-2">
+            <div className="rounded-2xl border bg-card p-5">
+              <div className="flex items-center gap-2">
+                <Bell className="size-5 text-primary" />
+                <h3 className="font-semibold">Smart Reminder</h3>
+              </div>
+              <p className="mt-1 text-sm text-muted-foreground">
+                วิเคราะห์จากรอบการรดน้ำล่าสุดและความถี่ที่เหมาะกับแต่ละต้น
+              </p>
+              {!isPremium ? (
+                <div className="mt-4 rounded-xl border border-dashed p-4 text-sm">
+                  <p className="font-medium">🔒 ฟีเจอร์ Premium</p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    My Plant+ จะช่วยจัดลำดับว่าต้นไหนควรดูแลก่อน
+                  </p>
+                </div>
+              ) : reminderItems.length > 0 ? (
+                <div className="mt-4 space-y-2">
+                  {reminderItems.slice(0, 4).map((item) => (
+                    <div key={item.id} className="flex items-center justify-between gap-3 rounded-xl bg-muted/50 p-3">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium">{item.name}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {item.wateringStatus} · รดน้ำล่าสุด {item.daysSinceWatering} วันที่แล้ว
+                        </p>
+                      </div>
+                      <Badge variant={item.daysSinceWatering >= item.interval ? "destructive" : "secondary"}>
+                        {item.daysSinceWatering >= item.interval ? "ควรดูแล" : "ใกล้ถึง"}
+                      </Badge>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="mt-4 rounded-xl bg-muted/50 p-3 text-xs text-muted-foreground">
+                  ตอนนี้ยังไม่มีต้นที่ต้องได้รับการเตือนเป็นพิเศษ
+                </p>
+              )}
+            </div>
+
+            <div className="rounded-2xl border bg-card p-5">
+              <div className="flex items-center gap-2">
+                <Sprout className="size-5 text-primary" />
+                <h3 className="font-semibold">Personalized Care Plan</h3>
+              </div>
+              <p className="mt-1 text-sm text-muted-foreground">
+                ตารางดูแลที่ปรับตามชนิดต้นไม้ รอบการรดน้ำ และสุขภาพปัจจุบัน
+              </p>
+              {!isPremium ? (
+                <div className="mt-4 rounded-xl border border-dashed p-4 text-sm">
+                  <p className="font-medium">🔒 ฟีเจอร์ Premium</p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    อัปเกรดเพื่อดูแผนดูแลเฉพาะต้นของคุณ
+                  </p>
+                </div>
+              ) : carePlan.length > 0 ? (
+                <div className="mt-4 space-y-2">
+                  {carePlan.slice(0, 4).map((item) => (
+                    <div key={item.id} className="rounded-xl border p-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-sm font-medium">{item.name}</p>
+                        <Badge variant="outline">{item.health}</Badge>
+                      </div>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        รดน้ำทุก {item.interval} วัน · ครั้งล่าสุด {item.plantWateringCount} ครั้งใน 30 วัน
+                      </p>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        กำหนดครั้งถัดไป {new Date(item.nextWaterAt).toLocaleDateString("th-TH")}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="mt-4 rounded-xl bg-muted/50 p-3 text-xs text-muted-foreground">
+                  เพิ่มต้นไม้ใน My Plants เพื่อสร้างแผนดูแลเฉพาะต้น
                 </p>
               )}
             </div>
