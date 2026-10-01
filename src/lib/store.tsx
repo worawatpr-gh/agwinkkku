@@ -178,6 +178,7 @@ interface StoreValue extends State {
   isPremium: boolean;
   refreshSubscription: () => Promise<PlantSubscription | null>;
   activateMyPlantPlus: () => Promise<PlantSubscription>;
+  cancelMyPlantPlus: () => Promise<PlantSubscription>;
 
   saveDiagnosis: (
     d: Omit<
@@ -742,7 +743,7 @@ async function getCurrentUserDiagnoses(
   } = await supabase
     .from("plant_diagnoses")
     .select(
-      "id, user_id, image, detected_plant, health, problem, cause, recommendation, created_at",
+      "id, user_id, user_plant_id, image, detected_plant, health, problem, cause, recommendation, created_at",
     )
     .eq("user_id", userId)
     .order("created_at", {
@@ -764,6 +765,7 @@ async function getCurrentUserDiagnoses(
     (row) => ({
       id: row.id,
       user_id: row.user_id,
+      user_plant_id: row.user_plant_id ?? undefined,
       image: row.image ?? "",
       detected_plant:
         row.detected_plant,
@@ -4372,6 +4374,30 @@ patch((s) => ({
     return subscription;
   }, [patch]);
 
+  const cancelMyPlantPlus = useCallback(async () => {
+    const { data: authData, error: authError } = await supabase.auth.getUser();
+    if (authError || !authData.user) {
+      throw new Error("กรุณาเข้าสู่ระบบก่อนยกเลิก My Plant+");
+    }
+
+    const { data, error } = await supabase
+      .from("user_subscriptions")
+      .update({
+        plan: "premium",
+        status: "cancelled",
+        updated_at: new Date().toISOString(),
+      })
+      .eq("user_id", authData.user.id)
+      .select("id,user_id,plan,status,started_at,expires_at,created_at,updated_at")
+      .single();
+
+    if (error) throw error;
+
+    const subscription = data as PlantSubscription;
+    patch((s) => ({ ...s, subscription }));
+    return subscription;
+  }, [patch]);
+
   const getMyShop = useCallback(async () => {
     const { data: authData, error: authError } = await supabase.auth.getUser();
     if (authError || !authData.user) return null;
@@ -4443,6 +4469,7 @@ patch((s) => ({
       isPremium: Boolean(state.subscription?.plan === "premium" && state.subscription?.status === "active" && (!state.subscription.expires_at || new Date(state.subscription.expires_at) > new Date())),
       refreshSubscription,
       activateMyPlantPlus,
+      cancelMyPlantPlus,
 
       loading,
 
