@@ -320,12 +320,18 @@ async function upsertUserCartItem(userId: string, plantId: string, quantity: num
 
 async function removeUserCartItem(userId: string, plantId: string): Promise<void> {
   const { error } = await supabase.from("cart_items").delete().eq("user_id", userId).eq("plant_id", plantId);
-  if (error) console.error("CART REMOVE ERROR:", error);
+  if (error) {
+    console.error("CART REMOVE ERROR:", error);
+    throw error;
+  }
 }
 
 async function clearUserCart(userId: string): Promise<void> {
   const { error } = await supabase.from("cart_items").delete().eq("user_id", userId);
-  if (error) console.error("CART CLEAR ERROR:", error);
+  if (error) {
+    console.error("CART CLEAR ERROR:", error);
+    throw error;
+  }
 }
 
 /**
