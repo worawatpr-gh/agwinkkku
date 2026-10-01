@@ -71,8 +71,8 @@ export interface Order {
   customer_name: string;
   phone: string;
   location: string;
-  delivery_method: "รับที่ร้าน" | "ส่งภายในมหาวิทยาลัย";
-  payment_method: "QR Payment" | "เงินสด";
+  delivery_method: "จัดส่งถึงที่อยู่ผู้รับ";
+  payment_method: "เก็บเงินปลายทาง" | "โอนเงิน / QR Payment";
   shop_id?: string | null;
 }
 
