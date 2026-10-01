@@ -1892,15 +1892,10 @@ export function StoreProvider({
     ),
   };
 
-  localStorage.setItem(
-  KEY,
-  JSON.stringify({
-    ...nextState,
-    user: null,
-  }),
-);
-
   console.log("AFTER CLEAR CART:", nextState.cart);
+  if (state.user?.id) {
+    void clearUserCart(state.user.id);
+  }
 
   return nextState;
 });
