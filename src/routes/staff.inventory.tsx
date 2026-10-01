@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Search, Minus, Plus, Package } from "lucide-react";
 import { toast } from "sonner";
 
@@ -13,10 +13,16 @@ export const Route = createFileRoute("/staff/inventory")({
 });
 
 function StaffInventoryPage() {
-  const { plants, savePlant, user, getMyShop } = useStore();\n  const [ownShopId, setOwnShopId] = useState<string | null>(null);
+  const { plants, savePlant, user, getMyShop } = useStore();
+  const [ownShopId, setOwnShopId] = useState<string | null>(null);
 
   const [search, setSearch] = useState("");
-  const [savingId, setSavingId] = useState<string | null>(null);\n\n  useEffect(() => {\n    if (user?.role !== "staff") return;\n    void getMyShop().then((shop) => setOwnShopId(shop?.id ?? null));\n  }, [getMyShop, user?.role]);
+  const [savingId, setSavingId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (user?.role !== "staff") return;
+    void getMyShop().then((shop) => setOwnShopId(shop?.id ?? null));
+  }, [getMyShop, user?.role]);
 
   const activePlants = useMemo(
     () =>
