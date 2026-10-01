@@ -9,7 +9,7 @@
  * ถ้ายังไม่ตั้งค่า จะใช้โดเมนที่กำลังเปิดอยู่
  */
 
-const FALLBACK = "https://agwinkkku.vercel.app";
+const FALLBACK = "https://campusgreen.app";
 
 export function appUrl(): string {
   const fromEnv = import.meta.env["VITE_APP_URL"] as string | undefined;
