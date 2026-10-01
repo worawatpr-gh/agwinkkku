@@ -13,17 +13,17 @@ export const Route = createFileRoute("/staff/inventory")({
 });
 
 function StaffInventoryPage() {
-  const { plants, savePlant } = useStore();
+  const { plants, savePlant, user, getMyShop } = useStore();\n  const [ownShopId, setOwnShopId] = useState<string | null>(null);
 
   const [search, setSearch] = useState("");
-  const [savingId, setSavingId] = useState<string | null>(null);
+  const [savingId, setSavingId] = useState<string | null>(null);\n\n  useEffect(() => {\n    if (user?.role !== "staff") return;\n    void getMyShop().then((shop) => setOwnShopId(shop?.id ?? null));\n  }, [getMyShop, user?.role]);
 
   const activePlants = useMemo(
     () =>
       plants.filter(
-        (plant) => !plant.archived,
+        (plant) => !plant.archived && (user?.role !== "staff" || plant.shop_id === ownShopId),
       ),
-    [plants],
+    [plants, ownShopId, user?.role],
   );
 
   const filteredPlants = useMemo(() => {
