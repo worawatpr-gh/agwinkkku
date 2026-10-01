@@ -4024,12 +4024,35 @@ patch((s) => ({
       .from("shops")
       .select("id,status")
       .eq("owner_id", authData.user.id)
+      .order("created_at", { ascending: false })
+      .limit(1)
       .maybeSingle();
-    if (existing) {
-      if (existing.status === "pending") throw new Error("คำขอเปิดร้านของคุณกำลังรอการอนุมัติ");
-      if (existing.status === "approved") throw new Error("บัญชีนี้มีร้านที่อนุมัติแล้ว");
-      throw new Error("บัญชีนี้มีประวัติการสมัครร้านอยู่แล้ว กรุณาติดต่อผู้ดูแลระบบ");
+
+    if (existing?.status === "pending") {
+      throw new Error("คำขอเปิดร้านของคุณกำลังรอการอนุมัติ");
     }
+    if (existing?.status === "approved") {
+      throw new Error("บัญชีนี้มีร้านที่อนุมัติแล้ว");
+    }
+
+    if (existing?.status === "rejected") {
+      const { data, error } = await supabase
+        .from("shops")
+        .update({
+          name: input.name.trim(),
+          description: input.description?.trim() ?? "",
+          logo_url: input.logo_url?.trim() ?? "",
+          status: "pending",
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", existing.id)
+        .eq("owner_id", authData.user.id)
+        .select("id,owner_id,name,description,logo_url,status,created_at,updated_at")
+        .single();
+      if (error) throw error;
+      return data as import("./types").Shop;
+    }
+
     const { data, error } = await supabase
       .from("shops")
       .insert({ owner_id: authData.user.id, name: input.name.trim(), description: input.description?.trim() ?? "", logo_url: input.logo_url?.trim() ?? "", status: "pending" })
