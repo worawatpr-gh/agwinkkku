@@ -1,10 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Check, Crown, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { RoleGuard } from "@/components/RoleGuard";
-import { supabase } from "@/lib/supabase";
+import { useStore } from "@/lib/store";
 
 export const Route = createFileRoute("/my-plant-plus")({
   head: () => ({
@@ -29,71 +29,24 @@ const features = [
 ] as const;
 
 function MyPlantPlusPage() {
-  const [premium, setPremium] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const { subscription, isPremium, activateMyPlantPlus, loading } = useStore();
   const [upgrading, setUpgrading] = useState(false);
-
-  const loadSubscription = async () => {
-    const { data: authData } = await supabase.auth.getUser();
-    if (!authData.user) {
-      setLoading(false);
-      return;
-    }
-
-    const { data, error } = await supabase
-      .from("user_subscriptions")
-      .select("plan,status,expires_at")
-      .eq("user_id", authData.user.id)
-      .maybeSingle();
-
-    if (error) console.error("MY PLANT+ LOAD ERROR:", error);
-
-    setPremium(Boolean(
-      data?.plan === "premium" &&
-      data?.status === "active" &&
-      (!data?.expires_at || new Date(data.expires_at) > new Date()),
-    ));
-    setLoading(false);
-  };
-
-  useEffect(() => {
-    void loadSubscription();
-  }, []);
+  const [errorMessage, setErrorMessage] = useState("");
 
   const activateDemoPremium = async () => {
     setUpgrading(true);
-    const { data: authData } = await supabase.auth.getUser();
+    setErrorMessage("");
 
-    if (!authData.user) {
-      setUpgrading(false);
-      return;
-    }
-
-    const startedAt = new Date();
-    const expiresAt = new Date(startedAt);
-    expiresAt.setDate(expiresAt.getDate() + 30);
-
-    const { error } = await supabase
-      .from("user_subscriptions")
-      .upsert(
-        {
-          user_id: authData.user.id,
-          plan: "premium",
-          status: "active",
-          started_at: startedAt.toISOString(),
-          expires_at: expiresAt.toISOString(),
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: "user_id" },
-      );
-
-    if (error) {
+    try {
+      await activateMyPlantPlus();
+    } catch (error) {
       console.error("MY PLANT+ UPGRADE ERROR:", error);
-    } else {
-      setPremium(true);
+      setErrorMessage(
+        error instanceof Error ? error.message : "ไม่สามารถเปิดใช้งาน My Plant+ ได้",
+      );
+    } finally {
+      setUpgrading(false);
     }
-
-    setUpgrading(false);
   };
 
   return (
