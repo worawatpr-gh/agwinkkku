@@ -28,6 +28,7 @@ import type {
   OrderStatus,
   Plant,
   PlantDiagnosis,
+  PlantSubscription,
   QrCode,
   Review,
   UserPlant,
@@ -49,6 +50,7 @@ const seedQrCodes = (list: Plant[]): QrCode[] =>
   }));
 
 interface State {
+  subscription: PlantSubscription | null;
   user: AppUser | null;
   users: AppUser[];
   plants: Plant[];
@@ -88,6 +90,7 @@ const defaultState: State = {
   careLogs: initialCareLogs,
   reviews: initialReviews,
   diagnoses: [],
+  subscription: null,
   notifications: initialNotifications,
 };
 
@@ -170,6 +173,11 @@ interface StoreValue extends State {
       "id" | "created_at" | "author" | "user_id"
     >,
   ) => Promise<void>;
+
+  subscription: PlantSubscription | null;
+  isPremium: boolean;
+  refreshSubscription: () => Promise<PlantSubscription | null>;
+  activateMyPlantPlus: () => Promise<PlantSubscription>;
 
   saveDiagnosis: (
     d: Omit<
@@ -1223,6 +1231,13 @@ export function StoreProvider({
             );
           }
 
+          const userSubscription = appUser?.id
+            ? await supabase.from("user_subscriptions")
+                .select("id,user_id,plan,status,started_at,expires_at,created_at,updated_at")
+                .eq("user_id", appUser.id).maybeSingle()
+            : { data: null, error: null };
+          if (userSubscription.error) console.error("SUBSCRIPTION LOAD ERROR:", userSubscription.error);
+
           const userDiagnoses =
             appUser?.id
               ? await getCurrentUserDiagnoses(
@@ -1276,6 +1291,7 @@ export function StoreProvider({
                 userReviews,
               diagnoses:
                 userDiagnoses,
+              subscription: (userSubscription.data ?? null) as PlantSubscription | null,
               careLogs:
                 userCareLogs,
             }),
@@ -4315,6 +4331,47 @@ patch((s) => ({
     [patch],
   );
 
+  const refreshSubscription = useCallback(async () => {
+    const { data: authData, error: authError } = await supabase.auth.getUser();
+    if (authError || !authData.user) {
+      patch((s) => ({ ...s, subscription: null }));
+      return null;
+    }
+    const { data, error } = await supabase
+      .from("user_subscriptions")
+      .select("id,user_id,plan,status,started_at,expires_at,created_at,updated_at")
+      .eq("user_id", authData.user.id)
+      .maybeSingle();
+    if (error) throw error;
+    const subscription = (data ?? null) as PlantSubscription | null;
+    patch((s) => ({ ...s, subscription }));
+    return subscription;
+  }, [patch]);
+
+  const activateMyPlantPlus = useCallback(async () => {
+    const { data: authData, error: authError } = await supabase.auth.getUser();
+    if (authError || !authData.user) throw new Error("กรุณาเข้าสู่ระบบก่อนใช้งาน My Plant+");
+    const startedAt = new Date();
+    const expiresAt = new Date(startedAt);
+    expiresAt.setDate(expiresAt.getDate() + 30);
+    const { data, error } = await supabase
+      .from("user_subscriptions")
+      .upsert({
+        user_id: authData.user.id,
+        plan: "premium",
+        status: "active",
+        started_at: startedAt.toISOString(),
+        expires_at: expiresAt.toISOString(),
+        updated_at: new Date().toISOString(),
+      }, { onConflict: "user_id" })
+      .select("id,user_id,plan,status,started_at,expires_at,created_at,updated_at")
+      .single();
+    if (error) throw error;
+    const subscription = data as PlantSubscription;
+    patch((s) => ({ ...s, subscription }));
+    return subscription;
+  }, [patch]);
+
   const getMyShop = useCallback(async () => {
     const { data: authData, error: authError } = await supabase.auth.getUser();
     if (authError || !authData.user) return null;
@@ -4382,6 +4439,10 @@ patch((s) => ({
   const value: StoreValue =
     {
       ...state,
+      subscription: state.subscription,
+      isPremium: Boolean(state.subscription?.plan === "premium" && state.subscription?.status === "active" && (!state.subscription.expires_at || new Date(state.subscription.expires_at) > new Date())),
+      refreshSubscription,
+      activateMyPlantPlus,
 
       loading,
 
