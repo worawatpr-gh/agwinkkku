@@ -20,6 +20,7 @@ import { Route as RegisterRouteImport } from './routes/register'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
 import { Route as AdminDashboardRouteImport } from './routes/admin.dashboard'
 import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
+import { Route as AdminShopsRouteImport } from './routes/admin.shops'
 import { Route as AdminStaffRouteImport } from './routes/admin.staff'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as MyPlantsIndexRouteImport } from './routes/my-plants.index'
@@ -90,6 +91,11 @@ const AdminDashboardRoute = AdminDashboardRouteImport.update({
 const AdminSettingsRoute = AdminSettingsRouteImport.update({
   id: '/admin/settings',
   path: '/admin/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminShopsRoute = AdminShopsRouteImport.update({
+  id: '/admin/shops',
+  path: '/admin/shops',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminStaffRoute = AdminStaffRouteImport.update({
@@ -185,6 +191,7 @@ export interface FileRoutesByFullPath {
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/settings': typeof AdminSettingsRoute
+  '/admin/shops': typeof AdminShopsRoute
   '/admin/staff': typeof AdminStaffRoute
   '/admin/users': typeof AdminUsersRoute
   '/my-plants/$userPlantId': typeof MyPlantsUserPlantIdRoute
@@ -214,6 +221,7 @@ export interface FileRoutesByTo {
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/settings': typeof AdminSettingsRoute
+  '/admin/shops': typeof AdminShopsRoute
   '/admin/staff': typeof AdminStaffRoute
   '/admin/users': typeof AdminUsersRoute
   '/my-plants/$userPlantId': typeof MyPlantsUserPlantIdRoute
@@ -244,6 +252,7 @@ export interface FileRoutesById {
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/settings': typeof AdminSettingsRoute
+  '/admin/shops': typeof AdminShopsRoute
   '/admin/staff': typeof AdminStaffRoute
   '/admin/users': typeof AdminUsersRoute
   '/my-plants/$userPlantId': typeof MyPlantsUserPlantIdRoute
@@ -275,6 +284,7 @@ export interface FileRouteTypes {
     | '/admin/analytics'
     | '/admin/dashboard'
     | '/admin/settings'
+    | '/admin/shops'
     | '/admin/staff'
     | '/admin/users'
     | '/my-plants/$userPlantId'
@@ -587,6 +597,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminAnalyticsRoute: AdminAnalyticsRoute,
   AdminDashboardRoute: AdminDashboardRoute,
   AdminSettingsRoute: AdminSettingsRoute,
+  AdminShopsRoute: AdminShopsRoute,
   AdminStaffRoute: AdminStaffRoute,
   AdminUsersRoute: AdminUsersRoute,
   MyPlantsUserPlantIdRoute: MyPlantsUserPlantIdRoute,
