@@ -33,6 +33,7 @@ export interface Plant {
   review_count: number;
   sold: number;
   archived: boolean;
+  shop_id: string | null;
   care: PlantCareInfo;
 }
 
@@ -71,6 +72,7 @@ export interface Order {
   location: string;
   delivery_method: "รับที่ร้าน" | "ส่งภายในมหาวิทยาลัย";
   payment_method: "QR Payment" | "เงินสด";
+  shop_id?: string | null;
 }
 
 export type HealthStatus = "ดี" | "ต้องดูแล" | "แย่";
