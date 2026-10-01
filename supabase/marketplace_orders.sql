@@ -16,13 +16,42 @@ CREATE UNIQUE INDEX IF NOT EXISTS shops_one_approved_per_owner_idx
   ON public.shops (owner_id)
   WHERE status = 'approved';
 
--- 2) Every order belongs to one shop.
+-- 2) Cart is per-user and per-product. Deduplicate legacy rows before enforcing uniqueness.
+WITH ranked AS (
+  SELECT ctid,
+         ROW_NUMBER() OVER (PARTITION BY user_id, plant_id ORDER BY updated_at DESC NULLS LAST, created_at DESC NULLS LAST, ctid DESC) AS rn
+  FROM public.cart_items
+)
+DELETE FROM public.cart_items c
+USING ranked r
+WHERE c.ctid = r.ctid
+  AND r.rn > 1;
+
+CREATE UNIQUE INDEX IF NOT EXISTS cart_items_user_plant_uidx
+  ON public.cart_items (user_id, plant_id);
+
+ALTER TABLE public.cart_items ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS users_can_view_own_cart ON public.cart_items;
+CREATE POLICY users_can_view_own_cart ON public.cart_items
+FOR SELECT TO authenticated USING (user_id = auth.uid());
+DROP POLICY IF EXISTS users_can_insert_own_cart ON public.cart_items;
+CREATE POLICY users_can_insert_own_cart ON public.cart_items
+FOR INSERT TO authenticated WITH CHECK (user_id = auth.uid());
+DROP POLICY IF EXISTS users_can_update_own_cart ON public.cart_items;
+CREATE POLICY users_can_update_own_cart ON public.cart_items
+FOR UPDATE TO authenticated
+USING (user_id = auth.uid()) WITH CHECK (user_id = auth.uid());
+DROP POLICY IF EXISTS users_can_delete_own_cart ON public.cart_items;
+CREATE POLICY users_can_delete_own_cart ON public.cart_items
+FOR DELETE TO authenticated USING (user_id = auth.uid());
+
+-- 3) Every order belongs to one shop.
 ALTER TABLE public.orders
   ADD COLUMN IF NOT EXISTS shop_id uuid NULL
     REFERENCES public.shops(id)
     ON DELETE RESTRICT;
 
--- 3) Backfill the historical orders from their order items -> products -> shops.
+-- 4) Backfill the historical orders from their order items -> products -> shops.
 UPDATE public.orders o
 SET shop_id = p.shop_id
 FROM public.order_items oi
@@ -45,7 +74,7 @@ WHERE oi.order_id = o.id
 CREATE INDEX IF NOT EXISTS orders_shop_id_created_at_idx
   ON public.orders (shop_id, created_at DESC);
 
--- 4) Whenever create_order inserts order_items, automatically bind the order
+-- 5) Whenever create_order inserts order_items, automatically bind the order
 --    to the product shop and reject a cart containing products from multiple shops.
 CREATE OR REPLACE FUNCTION public.bind_order_shop_from_item()
 RETURNS trigger
@@ -91,7 +120,7 @@ AFTER INSERT ON public.order_items
 FOR EACH ROW
 EXECUTE FUNCTION public.bind_order_shop_from_item();
 
--- 5) Staff can read/update only orders belonging to their approved shop.
+-- 6) Staff can read/update only orders belonging to their approved shop.
 ALTER TABLE public.orders ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS staff_can_view_own_shop_orders ON public.orders;
@@ -133,7 +162,7 @@ WITH CHECK (
   )
 );
 
--- 6) order_items must follow the order shop.
+-- 7) order_items must follow the order shop.
 ALTER TABLE public.order_items ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS staff_can_view_order_items_for_own_shop ON public.order_items;
@@ -153,7 +182,7 @@ USING (
   )
 );
 
--- 7) The existing SECURITY DEFINER completion function must not allow one
+-- 8) The existing SECURITY DEFINER completion function must not allow one
 --    shop to complete another shop's order.
 ALTER FUNCTION public.complete_order(text)
   RENAME TO complete_order_unrestricted;
