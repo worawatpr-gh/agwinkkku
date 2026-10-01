@@ -51,7 +51,7 @@ export async function uploadPlantImage(file: File, plantId: string): Promise<str
 export async function loadActivePlants(): Promise<Plant[]> {
   const { data, error } = await supabase
     .from("plants")
-    .select("id,name,scientific_name,price,image,category,description,light,watering_frequency_days,watering_label,difficulty,size,stock,rating,review_count,sold,archived")
+    .select("id,name,scientific_name,price,image,category,description,light,watering_frequency_days,watering_label,difficulty,size,stock,rating,review_count,sold,archived,shop_id")
     .eq("archived", false)
     .order("created_at", { ascending: true });
   if (error) throw error;
