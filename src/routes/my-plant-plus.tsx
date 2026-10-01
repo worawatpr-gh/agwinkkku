@@ -74,10 +74,17 @@ function MyPlantPlusPage() {
           </div>
           {!loading && (
             <div className="mt-5">
-              {premium ? (
-                <Badge className="rounded-full px-4 py-2">
-                  ✓ My Plant+ เปิดใช้งานอยู่
-                </Badge>
+              {isPremium ? (
+                <div className="space-y-2">
+                  <Badge className="rounded-full px-4 py-2">
+                    ✓ My Plant+ เปิดใช้งานอยู่
+                  </Badge>
+                  {subscription?.expires_at && (
+                    <p className="text-xs text-muted-foreground">
+                      ใช้งานได้ถึง {new Date(subscription.expires_at).toLocaleDateString("th-TH")}
+                    </p>
+                  )}
+                </div>
               ) : (
                 <Button
                   type="button"
@@ -91,6 +98,9 @@ function MyPlantPlusPage() {
                 </Button>
               )}
             </div>
+          )}
+          {errorMessage && (
+            <p className="mt-3 text-sm text-destructive">{errorMessage}</p>
           )}
         </section>
 
