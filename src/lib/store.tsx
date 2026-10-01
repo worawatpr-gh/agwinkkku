@@ -267,6 +267,7 @@ interface SupabasePlantRow {
   sold: number;
   archived: boolean;
   shop_id: string | null;
+  shop_name?: string | null;
 }
 
 interface SupabaseCareRow {
@@ -389,6 +390,7 @@ function mapSupabasePlants(
       ),
 
       shop_id: row.shop_id ?? null,
+      shop_name: row.shop_name ?? null,
 
       care: {
         plant_id: row.id,
@@ -987,6 +989,37 @@ export function StoreProvider({
               plant.id,
           );
 
+        const shopIds = Array.from(
+          new Set(
+            plantsData
+              .map((plant) => plant.shop_id)
+              .filter((id): id is string => Boolean(id)),
+          ),
+        );
+
+        const { data: shopData, error: shopError } = shopIds.length
+          ? await supabase
+              .from("shops")
+              .select("id,name")
+              .in("id", shopIds)
+              .eq("status", "approved")
+          : { data: [], error: null };
+
+        if (shopError) {
+          console.error("PLANT SHOPS LOAD ERROR:", shopError);
+        }
+
+        const shopNameById = new Map(
+          (shopData ?? []).map((shop) => [shop.id, shop.name]),
+        );
+
+        const plantsWithShopNames = plantsData.map((plant) => ({
+          ...plant,
+          shop_name: plant.shop_id
+            ? shopNameById.get(plant.shop_id) ?? null
+            : null,
+        }));
+
         const {
           data: careData,
           error: careError,
@@ -1018,7 +1051,7 @@ export function StoreProvider({
 
         const mappedPlants =
           mapSupabasePlants(
-            plantsData as SupabasePlantRow[],
+            plantsWithShopNames as SupabasePlantRow[],
             (careData ??
               []) as SupabaseCareRow[],
           );
