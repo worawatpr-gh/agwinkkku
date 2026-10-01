@@ -2057,6 +2057,11 @@ export function StoreProvider({
           );
         }
 
+        // create_order() creates the order and clears stock,
+        // but it does not remove the customer's cart rows.
+        // Clear the server-side cart only after the order was created successfully.
+        await clearUserCart(state.user.id);
+
         const order: Order =
           {
             id: data.id,
