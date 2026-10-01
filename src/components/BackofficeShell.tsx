@@ -12,6 +12,7 @@ import {
   Sprout,
   UserCog,
   Users,
+  Store,
 } from "lucide-react";
 import type { ComponentType, ReactNode } from "react";
 import { cn } from "@/lib/utils";
@@ -39,6 +40,7 @@ const ADMIN_NAV: NavItem[] = [
   { to: "/staff/customers", label: "ลูกค้า", icon: Users },
   { to: "/admin/staff", label: "พนักงาน", icon: UserCog },
   { to: "/admin/users", label: "ผู้ใช้ทั้งหมด", icon: ShieldCheck },
+  { to: "/admin/shops", label: "คำขอเปิดร้าน", icon: Store },
   { to: "/staff/qr", label: "QR Code", icon: QrCode },
   { to: "/admin/analytics", label: "วิเคราะห์เชิงลึก", icon: BarChart3 },
   { to: "/admin/settings", label: "ตั้งค่าระบบ", icon: Settings },
