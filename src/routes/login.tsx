@@ -40,13 +40,6 @@ function LoginPage() {
         return;
       }
 
-      // ตรวจสอบว่าอีเมลได้รับการยืนยันแล้วหรือยัง
-      if (!data.user.email_confirmed_at) {
-        await supabase.auth.signOut();
-        setError("กรุณายืนยันอีเมลก่อนเข้าสู่ระบบ");
-        return;
-      }
-
       // ดึง role จาก Supabase
       const { data: roleData, error: roleError } = await supabase
         .from("user_roles")
@@ -91,7 +84,7 @@ function LoginPage() {
           </Link>
 
           <p className="mt-2 text-muted-foreground">
-            ร้านต้นไม้สำหรับคนในมหาวิทยาลัย
+            ระบบร้านต้นไม้และการดูแลต้นไม้
           </p>
         </div>
 
