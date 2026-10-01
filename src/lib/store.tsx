@@ -1694,6 +1694,22 @@ export function StoreProvider({
             },
           );
 
+        if (items.length === 0) {
+          throw new Error("ไม่มีสินค้าในตะกร้า");
+        }
+
+        const shopIds = Array.from(
+          new Set(
+            items
+              .map((item) => getPlantById(item.plant_id)?.shop_id)
+              .filter((shopId): shopId is string => Boolean(shopId)),
+          ),
+        );
+
+        if (shopIds.length !== 1 || items.some((item) => !getPlantById(item.plant_id)?.shop_id)) {
+          throw new Error("ตะกร้าต้องมีสินค้าจากร้านเดียวกันก่อนสั่งซื้อ");
+        }
+
         if (
           items.length ===
           0
