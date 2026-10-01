@@ -1,3 +1,4 @@
+import { RoleGuard } from "@/components/RoleGuard";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
