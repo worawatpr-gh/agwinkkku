@@ -38,17 +38,10 @@ WHERE oi.order_id = o.id
       AND p2.shop_id IS DISTINCT FROM p.shop_id
   );
 
--- Existing data should now all have a shop.
-DO $$
-BEGIN
-  IF EXISTS (SELECT 1 FROM public.orders WHERE shop_id IS NULL) THEN
-    RAISE EXCEPTION 'พบ order ที่ไม่สามารถระบุร้านได้ กรุณาตรวจสอบ order_items/plants.shop_id ก่อน';
-  END IF;
-END $$;
-
-ALTER TABLE public.orders
-  ALTER COLUMN shop_id SET NOT NULL;
-
+-- New orders are initially created by the existing create_order() function
+-- before order_items exist. The trigger below fills shop_id from the first
+-- order item, so shop_id intentionally remains nullable at the DB level.
+-- The application/function must always create at least one order item.
 CREATE INDEX IF NOT EXISTS orders_shop_id_created_at_idx
   ON public.orders (shop_id, created_at DESC);
 
