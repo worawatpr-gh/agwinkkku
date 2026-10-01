@@ -1548,105 +1548,72 @@ export function StoreProvider({
   const addToCart:
     StoreValue["addToCart"] =
     useCallback(
-      (
-        plantId,
-        qty = 1,
-      ) =>
-        patch((s) => {
-          const existing =
-            s.cart.find(
-              (c) =>
-                c.plant_id ===
-                plantId,
-            );
-
-          return {
-            ...s,
-
-            cart: existing
-              ? s.cart.map(
-                  (c) =>
-                    c.plant_id ===
-                    plantId
-                      ? {
-                          ...c,
-                          quantity:
-                            c.quantity +
-                            qty,
-                        }
-                      : c,
-                )
-              : [
-                  ...s.cart,
-                  {
-                    plant_id:
-                      plantId,
-                    quantity:
-                      qty,
-                  },
-                ],
-          };
-        }),
-      [patch],
+      (plantId, qty = 1) => {
+        const nextQuantity = Math.max(
+          1,
+          (state.cart.find((item) => item.plant_id === plantId)?.quantity ?? 0) + qty,
+        );
+        patch((s) => ({
+          ...s,
+          cart: s.cart.some((item) => item.plant_id === plantId)
+            ? s.cart.map((item) =>
+                item.plant_id === plantId
+                  ? { ...item, quantity: nextQuantity }
+                  : item,
+              )
+            : [...s.cart, { plant_id: plantId, quantity: nextQuantity }],
+        }));
+        if (state.user?.id) {
+          void upsertUserCartItem(state.user.id, plantId, nextQuantity);
+        }
+      },
+      [patch, state.cart, state.user],
     );
 
   const setQty:
     StoreValue["setQty"] =
     useCallback(
-      (
-        plantId,
-        qty,
-      ) =>
+      (plantId, qty) => {
+        const nextQuantity = Math.max(1, qty);
         patch((s) => ({
           ...s,
-
-          cart: s.cart
-            .map(
-              (c) =>
-                c.plant_id ===
-                plantId
-                  ? {
-                      ...c,
-                      quantity:
-                        Math.max(
-                          1,
-                          qty,
-                        ),
-                    }
-                  : c,
-            )
-            .filter(
-              (c) =>
-                c.quantity > 0,
-            ),
-        })),
-      [patch],
+          cart: s.cart.map((item) =>
+            item.plant_id === plantId
+              ? { ...item, quantity: nextQuantity }
+              : item,
+          ),
+        }));
+        if (state.user?.id) {
+          void upsertUserCartItem(state.user.id, plantId, nextQuantity);
+        }
+      },
+      [patch, state.user],
     );
 
   const removeFromCart:
     StoreValue["removeFromCart"] =
     useCallback(
-      (plantId) =>
+      (plantId) => {
         patch((s) => ({
           ...s,
-
-          cart: s.cart.filter(
-            (c) =>
-              c.plant_id !==
-              plantId,
-          ),
-        })),
-      [patch],
+          cart: s.cart.filter((item) => item.plant_id !== plantId),
+        }));
+        if (state.user?.id) {
+          void removeUserCartItem(state.user.id, plantId);
+        }
+      },
+      [patch, state.user],
     );
 
   const clearCart =
     useCallback(
-      () =>
-        patch((s) => ({
-          ...s,
-          cart: [],
-        })),
-      [patch],
+      () => {
+        patch((s) => ({ ...s, cart: [] }));
+        if (state.user?.id) {
+          void clearUserCart(state.user.id);
+        }
+      },
+      [patch, state.user],
     );
 
   const subtotal =
