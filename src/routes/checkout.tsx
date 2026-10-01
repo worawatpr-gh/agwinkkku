@@ -1,6 +1,5 @@
-import { RoleGuard } from "@/components/RoleGuard";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -49,7 +48,6 @@ cart,
 subtotal,
 placeOrder,
 user,
-getSystemSettings,
 getPlantById,
 } = useStore();
 
@@ -57,17 +55,10 @@ const [name, setName] = useState(user?.name ?? "");
 const [phone, setPhone] = useState("");
 const [location, setLocation] = useState("");
 
-const [pickupEnabled, setPickupEnabled] = useState(true);
-const [deliveryEnabled, setDeliveryEnabled] = useState(true);
-const [settingsLoading, setSettingsLoading] = useState(true);
-
-const [delivery, setDelivery] =
-useState<"รับที่ร้าน" | "ส่งภายในมหาวิทยาลัย">(
-"รับที่ร้าน",
-);
+const delivery: "จัดส่งถึงที่อยู่ผู้รับ" = "จัดส่งถึงที่อยู่ผู้รับ";
 
 const [payment, setPayment] =
-useState<"QR Payment" | "เงินสด">("QR Payment");
+useState<"เก็บเงินปลายทาง" | "โอนเงิน / QR Payment">("เก็บเงินปลายทาง");
 
 const [submitting, setSubmitting] = useState(false);
 const [error, setError] = useState("");
@@ -160,10 +151,10 @@ return ( <form onSubmit={submit} className="space-y-5"> <h1 className="text-2xl 
     />
 
     <Field
-      label="สถานที่รับสินค้าในมหาวิทยาลัย"
+      label="ที่อยู่จัดส่ง"
       value={location}
       onChange={setLocation}
-      placeholder="เช่น หอพักหญิง อาคาร A / คณะวิทยาศาสตร์"
+      placeholder="เช่น 123 หมู่ 4 ตำบลในเมือง อำเภอเมือง จังหวัดขอนแก่น"
     />
   </section>
 
