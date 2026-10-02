@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Activity, Bell, Check, Crown, Droplets, FileText, LockKeyhole, ShieldCheck, Sparkles, Sprout } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -63,6 +64,27 @@ function MyPlantPlusPage() {
     return total + Math.max(1, Math.ceil(30 / interval));
   }, 0);
 
+  const careActivityChartData = useMemo(() => {
+    const days = Array.from({ length: 7 }, (_, index) => {
+      const date = new Date(now);
+      date.setHours(0, 0, 0, 0);
+      date.setDate(date.getDate() - (6 - index));
+      return date;
+    });
+
+    return days.map((date) => {
+      const dateKey = date.toISOString().slice(0, 10);
+      const dayLogs = recentCareLogs.filter((log) => {
+        const logDate = new Date(log.created_at);
+        return logDate.toISOString().slice(0, 10) === dateKey;
+      });
+
+      return {
+        date: date.toLocaleDateString("th-TH", { day: "numeric", month: "short" }),
+        activity: dayLogs.length,
+      };
+    });
+  }, [careLogs, now.getTime()]);
   const wateringConsistency =
     expectedWateringCount === 0
       ? 0
@@ -325,6 +347,33 @@ function MyPlantPlusPage() {
                   <div className="rounded-xl bg-muted/50 p-3">
                     <p className="font-semibold">{isPremium ? activeCareDays : "🔒"}</p>
                     <p className="text-xs text-muted-foreground">วันที่ดูแล</p>
+                  </div>
+                </div>
+                <div className="mt-5 border-t pt-4">
+                  <div className="mb-3 flex items-center justify-between gap-2">
+                    <p className="text-xs font-medium text-muted-foreground">กิจกรรมการดูแล 7 วันล่าสุด</p>
+                    <span className="text-[11px] text-muted-foreground">รดน้ำ + ใส่ปุ๋ย</span>
+                  </div>
+                  <div className="h-36 w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={careActivityChartData} margin={{ top: 4, right: 4, left: -18, bottom: 0 }}>
+                        <CartesianGrid vertical={false} strokeDasharray="3 3" />
+                        <XAxis dataKey="date" tickLine={false} axisLine={false} tick={{ fontSize: 10 }} />
+                        <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={{ fontSize: 10 }} />
+                        <Tooltip
+                          cursor={{ fill: "hsl(var(--muted))", opacity: 0.45 }}
+                          contentStyle={{ borderRadius: 12, border: "1px solid hsl(var(--border))", fontSize: 12 }}
+                        />
+                        <Bar dataKey="activity" radius={[5, 5, 0, 0]} maxBarSize={24}>
+                          {careActivityChartData.map((entry, index) => (
+                            <Cell
+                              key={index}
+                              fill={["#315C45", "#6F8F72", "#A67C52", "#456B52", "#8FAF8B", "#7A5C3E", "#3F7352"][index]}
+                            />
+                          ))}
+                        </Bar>
+                      </BarChart>
+                    </ResponsiveContainer>
                   </div>
                 </div>
               </div>
