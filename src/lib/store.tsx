@@ -2106,12 +2106,16 @@ export function StoreProvider({
         if (error) {
           console.error(
             "CREATE ORDER ERROR:",
-            {
-              code: error?.code,
-              message: error?.message,
-              details: error?.details,
-              hint: error?.hint,
-            },
+            JSON.stringify(
+              {
+                code: error?.code,
+                message: error?.message,
+                details: error?.details,
+                hint: error?.hint,
+              },
+              null,
+              2,
+            ),
           );
 
           throw error;
