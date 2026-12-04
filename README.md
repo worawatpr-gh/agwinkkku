@@ -4,7 +4,7 @@
 
 ผู้ใช้สามารถเลือกชมต้นไม้ ดูรายละเอียดและวิธีดูแล เพิ่มสินค้าลงตะกร้า จัดการคำสั่งซื้อ และบันทึกต้นไม้ที่ตนเองดูแลได้ นอกจากนี้ระบบยังรองรับ QR Code สำหรับเปิดดูข้อมูลของต้นไม้แต่ละต้น
 
-**Production:** https://agwinkku.vercel.app/
+**Production:** https://agwinkkku.vercel.app/
 
 **Repository:** https://github.com/worawatpr-gh/agwinkkku
 
