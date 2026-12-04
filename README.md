@@ -1,321 +1,233 @@
 # 🌱 AG winkkku
 
-ระบบร้านต้นไม้สำหรับนักศึกษาและบุคลากรในมหาวิทยาลัย
-ผู้ใช้สามารถเลือกซื้อต้นไม้ ดูข้อมูลการดูแล จัดการต้นไม้ของตนเอง และใช้ AI ช่วยวิเคราะห์สุขภาพต้นไม้จากรูปภาพ
+**AG winkkku** คือ Web Application สำหรับค้นหา เลือกซื้อ และดูแลต้นไม้ พร้อมเครื่องมือช่วยวิเคราะห์สุขภาพต้นไม้ด้วย AI
+
+ผู้ใช้สามารถเลือกชมต้นไม้ ดูรายละเอียดและวิธีดูแล เพิ่มสินค้าลงตะกร้า จัดการคำสั่งซื้อ และบันทึกต้นไม้ที่ตนเองดูแลได้ นอกจากนี้ระบบยังรองรับ QR Code สำหรับเปิดดูข้อมูลของต้นไม้แต่ละต้น
 
 **Production:** https://agwinkku.vercel.app/
 
----
-
-## 📌 สำหรับสมาชิกใหม่
-
-ยินดีต้อนรับเข้าสู่ทีมพัฒนา **AG winkkku**
-
-ก่อนเริ่มแก้ไขโค้ด กรุณาอ่าน README นี้ให้ครบ โดยเฉพาะส่วน:
-
-1. การติดตั้งโปรเจกต์
-2. Environment Variables
-3. โครงสร้างโปรเจกต์
-4. Git Branch
-5. กฎการทำงานร่วมกัน
-
-> ⚠️ อย่าแก้ `main` โดยตรง
-> ให้สร้าง Branch ของตัวเองและส่ง Pull Request ก่อนรวมเข้ากับ `main`
+**Repository:** https://github.com/worawatpr-gh/agwinkkku
 
 ---
 
-# 🏗️ Technology Stack
+## ✨ ฟีเจอร์หลัก
 
-| Technology     | ใช้สำหรับ                            |
-| -------------- | ------------------------------------ |
-| React          | สร้าง User Interface                 |
-| TypeScript     | ภาษาหลักของโปรเจกต์                  |
-| TanStack Start | Routing และ Server Functions         |
-| Vite           | Development / Build                  |
-| Tailwind CSS   | Styling                              |
-| shadcn/ui      | UI Components                        |
-| Supabase       | Database, Authentication และ Storage |
-| Google Gemini         | AI วิเคราะห์รูปต้นไม้                |
-| GitHub         | Source Code และ Collaboration        |
-| Vercel         | Deployment                           |
+- **Plant Shop** — ค้นหาและเลือกชมต้นไม้ พร้อมดูราคา รูปภาพ รายละเอียด และข้อมูลการดูแล
+- **Shopping Cart & Orders** — จัดการตะกร้าสินค้าและติดตามคำสั่งซื้อ
+- **My Plants** — บันทึกต้นไม้ที่ดูแล ปรับชื่อ รูปภาพ และรายละเอียดของต้นไม้แต่ละต้น
+- **Plant QR Identity** — QR Code เชื่อมไปยังหน้าข้อมูลต้นไม้รายต้นผ่าน QR token
+- **Plant Care** — แสดงข้อมูลการรดน้ำ แสง ดิน ปุ๋ย และอุณหภูมิ
+- **AI Plant Diagnosis** — ส่งรูปต้นไม้ให้ Google Gemini ช่วยวิเคราะห์ผ่าน Server Function
+- **User Roles** — แยกสิทธิ์การใช้งานเป็น customer, staff และ admin
+- **Shop Management** — รองรับการสมัครและจัดการร้านค้าตามสิทธิ์ที่ระบบกำหนด
 
----
+### แนวคิด QR รายต้น
 
-# 🔗 Services ที่ใช้
-
-## GitHub
-
-ใช้เก็บ Source Code และทำงานร่วมกันในทีม
-
-Repository:
-
-https://github.com/worawatpr-gh/agwinkkku
-
----
-
-## Vercel
-
-ใช้ Deploy เว็บไซต์
-
-Production:
-
-https://agwinkku.vercel.app/
-
-โดยปกติไม่จำเป็นต้อง Deploy เองทุกครั้ง เพราะการ Push/Merge ไปยัง Repository สามารถเชื่อมกับ Vercel ได้
-
----
-
-## Supabase
-
-ใช้สำหรับ:
-
-* Authentication
-* User Profiles
-* User Roles
-* Plant Data
-* Orders
-* Reviews
-* Plant Diagnoses
-* Storage
-* ข้อมูลอื่น ๆ ของระบบ
-
----
-
-## Google Gemini
-
-ใช้สำหรับระบบ AI วิเคราะห์รูปต้นไม้
-
-AI ถูกเรียกจากฝั่ง Server ไม่ควรนำ API Key ไปใส่ใน Frontend
-
----
-
-# 💻 Requirements
-
-ก่อนเริ่มทำงานควรมี:
-
-* Node.js
-* npm
-* Git
-* GitHub Account
-
-ตรวจสอบว่าเครื่องมี Node.js แล้วหรือยัง:
-
-```bash
-node -v
-```
-
-ตรวจสอบ npm:
-
-```bash
-npm -v
-```
-
-ตรวจสอบ Git:
-
-```bash
-git --version
-```
-
----
-
-# 🚀 Installation
-
-Clone Repository:
-
-```bash
-git clone https://github.com/worawatpr-gh/agwinkkku.git
-```
-
-เข้าโฟลเดอร์:
-
-```bash
-cd agwinkkku
-```
-
-ติดตั้ง dependencies:
-
-```bash
-npm install
-```
-
----
-
-# 🔐 Environment Variables
-
-โปรเจกต์ต้องใช้ Environment Variables สำหรับการเชื่อมต่อบริการภายนอก
-
-ตัวอย่าง:
-
-```env
-VITE_SUPABASE_URL=...
-VITE_SUPABASE_PUBLISHABLE_KEY=...
-GEMINI_API_KEY=...
-```
-
-> ⚠️ ห้าม Commit ไฟล์ `.env` ขึ้น GitHub
-
-> ⚠️ ห้ามส่ง API Key ผ่าน GitHub, Discord, LINE หรือช่องทางสาธารณะ
-
-> ⚠️ ถ้าไม่มี Environment Variables ที่จำเป็น โปรเจกต์อาจเปิดได้แต่บางฟังก์ชันจะทำงานไม่ได้
-
----
-
-# ▶️ Run Development Server
-
-ใช้คำสั่ง:
-
-```bash
-npm run dev
-```
-
-หากใช้ PowerShell แล้ว `npm` มีปัญหาเรื่อง Execution Policy ให้ใช้:
-
-```bash
-npm.cmd run dev
-```
-
-จากนั้นเปิด URL ที่ Vite แสดงใน Terminal
-
-โดยทั่วไปจะเป็น:
+QR Code ใช้ระบุต้นไม้แต่ละต้นผ่าน `qr_token` ไม่ใช่เพียงเปิดหน้าข้อมูลพันธุ์ไม้ทั่วไป
 
 ```text
-http://localhost:3000
+QR Code
+   ↓
+QR Token
+   ↓
+Plant Instance
+   ↓
+ข้อมูลต้นไม้รายต้น
 ```
 
-หรือ Port ที่ Vite กำหนดให้ในขณะนั้น
+ตัวอย่าง URL: `/p/PLANT-000001`
 
 ---
 
-# 🧪 ตรวจสอบก่อน Push
+## 🧰 Technology Stack
 
-ก่อน Push Code ให้ตรวจสอบ TypeScript:
-
-```bash
-npx tsc --noEmit
-```
-
-หาก PowerShell มีปัญหา:
-
-```bash
-npx.cmd tsc --noEmit
-```
-
-จากนั้น Build:
-
-```bash
-npm run build
-```
-
-หรือ:
-
-```bash
-npm.cmd run build
-```
-
-ควรตรวจสอบให้ Build ผ่านก่อนสร้าง Pull Request
+| Technology | หน้าที่ |
+| --- | --- |
+| React 19 | สร้าง User Interface |
+| TypeScript | ภาษาหลักและตรวจสอบชนิดข้อมูล |
+| TanStack Start / TanStack Router | Routing และ Server Functions |
+| Vite | Development Server และ Build |
+| Tailwind CSS 4 | Styling |
+| Radix UI | UI primitives |
+| Supabase | Database, Authentication และ Storage |
+| Google Gemini (@google/genai) | วิเคราะห์รูปภาพต้นไม้ด้วย AI |
+| GitHub | Source Code และ Pull Requests |
+| Vercel | Hosting และ Deployment |
 
 ---
 
-# 📁 โครงสร้างโปรเจกต์
+## 🗂️ โครงสร้างโปรเจกต์
 
-โครงสร้างหลักโดยประมาณ:
+โครงสร้างหลักที่ควรรู้:
 
 ```text
 agwinkkku/
-│
-├── public/
-│   └── robots.txt
-│
+├── public/                     # Static assets
 ├── src/
-│   ├── components/
-│   │
+│   ├── components/             # UI components
 │   ├── lib/
-│   │   ├── ai.ts
-│   │   ├── ai.server.ts
-│   │   ├── roles.ts
-│   │   ├── store.tsx
-│   │   ├── supabase.ts
-│   │   └── supabase-data.ts
-│   │
-│   └── routes/
-│       ├── ai.tsx
-│       ├── shop.index.tsx
-│       ├── shop.$plantId.tsx
-│       ├── login.tsx
-│       └── ...
-│
+│   │   ├── ai.ts               # เรียก AI Server Function
+│   │   ├── ai.server.ts        # ติดต่อ Google Gemini ฝั่ง Server
+│   │   ├── qr.ts               # สร้าง URL สำหรับ QR รายต้น
+│   │   ├── roles.ts            # Role และสิทธิ์ผู้ใช้
+│   │   ├── store.tsx           # Global state และ business logic
+│   │   ├── supabase.ts         # Supabase client
+│   │   └── supabase-data.ts    # ฟังก์ชันอ่าน/จัดการข้อมูล Supabase
+│   └── routes/                 # หน้าเว็บตาม file-based routing
+│       ├── index.tsx           # หน้าแรก
+│       ├── shop.index.tsx      # หน้าร้านต้นไม้
+│       ├── shop.$plantId.tsx   # รายละเอียดต้นไม้
+│       ├── cart.tsx            # ตะกร้าสินค้า
+│       ├── checkout.tsx        # ชำระ/ยืนยันคำสั่งซื้อ
+│       ├── orders.tsx          # คำสั่งซื้อ
+│       ├── profile.tsx         # โปรไฟล์
+│       ├── my-plants.index.tsx # ต้นไม้ของฉัน
+│       ├── ai.tsx              # วิเคราะห์ต้นไม้ด้วย AI
+│       ├── p.$qrToken.tsx      # หน้าข้อมูลจาก QR token
+│       ├── staff.*.tsx         # หน้าสำหรับ Staff
+│       └── admin.*.tsx         # หน้าสำหรับ Admin
+├── supabase/
+│   └── migrations/             # SQL migrations
 ├── package.json
 ├── vite.config.ts
 └── README.md
 ```
 
+> รายการด้านบนเป็นไฟล์และโฟลเดอร์สำคัญ ไม่ใช่รายการทั้งหมดของ Repository
+
 ---
 
-# 🧩 ส่วนสำคัญของระบบ
+## 💻 Requirements
 
-## `src/lib/supabase.ts`
+ติดตั้งเครื่องมือเหล่านี้ก่อนเริ่มพัฒนา:
 
-ใช้สร้าง Supabase Client
+- Node.js (แนะนำเวอร์ชัน LTS)
+- npm
+- Git
+- GitHub Account และสิทธิ์เข้าถึง Repository
 
-Frontend ใช้:
+ตรวจสอบเวอร์ชัน:
 
-```text
-VITE_SUPABASE_URL
-VITE_SUPABASE_PUBLISHABLE_KEY
+```bash
+node -v
+npm -v
+git --version
 ```
 
 ---
 
-## `src/lib/supabase-data.ts`
+## 🚀 Installation
 
-ใช้ติดต่อข้อมูลหลักจาก Supabase เช่น:
+Clone Repository:
 
-* Plants
-* Plant Care
-* Profiles
-* User Roles
-* Storage
-
----
-
-## `src/lib/store.tsx`
-
-เป็น State / Business Logic หลักของระบบ
-
-มีส่วนเกี่ยวข้องกับ:
-
-* User
-* Cart
-* Orders
-* Plants
-* Reviews
-* User Plants
-* Notifications
-* Diagnosis
-
-> ⚠️ ไฟล์นี้สำคัญมาก ก่อนแก้ควรอ่านโค้ดส่วนที่เกี่ยวข้องให้ครบ เพราะการแก้ไขอาจกระทบหลายหน้า
-
----
-
-## `src/lib/roles.ts`
-
-จัดการ Role ของผู้ใช้
-
-ระบบมี Role หลัก:
-
-```text
-customer
-staff
-admin
+```bash
+git clone https://github.com/worawatpr-gh/agwinkkku.git
+cd agwinkkku
+npm install
 ```
 
-แต่ละ Role มีสิทธิ์และหน้าเริ่มต้นแตกต่างกัน
+สร้างไฟล์ `.env.local` ที่ Root ของโปรเจกต์ แล้วกำหนด Environment Variables ตามหัวข้อถัดไป
+
+เริ่ม Development Server:
+
+```bash
+npm run dev
+```
+
+เปิด URL ที่แสดงใน Terminal
+
+**สำหรับ Windows PowerShell** หากเรียก `npm` หรือ `npx` ไม่ได้เนื่องจาก Execution Policy ให้ใช้คำสั่ง `.cmd`:
+
+```powershell
+npm.cmd install
+npm.cmd run dev
+```
 
 ---
 
-# 🤖 AI System
+## 🔐 Environment Variables
 
-ระบบ AI อยู่บริเวณ:
+โปรเจกต์ต้องใช้ค่าต่อไปนี้ในไฟล์ `.env.local`:
+
+```env
+# Supabase — ใช้ในฝั่ง Client
+VITE_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
+
+# URL หลักของเว็บไซต์ ใช้สร้าง URL สำหรับ QR Code
+VITE_APP_URL=http://localhost:3000
+
+# Google Gemini — ใช้ฝั่ง Server เท่านั้น
+GEMINI_API_KEY=YOUR_GEMINI_API_KEY
+```
+
+### รายละเอียด
+
+| Variable | ใช้สำหรับ |
+| --- | --- |
+| `VITE_SUPABASE_URL` | URL ของ Supabase Project |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Publishable key สำหรับ Supabase Client |
+| `VITE_APP_URL` | URL หลักที่ใช้สร้างลิงก์ QR Code |
+| `GEMINI_API_KEY` | API Key สำหรับ Google Gemini ฝั่ง Server |
+
+**ข้อควรระวังด้านความปลอดภัย**
+
+- ห้าม Commit `.env`, `.env.local` หรือไฟล์ที่มี Secret ขึ้น GitHub
+- ห้ามใส่ `GEMINI_API_KEY` ใน React component หรือไฟล์ที่ถูกส่งไปยัง Browser
+- ห้ามเปิดเผย Supabase Service Role Key หรือ Database password
+- ตั้งค่า Environment Variables ใน Vercel แยกตาม Environment ที่ใช้งาน เช่น Production และ Preview
+- ค่า `VITE_*` จะถูกนำไปใช้ในฝั่ง Client จึงห้ามใส่ Secret ลงในตัวแปรกลุ่มนี้
+
+หากเปลี่ยน Environment Variables บน Vercel ต้อง Redeploy เพื่อให้ Deployment ใหม่รับค่าเหล่านั้น
+
+---
+
+## 🗄️ Supabase และฐานข้อมูล
+
+Supabase ใช้สำหรับบริการหลักของระบบ เช่น:
+
+- Authentication และ Session
+- Profiles และ User Roles
+- Plants และข้อมูลการดูแลต้นไม้
+- Shops
+- Orders และ Order Items
+- Reviews และ Plant Diagnoses
+- User Plants และข้อมูลการดูแลรายต้น
+- Storage สำหรับรูปภาพ
+
+### Database Migration
+
+ไฟล์ SQL migration ของโปรเจกต์อยู่ใน:
+
+```text
+supabase/migrations/
+```
+
+ตัวอย่าง migration สำหรับตะกร้าสินค้า:
+
+```text
+20260930_create_cart_items.sql
+```
+
+เมื่อตั้งค่าฐานข้อมูลใหม่หรืออัปเดตโค้ดที่ต้องใช้ migration ให้ตรวจสอบไฟล์ SQL และนำไปรันใน Supabase SQL Editor ของ Project ที่ถูกต้องก่อนใช้งานฟังก์ชันที่เกี่ยวข้อง
+
+> การ Merge ไฟล์ SQL เข้า GitHub ไม่ได้ทำให้ Supabase Database เปลี่ยนแปลงโดยอัตโนมัติ ต้องนำ Migration ไป Apply กับฐานข้อมูลจริงด้วย
+
+### ตรวจสอบการเชื่อมต่อ
+
+หากเว็บไซต์โหลดข้อมูลไม่ได้ ให้ตรวจสอบตามลำดับ:
+
+1. Project URL ใน Supabase
+2. ค่า `VITE_SUPABASE_URL` ใน Environment Variables ของ Vercel
+3. ค่า Publishable Key
+4. สถานะ Supabase Project และการเชื่อมต่อ DNS/เครือข่าย
+5. Table, Column และ Row Level Security (RLS) ที่ฟังก์ชันนั้นเรียกใช้
+
+---
+
+## 🤖 AI Plant Diagnosis
+
+ไฟล์ที่เกี่ยวข้อง:
 
 ```text
 src/routes/ai.tsx
@@ -323,352 +235,222 @@ src/lib/ai.ts
 src/lib/ai.server.ts
 ```
 
-Flow โดยรวม:
+ลำดับการทำงานโดยสรุป:
 
 ```text
-ผู้ใช้เลือกรูปต้นไม้
-        ↓
-/ai
-        ↓
-testAi()
-        ↓
-Server Function
-        ↓
-ai.server.ts
-        ↓
-Google Gemini
-        ↓
-ผลการวิเคราะห์
-        ↓
-แสดงผลให้ผู้ใช้
+ผู้ใช้เลือกรูปต้นไม้และส่งคำขอ
+              ↓
+         /ai route
+              ↓
+          testAi()
+              ↓
+      TanStack Server Function
+              ↓
+        runPlantAi()
+              ↓
+        Google Gemini
+              ↓
+       ส่งผลกลับหน้าเว็บ
 ```
 
-### ⚠️ เรื่องความปลอดภัย
-
-`GEMINI_API_KEY` ต้องอยู่ฝั่ง Server
-
-ห้ามเขียน API Key ลงใน React component หรือ Source Code
-
-ห้ามทำแบบนี้:
-
-```ts
-const apiKey = "sk-xxxxxxxx";
-```
+- ใช้แพ็กเกจ `@google/genai`
+- ใช้ Environment Variable ชื่อ `GEMINI_API_KEY`
+- เรียก Gemini จากไฟล์ฝั่ง Server
+- มีการ Retry เมื่อเกิดข้อผิดพลาดชั่วคราวบางประเภท เช่น 503
+- อย่านำ API Key ไปไว้ใน Frontend หรือ Commit ลง Repository
 
 ---
 
-# 👤 User Roles
+## 🧪 ตรวจสอบก่อนส่งงาน
 
-ระบบมี 3 บทบาทหลัก:
+คำสั่งที่ใช้ตรวจสอบ:
 
-### Customer
+ตรวจ TypeScript:
 
-ผู้ซื้อ/ผู้ใช้งานทั่วไป
-
-สามารถ:
-
-* ดูสินค้า
-* ซื้อต้นไม้
-* จัดการตะกร้า
-* ดูคำสั่งซื้อ
-* ดูต้นไม้ของตัวเอง
-* ใช้ AI
-* ดูข้อมูลการดูแลต้นไม้
-
-### Staff
-
-ผู้ดูแลการดำเนินงานของร้าน
-
-สิทธิ์จะแตกต่างจาก Customer ตามระบบที่กำหนดไว้
-
-### Admin
-
-ผู้ดูแลระบบ
-
-ใช้สำหรับจัดการส่วนที่เกี่ยวข้องกับระบบและผู้ใช้งานในระดับ Admin
-
-> ⚠️ อย่าเปลี่ยน Role ของผู้ใช้โดยการแก้ Frontend เพียงอย่างเดียว
-> การจัดการสิทธิ์ควรสอดคล้องกับข้อมูลใน Supabase
-
----
-
-# 🌿 Plant System
-
-ต้นไม้แต่ละต้นมีข้อมูล เช่น:
-
-* ชื่อ
-* ราคา
-* รูปภาพ
-* รายละเอียด
-* ข้อมูลการดูแล
-* สถานะ
-* QR Code
-
-แนวคิดของระบบคือ:
-
-```text
-1 QR Code
-     ↓
-1 Plant
-     ↓
-ข้อมูลของต้นไม้นั้น
+```bash
+npx tsc --noEmit
 ```
 
-QR สามารถใช้เป็นจุดเชื่อมไปยังข้อมูลต้นไม้ในระบบ
+Build:
+
+```bash
+npm run build
+```
+
+Lint:
+
+```bash
+npm run lint
+```
+
+สำหรับ Windows PowerShell:
+
+```powershell
+npx.cmd tsc --noEmit
+npm.cmd run build
+npm.cmd run lint
+```
+
+ควรรันการตรวจสอบที่เกี่ยวข้องให้ผ่าน และทดลองหน้าที่ได้รับผลกระทบก่อนเปิด Pull Request
 
 ---
 
-# 🔀 Git Workflow
+## 🔀 Git Workflow
 
-## 1. ดึง Code ล่าสุด
+โปรเจกต์ใช้แนวทาง **Branch → Pull Request → Review → Merge**
 
-ก่อนเริ่มงาน:
+### 1. อัปเดต main ก่อนเริ่มงาน
 
 ```bash
 git checkout main
 git pull origin main
 ```
 
----
+### 2. สร้าง Branch ใหม่
 
-## 2. สร้าง Branch
-
-ห้ามแก้ `main` โดยตรง
-
-ตัวอย่าง:
+อย่าทำงานบน `main` โดยตรง:
 
 ```bash
 git checkout -b feature/plant-detail
 ```
 
-หรือ:
-
-```bash
-git checkout -b fix/login-error
-```
-
-ตั้งชื่อ Branch ให้สื่อความหมาย
-
-ตัวอย่าง:
+ตัวอย่างชื่อ Branch:
 
 ```text
-feature/...
-fix/...
-chore/...
-refactor/...
+feature/...   เพิ่มความสามารถใหม่
+fix/...       แก้ไข Bug
+docs/...      แก้ไขเอกสาร
+refactor/...  ปรับโครงสร้าง Code
+chore/...     งานตั้งค่าและบำรุงรักษา
 ```
 
----
-
-# 💾 Commit
-
-ควรเขียน Commit ให้เข้าใจว่าแก้อะไร
-
-ตัวอย่าง:
+### 3. Commit
 
 ```bash
 git add .
 git commit -m "feat: add plant detail page"
 ```
 
-หรือ:
+ตัวอย่าง Commit Prefix:
 
-```bash
-git commit -m "fix: resolve login redirect issue"
-```
+| Prefix | ความหมาย |
+| --- | --- |
+| `feat` | เพิ่มฟังก์ชัน |
+| `fix` | แก้ Bug |
+| `docs` | แก้เอกสาร |
+| `refactor` | ปรับโครงสร้างโดยไม่เปลี่ยนพฤติกรรมหลัก |
+| `chore` | งานตั้งค่าหรือบำรุงรักษา |
 
-ตัวอย่าง Prefix:
-
-```text
-feat     เพิ่มฟังก์ชัน
-fix      แก้ Bug
-refactor ปรับโครงสร้าง Code
-chore    งานตั้งค่า/บำรุงรักษา
-docs     แก้เอกสาร
-```
-
----
-
-# ⬆️ Push
-
-หลังจากทำงาน:
+### 4. Push และเปิด Pull Request
 
 ```bash
 git push -u origin feature/plant-detail
 ```
 
-จากนั้นไปที่ GitHub และสร้าง:
+จากนั้นเปิด Pull Request จาก Branch ของตนเองไปยัง `main`
 
-**Pull Request → `main`**
+### 5. Checklist ก่อน Merge
 
----
-
-# 🔍 Pull Request
-
-ก่อน Merge ต้องตรวจสอบ:
-
-* [ ] Code ทำงานตามที่ต้องการ
-* [ ] ไม่มี Error
-* [ ] `tsc --noEmit` ผ่าน
-* [ ] `npm run build` ผ่าน
-* [ ] ไม่ได้ Commit `.env`
-* [ ] ไม่ได้เปิดเผย API Key
-* [ ] ไม่ได้ทำให้ฟังก์ชันเดิมเสีย
-* [ ] ตรวจสอบหน้าที่เกี่ยวข้องแล้ว
+- [ ] ทำงานตรงตาม Requirement
+- [ ] ตรวจสอบหน้าที่เกี่ยวข้องทั้ง Desktop และ Mobile
+- [ ] ไม่มี Error ใน Console
+- [ ] `npx tsc --noEmit` ผ่าน
+- [ ] `npm run build` ผ่าน
+- [ ] ไม่ Commit Environment Variables หรือ Secret
+- [ ] ไม่ทำให้ฟังก์ชันเดิมเสีย
+- [ ] ตรวจสอบผลกระทบต่อ Supabase และ RLS หากมีการเปลี่ยนแปลงฐานข้อมูล
 
 ---
 
-# 🚫 สิ่งที่ไม่ควรทำ
+## 👥 User Roles
 
-### ห้ามแก้ `main` โดยตรง
+ระบบมี Role หลัก 3 ประเภท:
 
-ให้ใช้ Branch + Pull Request
+| Role | คำอธิบาย |
+| --- | --- |
+| `customer` | ผู้ใช้งานและผู้ซื้อ |
+| `staff` | ผู้ดูแลการดำเนินงานของร้าน |
+| `admin` | ผู้ดูแลระบบ |
 
-### ห้าม Commit Secret
+การกำหนดสิทธิ์ต้องสอดคล้องกับข้อมูลและนโยบายใน Supabase ไม่ควรพึ่งการซ่อนปุ่มหรือป้องกันเฉพาะฝั่ง Frontend
 
-เช่น:
-
-```text
-.env
-GEMINI_API_KEY
-Database password
-Service Role Key
-```
-
-### ห้ามลบ Database Table โดยไม่แจ้งทีม
-
-โดยเฉพาะ:
+ไฟล์ที่เกี่ยวข้อง:
 
 ```text
-profiles
-user_roles
-orders
-order_items
-reviews
-plant_diagnoses
-user_plants
-```
-
-### ห้ามแก้โครงสร้าง Database โดยไม่ตรวจสอบผลกระทบ
-
-การเปลี่ยน Column / Table / RLS อาจทำให้เว็บไซต์ส่วนอื่นพังได้
-
-### ห้ามแก้ไฟล์สำคัญแบบไม่ตรวจสอบ
-
-โดยเฉพาะ:
-
-```text
-src/lib/store.tsx
-src/lib/supabase.ts
-src/lib/supabase-data.ts
 src/lib/roles.ts
-src/lib/ai.server.ts
+src/lib/store.tsx
 ```
 
 ---
 
-# 🧑‍💻 วิธีเริ่มงานสำหรับสมาชิกใหม่
+## ⚠️ ไฟล์และส่วนที่ต้องระมัดระวัง
 
-ทำตามลำดับนี้:
+| Path | เหตุผล |
+| --- | --- |
+| `src/lib/store.tsx` | Global State และ Business Logic หลายส่วน |
+| `src/lib/supabase.ts` | การสร้าง Supabase Client และ Environment Variables |
+| `src/lib/supabase-data.ts` | การอ่านและจัดการข้อมูลจาก Supabase |
+| `src/lib/roles.ts` | Role และการกำหนดสิทธิ์ |
+| `src/lib/ai.server.ts` | การเรียก Google Gemini ฝั่ง Server |
+| `supabase/migrations/` | การเปลี่ยนแปลงโครงสร้างฐานข้อมูล |
 
-```text
-1. ได้รับ GitHub Repository Access
-            ↓
-2. Clone Repository
-            ↓
-3. npm install
-            ↓
-4. ตั้งค่า Environment Variables
-            ↓
-5. npm run dev
-            ↓
-6. ทดลองเปิดเว็บไซต์
-            ↓
-7. อ่านโค้ดส่วนที่ได้รับมอบหมาย
-            ↓
-8. สร้าง Branch
-            ↓
-9. แก้ไข Code
-            ↓
-10. Test
-            ↓
-11. Push
-            ↓
-12. Pull Request
-            ↓
-13. Code Review
-            ↓
-14. Merge
-```
+ก่อนแก้ไขส่วนเหล่านี้ ควรตรวจสอบผู้เรียกใช้ (dependencies) และผลกระทบต่อหน้าที่เกี่ยวข้องเสมอ
 
 ---
 
-# 🏁 เป้าหมายของทีม
+## 🆘 เมื่อพบปัญหา
 
-เวลาพัฒนา AG winkkku ให้ยึดหลัก:
+เมื่อแจ้งปัญหาให้ทีม ควรแนบข้อมูล:
 
-> **เพิ่มฟังก์ชันใหม่โดยไม่ทำลายฟังก์ชันเดิม**
-
-ก่อนแก้ระบบสำคัญ ให้ตรวจสอบ:
-
-```text
-Frontend
-   ↓
-State / Business Logic
-   ↓
-Supabase
-   ↓
-Authentication / Authorization
-   ↓
-External Services
-```
-
-หากไม่แน่ใจว่าการแก้ไขจะกระทบส่วนใด ให้สร้าง Branch แยกและทดสอบก่อนเสมอ
-
----
-
-# 📞 เมื่อเจอปัญหา
-
-ก่อนถามทีม ให้ส่งข้อมูลเหล่านี้:
-
-1. ทำอะไรอยู่
-2. คาดหวังให้เกิดอะไร
+1. กำลังทำอะไรอยู่
+2. คาดหวังผลลัพธ์อย่างไร
 3. เกิดอะไรขึ้นจริง
-4. Error Message
-5. ไฟล์ที่เกี่ยวข้อง
-6. ขั้นตอนที่ทำให้เกิด Error
+4. Error Message จาก Console หรือ Terminal
+5. ไฟล์หรือหน้าที่เกี่ยวข้อง
+6. ขั้นตอนที่ทำให้เกิดปัญหา
 
 ตัวอย่าง:
 
 ```text
-กำลังแก้หน้า Login
+กำลังทดสอบหน้า Shop
 
 Expected:
-Login สำเร็จแล้วไป /shop
+แสดงรายการต้นไม้จาก Supabase
 
 Actual:
-Login สำเร็จ แต่กลับไป /login
+หน้าเว็บแสดงข้อความว่าไม่สามารถโหลดข้อมูลต้นไม้ได้
 
 Error:
-...
+คัดลอก Error จาก Browser Console
 
-File:
-src/routes/login.tsx
+Steps:
+1. เปิดหน้าเว็บ
+2. เข้าเมนูร้านต้นไม้
+3. พบข้อความแจ้งเตือน
 ```
-
-วิธีนี้จะช่วยให้ทีมแก้ปัญหาได้เร็วขึ้น
 
 ---
 
-# 🌱 AG winkkku
+## 🌱 Development Principle
 
-**AG winkkku — ร้านต้นไม้ในมหาวิทยาลัย**
+> **เพิ่มความสามารถใหม่โดยไม่ทำลายความสามารถเดิม**
 
-ระบบถูกพัฒนาเป็น Web Application และเชื่อมต่อกับ:
+ก่อนแก้ไขระบบ ให้ตรวจสอบความเชื่อมโยงของส่วนต่าง ๆ:
 
-* GitHub
-* Vercel
-* Supabase
-* Google Gemini
+```text
+Frontend / Routes
+       ↓
+Components / State
+       ↓
+Business Logic
+       ↓
+Supabase / External Services
+       ↓
+Authentication / Authorization
+```
 
-กรุณารักษาโครงสร้างระบบและความปลอดภัยของข้อมูลก่อนการแก้ไขทุกครั้ง
+ทำงานผ่าน Branch แยก ทดสอบผลกระทบ และส่ง Pull Request เพื่อให้ตรวจสอบก่อน Merge ทุกครั้ง
+
+---
+
+**AG winkkku — Plant discovery, shopping and care in one place.**
